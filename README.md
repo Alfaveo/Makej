@@ -2,13 +2,13 @@
 
 Try a team project, tasks and meeting notes locally with [Jetveo](https://jetveo.io/).
 
-1. [Install the Jetveo CLI](https://jetveo.io/starter#install) and open a new terminal. You can skip the starter app.
-2. [Download Makej](https://github.com/Alfaveo/Makej/archive/refs/heads/main.zip) and unzip it. In your terminal, open the extracted `Makej-main/app` folder.
-3. Run this command. Jetveo downloads the required SDK on the first run.
+[Install the Jetveo CLI](https://jetveo.io/starter#install), open a new terminal and run
 
-   ```sh
-   jv dev
-   ```
+```sh
+jv dev https://github.com/Alfaveo/Makej
+```
+
+This command requires GitHub URL support, which is unavailable in Jetveo CLI 0.26.0.
 
 Open [localhost:62147](http://localhost:62147) and sign in as **alex@example.com** with the password **local-demo**.
 
