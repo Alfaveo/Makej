@@ -1,0 +1,99 @@
+title:
+  text: Edit modules
+resultType: Any
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.ModulesManage)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant;
+      if (tenant == null) throw new BusinessException("Choose a tenant.");
+      Access.Require(ctx, db, Permission.ModulesManage);
+      if (!Scope.CanManage(db, ctx, tenant)) throw new BusinessException("You do not manage this tenant.");
+      TenantModules.Initialize(tenant);
+      tenant.ModuleTime = model.Time;
+
+      tenant.TimeMonthClose = model.TimeMonthClose;
+      tenant.ModuleHelpdesk = model.Helpdesk;
+
+      tenant.TriageAutoOff = !model.TriageAuto;
+      tenant.ModuleBilling = model.Billing;
+      tenant.ModuleReports = model.Reports;
+      tenant.ModulePlan = model.Plan;
+      tenant.ModuleMeetings = model.Meetings;
+      if (model.DefaultWeeklyHours > 0) tenant.DefaultWeeklyHours = model.DefaultWeeklyHours;
+      if (model.OverloadPercent > 0) tenant.OverloadPercent = model.OverloadPercent;
+      if (model.SizeHoursS > 0) tenant.SizeHoursS = model.SizeHoursS;
+      if (model.SizeHoursM > 0) tenant.SizeHoursM = model.SizeHoursM;
+      if (model.SizeHoursL > 0) tenant.SizeHoursL = model.SizeHoursL;
+      if (model.ApprovalStaleDays > 0) tenant.ApprovalStaleDays = model.ApprovalStaleDays;
+      App.Log.Info($"Tenant {tenant.Code}: modules updated by {ctx.User.Name}.");
+
+      ProjectsUi.EnsureDefaultProduct(db, tenant);
+      db.SaveChanges();
+      return new CommandResult(true, $"{tenant.Name}: modules saved.");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Time
+      defaultLabel:
+        text: Time
+    - type: Bool
+      name: TimeMonthClose
+      defaultLabel:
+        text: Month close of time logs
+    - type: Bool
+      name: Helpdesk
+      defaultLabel:
+        text: Helpdesk
+    - type: Bool
+      name: TriageAuto
+      defaultLabel:
+        text: Triage new requests with AI automatically
+    - type: Bool
+      name: Billing
+      defaultLabel:
+        text: Billing
+    - type: Bool
+      name: Reports
+      defaultLabel:
+        text: Reports
+    - type: Bool
+      name: Plan
+      defaultLabel:
+        text: Plan
+    - type: Bool
+      name: Meetings
+      defaultLabel:
+        text: Meetings
+    - type: Decimal
+      name: DefaultWeeklyHours
+      defaultLabel:
+        text: Default weekly hours
+    - type: Decimal
+      name: OverloadPercent
+      defaultLabel:
+        text: Overload threshold (%)
+    - type: Decimal
+      name: SizeHoursS
+      defaultLabel:
+        text: Hours for size S
+    - type: Decimal
+      name: SizeHoursM
+      defaultLabel:
+        text: Hours for size M
+    - type: Decimal
+      name: SizeHoursL
+      defaultLabel:
+        text: Hours for size L
+    - type: Long
+      name: ApprovalStaleDays
+      defaultLabel:
+        text: Approval waiting alert after (days)
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

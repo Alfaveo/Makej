@@ -1,0 +1,515 @@
+id: 51708768-e0db-44a7-a57a-531399b62936
+displayName:
+  text: Task
+displayNamePlural:
+  text: Tasks
+display: (item) => item.Name
+createCondition: (item, db, ctx) => WorkItems.CanCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => WorkItems.CanEdit(db, ctx, item)
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - id: 214ef7d0-b4f8-4f8e-a9d6-16ca7a1f9919
+    type: String
+    name: CoOwnersNotified
+    defaultLabel:
+      text: Co-owners told (ids)
+  - type: String
+    id: 472d5c43-4a41-4856-a973-268a29da20b3
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 5a6ab559-cc11-4ee5-945f-259cc42c5cf6
+    name: Title
+    defaultLabel:
+      text: Title
+    stringKind: Plain
+  - type: String
+    id: ba2b35a4-9305-4db8-b1e1-891f4edd8004
+    name: Body
+    defaultLabel:
+      text: Body
+    stringKind: RichTextMarkdown
+  - type: String
+    id: bc16465e-e4d0-4c74-b2dc-087be422545e
+    name: Key
+    defaultLabel:
+      text: Key
+    stringKind: Plain
+  - type: String
+    id: 2c23ad7c-1d81-4d8e-bc04-229c69aa722d
+    name: Source
+    defaultLabel:
+      text: Source
+    stringKind: Plain
+  - type: String
+    id: 9819492b-86af-4523-985c-abd6a1f3ed2d
+    name: Reason
+    defaultLabel:
+      text: Reason
+    stringKind: Plain
+  - type: DateTime
+    id: a4bc2933-1ea2-4eab-8932-55176b2a843e
+    name: DueDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Due date
+  - type: DateTime
+    id: 9ace00cf-c658-48c4-8a73-2a0a375cb53e
+    name: ClosedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Closed at
+  - type: String
+    id: 6f6ca5bd-93e8-42c1-a7c9-1cfd26b81e9f
+    name: ClosedBy
+    stringKind: Plain
+    defaultLabel:
+      text: Closed by
+  - type: String
+    id: 6e883025-cc6a-404a-bf87-1bef1c12c236
+    name: SenderEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Sender e-mail
+  - type: String
+    id: 2c461986-0652-444f-87ff-b0c8fa055574
+    name: Subject
+    defaultLabel:
+      text: Subject
+    stringKind: Plain
+  - type: String
+    id: abe76614-1f22-4895-8827-e97c42476bba
+    name: Message
+    defaultLabel:
+      text: Message
+    stringKind: RichTextHtml
+  - id: 92f035dd-4a6b-4aef-8076-dc91986b84a6
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 75571408-d88f-446c-bde7-58bfe4cfb5cf
+    type: DateTime
+    name: StartDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Start
+  - id: 16196a5d-84cc-42cc-81a5-35bf4a798b2d
+    type: DateTime
+    name: OriginalDueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Original due date
+  - id: 36aa4893-755f-4be7-b43b-ae6321041cb6
+    type: Decimal
+    name: EstimatedHours
+    defaultLabel:
+      text: Estimated hours
+  - id: 829e7ea9-0d0c-48d5-b907-5094ad5f10f4
+    type: Decimal
+    name: EstimateDays
+    defaultLabel:
+      text: Estimate (days)
+  - id: 93fc10fc-f8b6-46cc-baf7-f449a82a1609
+    type: String
+    name: Deliverable
+    defaultLabel:
+      text: Deliverable
+  - id: 8f7f771b-f3df-4251-80ed-dff4c064c606
+    type: Long
+    name: SlackDays
+    nullable: true
+    defaultLabel:
+      text: Slack (working days)
+  - id: 7ea0ea05-6683-4c49-9307-c076226a902e
+    type: Bool
+    name: Critical
+    defaultLabel:
+      text: Critical path
+  - id: e4ed690e-8319-4e63-aefe-21d894c9f70c
+    type: DateTime
+    name: WaitingUntil
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Waiting until
+  - id: 7b9486cf-8c1f-4017-9be2-6300b476253b
+    type: String
+    name: WaitingNote
+    defaultLabel:
+      text: Waiting for
+  - id: ea2daf02-be03-4b17-9e7a-31a7f4626b34
+    type: String
+    name: StatusNote
+    stringKind: Multiline
+    defaultLabel:
+      text: Status note
+  - id: 78943183-b1d9-41ad-8199-093c3535e344
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: d28dff7c-9245-4307-8f4b-37ada206ce47
+    type: DateTime
+    name: AssignedAt
+    nullable: true
+    defaultLabel:
+      text: Assigned at
+  - id: aae9b968-2607-46ae-84aa-69a0cd985e0f
+    type: DateTime
+    name: SeenAt
+    nullable: true
+    defaultLabel:
+      text: Seen at
+  - id: cc0dc205-3e90-4c4f-8645-87eb3fd8640d
+    type: Long
+    name: Progress
+    defaultLabel:
+      text: "% done"
+  - id: edced814-5c85-4e71-820b-deffa0019c07
+    type: Bool
+    name: CustomerVisible
+    default: true
+    defaultLabel:
+      text: Visible to the customer
+businessEvents:
+  - command: CustomerTaskNotice
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: CustomerContact
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      Assigned: true
+      ByCustomer: (changes, db, ctx) => Access.IsCustomer(db, ctx)
+  - command: CustomerTaskNotice
+    triggers:
+      - type: EntityPropertyUpdated
+        property: State
+      - type: EntityPropertyUpdated
+        property: DueDate
+      - type: EntityPropertyUpdated
+        property: Name
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      Assigned: false
+      ByCustomer: (changes, db, ctx) => Access.IsCustomer(db, ctx)
+  - command: OnWorkItemCreatedVisibility
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnWorkItemPersonalSync
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: State
+      - type: EntityPropertyUpdated
+        property: Progress
+      - type: EntityPropertyUpdated
+        property: DueDate
+      - type: EntityPropertyUpdated
+        property: Assignee
+      - type: EntityPropertyUpdated
+        property: CoOwnerPeople
+      - type: EntityPropertyUpdated
+        property: Priority
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnWorkItemProgressEdited
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Progress
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: NotifyCoOwnerAdded
+    triggers:
+      - type: EntityPropertyUpdated
+        property: CoOwnerPeople
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      ChangedBy: (changes, db, ctx) => TaskNotices.Actor(ctx)
+      ChangedByName: (changes, db, ctx) => TaskNotices.ActorName(ctx)
+  - command: OnWorkItemStateEdited
+    triggers:
+      - type: EntityPropertyUpdated
+        property: State
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: NotifyTaskAssigned
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Assignee
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      ChangedBy: (changes, db, ctx) => TaskNotices.Actor(ctx)
+      ChangedByName: (changes, db, ctx) => TaskNotices.ActorName(ctx)
+  - command: OnWorkItemAssigned
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Assignee
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnWorkItemChanged
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: DueDate
+      - type: EntityPropertyUpdated
+        property: StartDate
+      - type: EntityPropertyUpdated
+        property: State
+      - type: EntityPropertyUpdated
+        property: Milestone
+      - type: EntityPropertyUpdated
+        property: Assignee
+      - type: EntityPropertyUpdated
+        property: Discipline
+      - type: EntityPropertyUpdated
+        property: EstimatedHours
+      - type: EntityPropertyUpdated
+        property: EstimateDays
+      - type: EntityPropertyUpdated
+        property: EstimateSize
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnWorkItemLoadChanged
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: EstimatedHours
+      - type: EntityPropertyUpdated
+        property: DueDate
+      - type: EntityPropertyUpdated
+        property: StartDate
+      - type: EntityPropertyUpdated
+        property: State
+      - type: EntityPropertyUpdated
+        property: Assignee
+      - type: EntityPropertyUpdated
+        property: Discipline
+      - type: EntityPropertyUpdated
+        property: EstimateDays
+      - type: EntityPropertyUpdated
+        property: EstimateSize
+    executionMode: Queued
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      ChangedAt: (changes, db, ctx) => DateTime.Now
+references:
+  - id: 3aca724a-9576-4d04-ba02-bd743e64fad9
+    type: Codebook
+    name: EstimateSize
+    codebook: TaskSize
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Size
+  - type: Codebook
+    id: 87db8eea-291c-4e6f-9d3e-f3b8039d3c3f
+    name: Kind
+    defaultLabel:
+      text: Kind
+    codebook: WorkItemKind
+    defaultCodebookEntry: WORK
+  - type: DirectNullable
+    id: 54a64adc-b915-446d-8161-4d08bf9a7ab1
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - type: DirectNullable
+    id: 271f146c-3dee-47ce-b0fc-cdf355a9dd24
+    name: Product
+    defaultLabel:
+      text: Product
+    entity: Product
+  - type: DirectNullable
+    id: 8b85f1aa-3dc4-462c-bfb7-3e517274b929
+    name: Company
+    defaultLabel:
+      text: Company
+    entity: Company
+  - type: DirectNullable
+    id: f60ef2e5-958c-4013-a71c-0d7f967cfc3b
+    name: Assignee
+    defaultLabel:
+      text: Assignee
+    entity: Employee
+  - id: bfffabd1-f073-4b31-95da-9f93e0be50eb
+    type: DirectNullable
+    name: CustomerContact
+    defaultLabel:
+      text: For the customer
+    entity: Contact
+  - type: Direct
+    id: 86700d5a-2117-4abc-9cd8-d2af46bf2aaa
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: DirectNullable
+    id: 9df788d3-f415-43e5-8061-15fed36aeb0d
+    name: Mail
+    defaultLabel:
+      text: Mail
+    entity: MailCommunication
+  - type: Codebook
+    id: b3394dbc-4a93-46fe-95b6-b27b6b785f5d
+    name: State
+    codebook: WorkItemState
+    defaultCodebookEntry: OPEN
+    defaultLabel:
+      text: Inbox item state
+  - id: 45541847-7109-4f00-9899-76e3b25d859d
+    type: DirectNullable
+    name: Discipline
+    entity: Discipline
+    defaultLabel:
+      text: Discipline
+  - id: 143b3370-ff64-4e72-ae9c-f571faeecb07
+    type: Codebook
+    name: Priority
+    codebook: Priority
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Priority
+  - id: 658c0186-afa0-4c15-87e3-0a4af07a26d9
+    type: Codebook
+    name: WaitingKind
+    codebook: WaitingKind
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Waiting on
+  - id: 09206ed5-e25e-4dca-9b6f-78e2a9935822
+    type: DirectNullable
+    name: WaitingForEmployee
+    entity: Employee
+    defaultLabel:
+      text: Waiting for (person)
+  - id: e44878e1-b3ab-4da3-87d6-1443c53728ba
+    type: DirectNullable
+    name: WaitingForCompany
+    entity: Company
+    defaultLabel:
+      text: Waiting for (company)
+  - id: 1897f3fb-bec4-468c-8bba-c727ce25b1bb
+    type: DirectNullable
+    name: WaitingForItem
+    entity: WorkItem
+    defaultLabel:
+      text: Waiting for (task)
+  - id: 98c30d04-2391-44f4-bb3c-b72902db230d
+    type: Codebook
+    name: Severity
+    codebook: Severity
+    defaultCodebookEntry: INFO
+    defaultLabel:
+      text: Severity
+  - id: ae80aca7-2545-43e7-9556-f90a569906c2
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+  - id: 1563db4c-31a7-42a7-bb31-edd9410ceb96
+    type: EntityManyToMany
+    name: DependsOn
+    entity: WorkItem
+    defaultLabel:
+      text: Depends on
+  - id: 62cc3fe3-b33e-4137-8dfb-1d2e4ff12f8c
+    type: EntityManyToMany
+    name: CoOwnerPeople
+    entity: Employee
+    defaultLabel:
+      text: Co-owners
+  - id: cdfd5fce-b6a1-487d-85c7-761ac64c93bc
+    type: EntityComposition
+    name: CoOwners
+    entity: WorkItemOwner
+    complementary: WorkItem
+    defaultLabel:
+      text: Co-owners
+  - id: c46af597-2c30-4e6d-9e4f-921b36082d90
+    type: EntityComposition
+    name: Shifts
+    entity: WorkItemShift
+    complementary: WorkItem
+    defaultLabel:
+      text: Due date shifts
+  - id: ed69925c-9008-4753-ad11-3436d28c7c97
+    type: EntityComposition
+    name: StateHistory
+    entity: WorkItemEvent
+    complementary: WorkItem
+    defaultLabel:
+      text: State history
+  - id: 35820dbf-0471-4ade-9ae1-01f886bb654c
+    type: DirectNullable
+    name: Milestone
+    entity: Milestone
+    defaultLabel:
+      text: Milestone
+  - id: 54d8096a-b48c-43d5-9bf8-0d2b84468edc
+    type: EntityAggregation
+    name: Attachments
+    entity: Attachment
+    complementary: WorkItem
+    defaultLabel:
+      text: Attachments
+searchIndexes:
+  - name: Tasks
+    entity: WorkItem
+    detailPage: Work item found
+    title: '(w, db, ctx) => (string.IsNullOrEmpty(w.Code) ? "" : w.Code + " ") + (w.Kind == WorkItemKind.WORK ? w.Name : w.Title)'
+    description: '(w, db, ctx) => w.Case == null ? "" : w.Case.Name'
+    attributes:
+      - Code
+      - Name
+      - Title
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Name
+    - Title
+    - StartDate
+    - DueDate
+    - EstimatedHours
+    - EstimateDays
+    - Deliverable
+    - Critical
+    - WaitingUntil
+    - WaitingNote
+    - StatusNote
+    - Progress
+  trackedReferences:
+    - State
+    - Assignee
+    - Case
+    - Milestone
+    - Discipline
+    - Priority
+    - EstimateSize
+    - WaitingKind
+  access: (db, ctx) => db is AppDatabase appDb && Access.SeesHistory(appDb, ctx)
+indexes:
+  - members:
+      - Tenant
+      - State
+      - Kind
+  - members:
+      - Tenant
+      - Assignee
+      - State

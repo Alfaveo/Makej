@@ -1,0 +1,110 @@
+id: e539cbd4-4f46-4235-88d2-e9fceb9c30f3
+displayName:
+  text: AI event
+displayNamePlural:
+  text: AI events
+display: (item) => item.What
+icon: Magic
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 0ae17f9e-ac06-405f-9407-de9a69c2f8ec
+    type: DateTime
+    name: At
+    defaultLabel:
+      text: When
+  - id: 0550c198-2c77-438d-b0e2-ab75de4b6c6a
+    type: String
+    name: What
+    defaultLabel:
+      text: What
+  - id: 6c1da93a-636b-4ead-8cae-39e51b849ec5
+    type: String
+    name: Detail
+    stringKind: Multiline
+    defaultLabel:
+      text: Detail
+  - id: 88792ecb-9bfe-4a13-849c-d95bb89d74e8
+    type: String
+    name: SourceText
+    defaultLabel:
+      text: Source
+  - id: 2a813045-e8da-46d3-9f1e-775f485ebd1c
+    type: String
+    name: DecidedBy
+    defaultLabel:
+      text: Decided by
+  - id: be3f25fe-cfb0-4215-9db2-7658c769a341
+    type: DateTime
+    name: DecidedAt
+    nullable: true
+    defaultLabel:
+      text: Decided
+  - id: 9ba0c543-c641-437a-85d4-4d55d055c152
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason (rejected)
+  - id: bacbab9b-66c2-431d-b86f-5d5a5ef0f360
+    type: String
+    name: SubKind
+    defaultLabel:
+      text: Proposal kind
+  - id: 7c4647bc-3dea-4af1-b946-c3555ddea173
+    type: String
+    name: SourceKey
+    defaultLabel:
+      text: Source key
+references:
+  - id: 6deaff4e-416d-40aa-aefd-fc7e3376264a
+    type: Codebook
+    name: Kind
+    codebook: AiEventKind
+    defaultCodebookEntry: CALL
+    defaultLabel:
+      text: Kind
+  - id: 561ae9fe-187e-4e99-a46c-78c99de10caa
+    type: Codebook
+    name: Outcome
+    codebook: AiOutcome
+    defaultCodebookEntry: DONE
+    defaultLabel:
+      text: Decision
+  - id: 17ee2c21-9572-415a-aab1-f2ea2ddd2b6e
+    type: DirectNullable
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - id: 1abc74d3-02dd-4552-8792-f80e76488d8c
+    type: DirectNullable
+    name: Person
+    entity: Employee
+    defaultLabel:
+      text: Person
+  - id: f712d358-42a8-48f8-81c3-7f49ab9765f9
+    type: DirectNullable
+    name: Meeting
+    entity: Meeting
+    defaultLabel:
+      text: Meeting
+  - id: 673f1c3a-038d-453c-95bb-966018efb680
+    type: DirectNullable
+    name: Document
+    entity: CaseDocument
+    defaultLabel:
+      text: Document
+  - id: f2a9ebe4-b499-4125-8f7a-bde8edc57ccf
+    type: DirectNullable
+    name: Proposal
+    entity: Proposal
+    defaultLabel:
+      text: Proposal
+  - id: 48656bc2-732c-4fd4-bda6-bfd3afa502f0
+    type: DirectNullable
+    name: AiCall
+    entity: AiCallLog
+    defaultLabel:
+      text: AI call

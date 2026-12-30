@@ -1,0 +1,62 @@
+id: 94e9d5fd-85f6-4fc3-ac88-9b873e043852
+displayName:
+  text: Time log month
+displayNamePlural:
+  text: Time log months
+display: (item) => item.Period
+icon: CalendarAlt
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 0ce31699-787c-46b2-babb-aa4ebc47abd1
+    type: String
+    name: Period
+    stringKind: Plain
+    indexed: true
+    defaultLabel:
+      text: Month (yyyy-MM)
+  - id: 78765c5f-a024-4a78-99af-4c7e984fee60
+    type: DateTime
+    name: Month
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: First day of the month
+  - id: ea345543-7bbc-4b48-8f4a-dbd77e14e54e
+    type: Bool
+    name: Locked
+    defaultLabel:
+      text: Locked
+  - id: 4fdd0b67-3767-474a-8e9e-3aa4945f5cb1
+    type: DateTime
+    name: LockedAt
+    nullable: true
+    defaultLabel:
+      text: Locked at
+  - id: c69e2f7b-a425-4de2-9cbf-a281e16b60d1
+    type: String
+    name: LockedBy
+    stringKind: Plain
+    defaultLabel:
+      text: Locked by
+references:
+  - id: dbef5a91-8793-48a3-9349-1671117c1645
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company
+  - id: 8d38f6bc-9f9c-4f3f-8c64-89d5d02757e5
+    type: EntityComposition
+    name: Confirmations
+    entity: TimeMonthConfirmation
+    complementary: TimeMonth
+    defaultLabel:
+      text: Confirmations
+  - id: d533bff4-652a-457e-a839-6f89a98c290a
+    type: EntityComposition
+    name: Events
+    entity: TimeMonthEvent
+    complementary: TimeMonth
+    defaultLabel:
+      text: History

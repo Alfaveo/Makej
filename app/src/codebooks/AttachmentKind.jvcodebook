@@ -1,0 +1,61 @@
+id: 3cafebc6-e2d7-4b81-92f2-6654f20bf3cd
+displayName: Attachment kind
+displayNamePlural: Attachment kinds
+display: (item) => item.Name
+attributes:
+  - id: be20ca5b-47e1-42d6-8db3-a7052409609d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: f69acfdd-2aa2-43bc-844d-65b8e7961e99
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+entries:
+  - id: b0f438ba-3a62-46bc-8ff8-55ca02eeced4
+    code: DRAWING
+    Name:
+      text: Drawing
+    Order: 1
+  - id: d12272bf-704e-4f30-aa48-1c1c3ac860d9
+    code: SPECIFICATION
+    Name:
+      text: Specification
+    Order: 2
+  - id: cacc5a23-3ad9-4013-9a11-6637c16f6330
+    code: TEST_REPORT
+    Name:
+      text: Test report
+    Order: 3
+  - id: 9c30f35d-0de7-41df-9f1a-55bd8a1884c2
+    code: CERTIFICATE
+    Name:
+      text: Certificate
+    Order: 4
+  - id: 7fb49114-40bd-4e50-a5ed-8868f3546fe8
+    code: QUOTE
+    Name:
+      text: Quote
+    Order: 5
+  - id: 5d939d70-405e-4ded-a0f8-2789f169875b
+    code: CONTRACT
+    Name:
+      text: Contract
+    Order: 6
+  - id: 71e8bc24-c3f4-4de4-a230-c202eef9098e
+    code: PHOTO
+    Name:
+      text: Photo
+    Order: 7
+  - id: 764e83d2-9cc0-408a-abfd-46e96832b88b
+    code: PRESENTATION
+    Name:
+      text: Presentation
+    Order: 8
+  - id: 3eaf3d1b-25ae-4750-9c62-ff366489a9b0
+    code: OTHER
+    Name:
+      text: Other
+    Order: 9

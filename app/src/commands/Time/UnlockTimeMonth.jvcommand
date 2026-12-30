@@ -1,0 +1,23 @@
+title:
+  text: Unlock the month
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, MonthClose.Unlock(db, ctx, model.Month, model.Reason));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month
+    - type: String
+      name: Reason
+      stringKind: Plain
+      defaultLabel:
+        text: Reason

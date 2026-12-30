@@ -1,0 +1,114 @@
+id: d1dc9871-56b2-44e7-a7d0-bc13dfc584a5
+displayName:
+  text: Message
+displayNamePlural:
+  text: Messages
+display: (item) => item.Id.ToString()
+attributes:
+  - type: String
+    id: ee7faff7-0ff4-405a-a168-cc2b2cb42beb
+    name: ExternalId
+    defaultLabel:
+      text: External ID
+  - type: String
+    id: 3930487a-7c46-45f6-9efe-f40cd1168f98
+    name: Body
+    defaultLabel:
+      text: Body
+    stringKind: RichTextHtml
+  - type: DateTime
+    id: a642d1e2-3283-4a69-a1a4-6c16d9ed7b61
+    name: CreatedAt
+    defaultLabel:
+      text: Created at
+    dateTimeKind: DateAndTime
+    default: (projectMessage, db, ctx) => DateTime.Now
+  - type: User
+    id: 22058cef-9cf5-4529-8002-b6cbcd7dbc06
+    name: CreatedBy
+    defaultLabel:
+      text: Created by
+    default: (projectMessage, db, ctx) => ctx.User
+  - type: String
+    id: 5729ace5-4a0b-43f3-b5a5-a593facfcc5d
+    name: SentBy
+    defaultLabel:
+      text: Sent by
+    stringKind: Plain
+    default: (projectMessage, db, ctx) => ctx.User.Name
+  - type: String
+    id: a9645081-308e-4b23-99a9-112bfa70d607
+    name: Subject
+    defaultLabel:
+      text: Subject
+    stringKind: Plain
+  - type: DateTime
+    id: 0b1c8d10-2f0a-4778-ab07-de9db69954e0
+    name: MailedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Mailed at
+  - type: String
+    id: c4ddf1f9-f555-476e-abd7-e13f101fc8b2
+    name: MailedTo
+    stringKind: Plain
+    defaultLabel:
+      text: Mailed to
+references:
+  - id: 9d6c18e9-2282-4d98-bf5c-09f146855a26
+    type: DirectNullable
+    name: Request
+    entity: Request
+    defaultLabel:
+      text: Request
+  - type: DirectNullable
+    id: d6619a10-c985-492a-b878-5a2965eaeba7
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - type: DirectNullable
+    id: 00d2759c-1fb6-44b2-b9b6-2243f622e2a2
+    name: SentByCustomerContact
+    defaultLabel:
+      text: Sent by customer contact
+    entity: Contact
+  - type: DirectNullable
+    id: 204eb2b2-0eda-49dd-8c2c-e8e808ba364e
+    name: SentByEmployee
+    defaultLabel:
+      text: Sent by employee
+    entity: Employee
+  - type: Codebook
+    id: e28b4230-9d80-4edc-a250-822da75c52ab
+    name: Type
+    defaultLabel:
+      text: Type
+    codebook: MessageType
+    defaultCodebookEntry: SUPPORT
+  - type: EntityAggregation
+    id: cec4e97a-c50b-46fd-9554-d92deb6f271f
+    name: Attachments
+    defaultLabel:
+      text: Attachments
+    entity: Attachment
+    complementary: ProjectMessage
+  - id: fd6e110c-9370-44b5-9c44-86ce2f3f0b14
+    type: DirectNullable
+    name: Recipient
+    entity: Contact
+    defaultLabel:
+      text: Recipient (supplier contact)
+  - id: 189ae23c-241d-4a45-bc11-36e9597e4298
+    type: DirectNullable
+    name: WorkItem
+    entity: WorkItem
+    defaultLabel:
+      text: Task
+businessEvents:
+  - command: OnCaseMessageCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

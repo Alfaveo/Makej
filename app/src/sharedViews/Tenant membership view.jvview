@@ -1,0 +1,19 @@
+entity: TenantMembership
+elements:
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Role
+          label:
+            text: Access
+      - - type: Field
+          property: Roles
+          label:
+            text: Additional roles
+          options: (item, db, ctx) => db.RoleSet.Where(r => r.Tenant == item.Tenant)
+  - type: Field
+    property: Contact
+    visible: (item, db, ctx) => item.Role == TenantRole.CUSTOMER || item.Contact != null
+    options: (item, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet).Where(c => c.Company != null && !c.Company.ServiceProvider)
+  - type: Field
+    property: Active

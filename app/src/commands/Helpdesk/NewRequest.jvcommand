@@ -1,0 +1,49 @@
+title:
+  text: New request
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => Requests.CanCreate(db, ctx)
+      && (model.Company == null || Scope.CanView(db, ctx, model.Company))
+      && (model.Application == null || Scope.CanView(db, ctx, model.Application))
+      && (model.Contact == null || Scope.CanViewContact(db, ctx, model.Contact))
+      && Requests.CanCreate(db, ctx, model.Company, model.Application, model.Contact)
+code: |-
+  (model, db, ctx) =>
+  {
+      var r = Requests.CreateByHand(db, ctx, model.Company, model.Application, model.Contact, model.Subject, model.Text, model.Priority);
+      return new RedirectResult(App.Urls.Pages.Request_detail.Generate(r), RedirectResult.Target.Modal);
+  }
+model:
+  attributes:
+    - type: String
+      name: Subject
+      stringKind: Plain
+      defaultLabel:
+        text: Subject
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: What the customer needs
+  references:
+    - type: DirectNullable
+      name: Company
+      defaultLabel:
+        text: Customer
+      entity: Company
+    - type: DirectNullable
+      name: Application
+      defaultLabel:
+        text: Application
+      entity: Product
+    - type: DirectNullable
+      name: Contact
+      defaultLabel:
+        text: Contact
+      entity: Contact
+    - type: Codebook
+      name: Priority
+      defaultLabel:
+        text: Customer's priority
+      codebook: Priority
+      defaultCodebookEntry: MID

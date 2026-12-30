@@ -1,0 +1,15 @@
+title:
+  text: Service Upsert API
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Debug("service-upsert-api raw data", model.Data);
+      FlowErpResolver.ResolveServiceUpsert(db, ctx, model.Data);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data
+      stringKind: Plain

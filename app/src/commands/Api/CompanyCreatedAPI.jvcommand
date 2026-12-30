@@ -1,0 +1,23 @@
+title:
+  text: Company created API
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Debug("CompanyCreatedAPI raw data", model.Data);
+      try
+      {
+          FlowErpResolver.ResolveCompanyData(db, ctx, model.Data);
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error("FlowERP event failed: " + ex.Message, ex);
+          throw;
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data
+      stringKind: Plain

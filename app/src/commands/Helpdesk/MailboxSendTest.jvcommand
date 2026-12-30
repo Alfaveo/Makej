@@ -1,0 +1,16 @@
+title:
+  text: Send test mail
+resultType: Any
+executeCondition: (model, db, ctx) => model.Mailbox != null && Scope.IsCurrentTenant(db, ctx, model.Mailbox.Tenant)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, MailboxReader.SendTest(db, ctx, model.Mailbox));
+  }
+model:
+  references:
+    - type: Direct
+      name: Mailbox
+      defaultLabel:
+        text: Mailbox
+      entity: Mailbox

@@ -1,0 +1,24 @@
+id: 5ee77860-41a5-49ac-ae60-1596147c3067
+displayName: Company Status
+displayNamePlural: Company Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7b2af01f-3fa3-404b-955d-4f0078f1a059
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 92390a6c-6fed-4a06-84c9-dea325db3b2b
+    code: NEW
+    Name:
+      text: New
+  - id: c2fa96e3-ca78-4c48-9ce1-fc02faea9fb6
+    code: ACTIVE
+    Name:
+      text: Active
+  - id: 41337dee-a9cf-4a69-93bc-dc750b3d3686
+    code: DISABLED
+    Name:
+      text: Disabled

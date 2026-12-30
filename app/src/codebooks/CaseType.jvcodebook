@@ -1,0 +1,19 @@
+id: 1941d4bd-a233-4ede-bacd-04e04e3ea939
+displayName: Project type
+displayNamePlural: Project types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: bd6c0e2e-e616-4d15-a429-7b9c0d27b1b9
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: fab2dc1f-e202-452f-bb98-ac5407ecc700
+    code: ISSUE
+    Name:
+      text: Issue
+  - id: 8c23dd52-6acd-465e-bbb3-cb7153db0fbe
+    code: FEATURE
+    Name:
+      text: Feature

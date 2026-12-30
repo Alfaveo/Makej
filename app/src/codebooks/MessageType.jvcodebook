@@ -1,0 +1,41 @@
+id: d779d7ff-56d5-4ab0-b273-e92bb802c412
+displayName: Message type
+displayNamePlural: Message types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: b88c36b9-f280-4498-82d9-63b98daa0b00
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 76955021-5c4d-4e6f-bcb7-485f5ef9f23d
+    name: Direction
+    defaultLabel:
+      text: Direction
+    stringKind: Plain
+entries:
+  - id: 87cd4116-fe10-4d28-8d53-a896433876c9
+    code: SUPPORT
+    Name:
+      text: Support
+    Direction: Outbound
+  - id: aeedaaa7-34dd-4e19-8186-0e821c80129f
+    code: CUSTOMER
+    Name:
+      text: Customer
+    Direction: Inbound
+  - id: 6934d104-6942-43fe-be8d-eee6b40a5e53
+    code: INTERNAL
+    Name:
+      text: Internal
+    Direction: ""
+  - id: 4b3299c2-d6af-4c5e-965d-e08e6876a308
+    code: NOTICE
+    Name:
+      text: Notice
+    Direction: ""
+  - id: 7a50404b-a791-4309-9ad8-a6899aa0e179
+    code: SUPPLIER
+    Name:
+      text: Supplier

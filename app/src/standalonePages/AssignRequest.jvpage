@@ -1,0 +1,21 @@
+command: AssignRequest
+elements:
+  - type: PageHeader
+    title:
+      text: Assign to product
+    subtitle: (model, db, ctx) => FormsUi.Item(FormsUi.Seen(db, ctx, model.Entity))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Assign
+        icon: CheckCircle
+  - type: Field
+    property: Company
+    options: "(model, db, ctx) => Intake.AssignableCompanies(db, ctx, db.CompanySet, model.Entity == null ? null : model.Entity.Company)"
+  - type: Field
+    property: Application
+    options: (model, db, ctx) => Intake.AssignableApplications(db, ctx, db.ProductSet, model.Company)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

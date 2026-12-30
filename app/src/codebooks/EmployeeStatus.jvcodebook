@@ -1,0 +1,20 @@
+id: ab623010-de3c-4336-b05e-dfa1b8bdcd3d
+displayName: Employee Status
+displayNamePlural: Employee Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 0c8afe4a-51ba-47d0-b6f5-6248e6b0157f
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: d2c61eef-5555-4423-a2ae-00498076bb7f
+    code: ACTIVE
+    Name:
+      text: Active
+  - id: b408f9af-7fe0-44fe-9d6d-3aa982877dd4
+    code: DISABLED
+    Name:
+      text: Disabled

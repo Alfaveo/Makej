@@ -1,0 +1,37 @@
+entity: Employee
+entityPage: Create
+address: employee-create
+elements:
+  - type: PageHeader
+    title:
+      text: New person
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Employee detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        visible: (employee, db, ctx) => employee.Account == ctx.User || ctx.User.Claims.Contains(App.Security.Claims.Manager)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: ShortName
+                - type: Field
+                  property: Discipline
+                  options: (employee, db, ctx) => TasksPage.Disciplines(db, ctx)
+              - - type: Field
+                  property: WeeklyHours
+                  rightAddon: h
+                  value: (employee, db, ctx) => TenantModules.DefaultWeeklyHours(TenantContext.Current(db, ctx))
+                - type: Field
+                  property: StartDate
+                - type: Field
+                  property: EmployeeType
+                  value: "(employee, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) ? EmployeeType.EMPLOYEE : EmployeeType.CONTRACTOR"
+publicAccessTechnicalUser: Public
+modalWindowSize: Medium

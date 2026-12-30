@@ -1,0 +1,10 @@
+title:
+  text: Run the queued day briefs
+resultType: None
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      DayBriefs.Drain(db);
+  }

@@ -1,0 +1,60 @@
+command: EditCaseReporting
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: Report settings
+    subtitle: '(m, db, ctx) => FormsUi.Seen(db, ctx, m.Case) == null ? "" : FormsUi.Seen(db, ctx, m.Case).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Text
+    style: Quoted
+    content:
+      text: Every week on the chosen day the drafts are made and the project leader gets a task to check and send them.
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: WeekDay
+          label:
+            text: Day of the week
+          tooltip:
+            text: 1 = Monday ... 7 = Sunday.
+          rightAddon: (m, db, ctx) => FieldAddon.OfString(FormsUi.WeekDayName(m.WeekDay))
+          validators:
+            - message:
+                text: 1 (Monday) to 7 (Sunday).
+              severity: Error
+              when: (m, db, ctx) => m.WeekDay >= 1 && m.WeekDay <= 7
+      - - type: Field
+          property: Hour
+          label:
+            text: Hour
+          rightAddon: h
+          validators:
+            - message:
+                text: 0 to 23.
+              severity: Error
+              when: (m, db, ctx) => m.Hour >= 0 && m.Hour <= 23
+  - type: Field
+    property: WeeklyStatus
+  - type: Field
+    property: StatusRecipients
+    visible: (m, db, ctx) => m.WeeklyStatus
+    defaultRows: 2
+  - type: Field
+    property: WeeklySummary
+    visible: (m, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+  - type: Field
+    property: SummaryRecipients
+    visible: (m, db, ctx) => m.WeeklySummary && !TenantModules.SimpleOnCurrent(db, ctx)
+    defaultRows: 2
+  - type: Field
+    property: AutoSend
+    tooltip:
+      text: Only when the company sends statuses automatically (Settings › Modules › Mail).
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

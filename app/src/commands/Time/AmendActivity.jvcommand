@@ -1,0 +1,38 @@
+title:
+  text: Correct by an amendment
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, MonthClose.Amend(db, ctx, model.Entity, model.Date, model.Hours, model.Reason, model.Name));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Date of the amendment (empty = today)
+    - type: Decimal
+      name: Hours
+      defaultLabel:
+        text: Difference in hours (e.g. -1.5 or 2)
+    - type: String
+      name: Reason
+      stringKind: Plain
+      defaultLabel:
+        text: Reason of the correction
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: 'Description (empty = "Correction of <date>: <original>")'
+  references:
+    - type: Direct
+      name: Entity
+      entity: Activity
+      defaultLabel:
+        text: Corrected time log

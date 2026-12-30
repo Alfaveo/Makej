@@ -1,0 +1,49 @@
+entity: AiPrompt
+entityPage: Detail
+address: ai-prompt-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => SettingsUi.PromptSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AI prompt list
+        label:
+          text: List
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                  - - type: Field
+                      property: Model
+                      options: (item, db, ctx) => HelpdeskSettings.AiModels(db, ctx, db.AiModelSet).Where(x => x.Active)
+                  - - type: Field
+                      property: Active
+              - type: Field
+                property: SystemPrompt
+              - type: Field
+                property: UserTemplate
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Code
+                  - - type: Field
+                      property: Tenant
+                      options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+accessCondition: (item, db, ctx) => Access.IsManager(db, ctx) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

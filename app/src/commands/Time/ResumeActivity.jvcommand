@@ -1,0 +1,31 @@
+title:
+  text: Resume Activity
+executeCondition: (model, db, ctx) => model.Entity != null && model.Entity.Case != null && ((model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User) || Scope.CanView(db, ctx, model.Entity))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+      var whyNot = ActivityRules.WhyNotAdd(db, ctx, activity.Case);
+      if (whyNot != null) throw new BusinessException(whyNot);
+
+      var resumed = db.ActivitySet.Add(new Activity()
+      {
+          Case = activity.Case,
+          Employee = TenantContext.EmployeeOf(db, ctx),
+          Product = activity.Product,
+          Company = activity.Company,
+          ActivityStatus = ActivityStatus.START,
+          Name = activity.Name,
+          Week = Utils.GetWeekNumber(DateTime.Today),
+          ProjectStatus = activity.Case.Status
+      });
+      DeveloperRate.Stamp(db, resumed);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

@@ -1,0 +1,61 @@
+address: ai-call-list
+elements:
+  - type: PageHeader
+    title:
+      text: AI call logs
+  - type: DataGrid
+    pageSize: 50
+    dataSource: (_, db, ctx) => HelpdeskSettings.AiCalls(db, ctx, db.AiCallLogSet)
+    entity: AiCallLog
+    columns:
+      - type: Entity
+        name: Call
+        label:
+          text: Call
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.PromptCode
+        detailPage: AI call detail
+        openTarget: Modal
+      - type: Text
+        name: When
+        label:
+          text: When
+        value: (item, model, db, ctx) => item.CreatedDate.ToShortDateString() + " " + item.CreatedDate.ToShortTimeString()
+        customSort: (item, model, db, ctx) => item.CreatedDate
+      - type: Text
+        name: Model
+        label:
+          text: Model
+        value: (item, model, db, ctx) => item.ModelName
+      - type: Text
+        name: Status
+        label:
+          text: Status
+        value: (item, model, db, ctx) => item.Status
+      - type: Decimal
+        name: ms
+        label:
+          text: ms
+        value: (item, model, db, ctx) => item.DurationMs
+      - type: Decimal
+        name: TokensIn
+        label:
+          text: Tokens in
+        value: (item, model, db, ctx) => item.InputTokens
+      - type: Decimal
+        name: TokensOut
+        label:
+          text: Tokens out
+        value: (item, model, db, ctx) => item.OutputTokens
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: (item, model, db, ctx) => item.Case.Name
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

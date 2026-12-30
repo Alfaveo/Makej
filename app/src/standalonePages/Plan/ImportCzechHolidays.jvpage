@@ -1,0 +1,19 @@
+command: ImportCzechHolidays
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Import Czech holidays
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Import
+        icon: InboxIn
+  - type: Field
+    property: Year
+    value: (model, db, ctx) => (long)DateTime.Today.Year
+  - type: Field
+    property: DryRun
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

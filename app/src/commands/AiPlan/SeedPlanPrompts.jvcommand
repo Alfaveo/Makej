@@ -1,0 +1,17 @@
+title:
+  text: Plan AI prompts - create defaults
+resultType: Any
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = TenantContext.RequireCurrent(db, ctx);
+      return new CommandResult(true, PlanPrompts.Seed(db, tenant, model.DryRun));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run (writes nothing)

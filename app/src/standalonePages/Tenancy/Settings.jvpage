@@ -1,0 +1,1349 @@
+model:
+  attributes:
+    - type: Bool
+      name: WithoutProjects
+      defaultLabel:
+        text: Without projects
+    - type: Bool
+      name: ClosedProjects
+      defaultLabel:
+        text: Closed projects too
+    - type: Bool
+      name: AllManagedTenants
+      defaultLabel:
+        text: All managed companies
+address: standalone/settings
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => App.Translations.FamilySettings
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Product list
+        icon: Browser
+        label:
+          text: Products
+        visible: (m, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && Access.IsManager(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+      - type: Button
+        action: OpenPage
+        page: IssuePortalLink
+        icon: ExternalLink
+        label:
+          text: Issue support page link
+        visible: (m, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && Access.IsManager(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+      - type: Button
+        action: OpenPage
+        page: SetupWizard
+        icon: Magic
+        label:
+          text: Setup wizard
+        visible: (m, db, ctx) => SetupWizard.CanOpen(db, ctx)
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => TenancyUi.Bar(db, ctx)
+            stylesheet: (model, db, ctx) => TenancyUi.BarCss
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Tenant
+        icon: Building
+        visible: true
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: UpdateTenantProfile
+                openTarget: Modal
+                label:
+                  text: Edit
+                icon: Edit
+                visible: (model, db, ctx) => TenancyUi.CanEditTenant(db, ctx)
+                parameters:
+                  Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: PageView
+            visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null
+            elements:
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                gap: Sm
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Sm
+                    align: Center
+                    elements:
+                      - type: Icon
+                        icon: Building
+                      - type: Text
+                        content: (model, db, ctx) => TenantContext.Current(db, ctx).Name
+                        style: Heading3
+                  - type: Text
+                    content: (model, db, ctx) => SettingsUi.CompanyIds(TenantContext.Current(db, ctx))
+                  - type: Text
+                    content: (model, db, ctx) => SettingsUi.CompanyAddress(TenantContext.Current(db, ctx))
+                  - type: Text
+                    content: (model, db, ctx) => SettingsUi.CompanyBank(db, ctx, TenantContext.Current(db, ctx))
+      - label:
+          text: Users and roles
+        icon: UserCircle
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.MembersManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Tenant membership create
+                    openTarget: Modal
+                    label:
+                      text: Add user
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                      Active: (model, db, ctx) => true
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Role create
+                    openTarget: Modal
+                    label:
+                      text: Add role
+                    icon: Create
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Users
+              - type: Stack
+                elements:
+                  - type: Text
+                    content: (model, db, ctx) => App.Translations.FamilyUsersNote
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => TenancyUi.Members(db, ctx, db.TenantMembershipSet)
+                    entity: TenantMembership
+                    columns:
+                      - type: Entity
+                        name: User
+                        label:
+                          text: User
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.User.Name
+                        detailPage: Tenant membership detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Access
+                        label:
+                          text: Access
+                        value: (item, model, db, ctx) => item.Role.Name
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+                        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Roles
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => TenancyUi.Roles(db, ctx, db.RoleSet)
+                    entity: Role
+                    columns:
+                      - type: Entity
+                        name: Code
+                        label:
+                          text: Code
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Code
+                        detailPage: Role detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Name
+                        label:
+                          text: Name
+                        value: (item, model, db, ctx) => item.Name
+                      - type: Text
+                        name: Tenant
+                        label:
+                          text: Tenant
+                        value: (item, model, db, ctx) => item.Tenant.Code
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+      - label:
+          text: Plan and calendar
+        icon: CalendarAlt
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Discipline create
+                    openTarget: Modal
+                    label:
+                      text: New discipline
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Holiday create
+                    openTarget: Modal
+                    label:
+                      text: New holiday
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ImportCzechHolidays
+                    openTarget: Modal
+                    label:
+                      text: Import Czech holidays
+                    icon: CalendarAlt
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: PriorityLabel create
+                    openTarget: Modal
+                    label:
+                      text: New priority label
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Disciplines
+              - type: DataGrid
+                pageSize: 15
+                entity: Discipline
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) ? TenantConfig.Current(db, ctx, db.DisciplineSet) : db.DisciplineSet.Where(x => false)"
+                defaultSortColumn: Order
+                columns:
+                  - type: Editor
+                    name: Code
+                    property: Code
+                    label:
+                      text: Code
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: Discipline detail
+                    openTarget: Modal
+                  - type: Editor
+                    name: Color
+                    property: Color
+                    label:
+                      text: Color
+                  - type: Editor
+                    name: DailyProjectHours
+                    property: DailyProjectHours
+                    label:
+                      text: Project hours per day
+                  - type: Editor
+                    name: Order
+                    property: Order
+                    label:
+                      text: Order
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Holidays
+              - type: DataGrid
+                pageSize: 15
+                entity: Holiday
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) ? TenantConfig.Current(db, ctx, db.HolidaySet) : db.HolidaySet.Where(x => false)"
+                defaultSortColumn: Date
+                columns:
+                  - type: Editor
+                    name: Date
+                    property: Date
+                    label:
+                      text: Date
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: Holiday detail
+                    openTarget: Modal
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Priority labels
+              - type: DataGrid
+                pageSize: 15
+                entity: PriorityLabel
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) ? TenantConfig.Current(db, ctx, db.PriorityLabelSet) : db.PriorityLabelSet.Where(x => false)"
+                columns:
+                  - type: Editor
+                    name: Priority
+                    property: Priority
+                    label:
+                      text: Priority
+                  - type: Entity
+                    name: Label
+                    label:
+                      text: Label
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Label
+                    detailPage: PriorityLabel detail
+                    openTarget: Modal
+      - label:
+          text: Templates
+        icon: BlankFile
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: DocumentTemplate create
+                    openTarget: Modal
+                    label:
+                      text: New template
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: UpdateTenantDocLook
+                    openTarget: Modal
+                    label:
+                      text: Document look
+                    icon: Edit
+                    visible: (model, db, ctx) => TenancyUi.CanEditTenant(db, ctx)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Document templates
+              - type: DataGrid
+                pageSize: 15
+                entity: DocumentTemplate
+                clientEvaluation: true
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) ? TenantConfig.Current(db, ctx, db.DocumentTemplateSet).Where(t => t.Kind != DocumentChoices.SummaryEn) : db.DocumentTemplateSet.Where(x => false)"
+                columns:
+                  - type: Entity
+                    name: Template
+                    label:
+                      text: Template
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: DocumentTemplate detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Kind
+                    label:
+                      text: Kind
+                    value: (row, model, db, ctx) => TaskReports.KindLabel(row.Kind)
+                  - type: Text
+                    name: Prefix
+                    label:
+                      text: Prefix
+                    value: (row, model, db, ctx) => row.NumberPrefix
+          - type: PageView
+            visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Document look
+              - type: Stack
+                elements:
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => DocLook.Sample(TenantContext.Current(db, ctx))
+                    stylesheet: (model, db, ctx) => DocLook.Css(TenantContext.Current(db, ctx)) + DocLook.PaperCss
+      - label:
+          text: Modules
+        icon: Cogs
+        visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => ModulesUi.CardsHtml(db, ctx)
+            stylesheet: (model, db, ctx) => ModulesUi.Css
+      - label:
+          text: Processes
+        icon: Sitemap
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) && TenancyUi.ShowsExpertSettings(db, ctx) && !ProjectSettings.Shown(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: CaseProcess create
+                    openTarget: Modal
+                    label:
+                      text: New process
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ProcessRule create
+                    openTarget: Modal
+                    label:
+                      text: New rule
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Processes
+              - type: DataGrid
+                pageSize: 15
+                entity: CaseProcess
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) ? TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet) : db.CaseProcessSet.Where(x => false)"
+                defaultSortColumn: Process
+                columns:
+                  - type: Entity
+                    name: Process
+                    label:
+                      text: Process
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: CaseProcess detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Pm
+                    label:
+                      text: Project management
+                    value: (row, model, db, ctx) => Lang.Yes(row.ProjectManagement)
+                    customSort: (row, model, db, ctx) => row.ProjectManagement
+                  - type: Text
+                    name: Estimate
+                    label:
+                      text: Estimate
+                    value: '(row, model, db, ctx) => row.EstimateMode == null ? "" : row.EstimateMode.Name'
+                  - type: Text
+                    name: Limit
+                    label:
+                      text: Limit before approval (h)
+                    value: '(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? "" : row.LimitBeforeApprovalHours.ToString("0.##")'
+                    customSort: "(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? -1m : row.LimitBeforeApprovalHours"
+                  - type: Text
+                    name: Tolerance
+                    label:
+                      text: Tolerance (%)
+                    value: '(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? "" : row.LimitOverEstimatePercent.ToString("0.##")'
+                    customSort: "(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? -1m : row.LimitOverEstimatePercent"
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Rules
+              - type: DataGrid
+                pageSize: 15
+                entity: ProcessRule
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) ? TenantConfig.Current(db, ctx, db.ProcessRuleSet) : db.ProcessRuleSet.Where(x => false)"
+                defaultSortColumn: Order
+                columns:
+                  - type: Editor
+                    name: Order
+                    property: Order
+                    label:
+                      text: Order
+                  - type: Editor
+                    name: WorkKind
+                    property: WorkKind
+                    label:
+                      text: Work kind
+                  - type: Editor
+                    name: CaseType
+                    property: CaseType
+                    label:
+                      text: Type
+                  - type: Editor
+                    name: OwnCompany
+                    property: OwnCompany
+                    label:
+                      text: Own company
+                  - type: Editor
+                    name: FromErp
+                    property: FromErp
+                    label:
+                      text: From FlowERP
+                  - type: Editor
+                    name: Source
+                    property: Source
+                    label:
+                      text: Source
+                  - type: Entity
+                    name: Template
+                    label:
+                      text: Process
+                    value: (row, model, db, ctx) => row
+                    display: '(row, model, db, ctx) => row.Template != null ? row.Template.Name : "-"'
+                    detailPage: ProcessRule detail
+                    openTarget: Modal
+      - label:
+          text: Projects
+        icon: Tag
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && ProjectSettings.Shown(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: CaseProcess create
+                    openTarget: Modal
+                    label:
+                      text: New process
+                    icon: Create
+                    visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ProjectSource create
+                    openTarget: Modal
+                    label:
+                      text: New source
+                    icon: Create
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: FillProjectProcesses
+                    openTarget: Modal
+                    label:
+                      text: Fill in the processes of projects
+                    icon: Sitemap
+                    visible: (model, db, ctx) => ProjectSettings.MayFill(db, ctx)
+          - type: PageView
+            visible: (model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Processes
+              - type: DataGrid
+                pageSize: 15
+                entity: CaseProcess
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) ? TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet) : db.CaseProcessSet.Where(x => false)"
+                defaultSortColumn: Process
+                columns:
+                  - type: Entity
+                    name: Process
+                    label:
+                      text: Process
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: CaseProcess detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Pm
+                    label:
+                      text: Project management
+                    value: (row, model, db, ctx) => Lang.Yes(row.ProjectManagement)
+                    customSort: (row, model, db, ctx) => row.ProjectManagement
+                  - type: Text
+                    name: Billing
+                    label:
+                      text: Billing
+                    value: (row, model, db, ctx) => row.DefaultBilling.Name
+                  - type: Text
+                    name: Approval
+                    label:
+                      text: Approval
+                    value: (row, model, db, ctx) => row.DefaultApproval.Name
+                  - type: Text
+                    name: Visible
+                    label:
+                      text: Visible to the customer
+                    value: (row, model, db, ctx) => Lang.Yes(row.CustomerVisible)
+                    customSort: (row, model, db, ctx) => row.CustomerVisible
+                  - type: Text
+                    name: Estimate
+                    label:
+                      text: Estimate
+                    value: '(row, model, db, ctx) => row.EstimateMode == null ? "" : row.EstimateMode.Name'
+                  - type: Text
+                    name: Limit
+                    label:
+                      text: Limit before approval (h)
+                    value: '(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? "" : row.LimitBeforeApprovalHours.ToString("0.##")'
+                    customSort: "(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? -1m : row.LimitBeforeApprovalHours"
+                  - type: Text
+                    name: Tolerance
+                    label:
+                      text: Tolerance (%)
+                    value: '(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? "" : row.LimitOverEstimatePercent.ToString("0.##")'
+                    customSort: "(row, model, db, ctx) => row.EstimateMode == EstimateMode.NONE ? -1m : row.LimitOverEstimatePercent"
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Sources
+              - type: DataGrid
+                pageSize: 15
+                entity: ProjectSource
+                dataSource: "(model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) ? TenantConfig.Current(db, ctx, db.ProjectSourceSet) : db.ProjectSourceSet.Where(x => false)"
+                defaultSortColumn: Name
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Source
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: ProjectSource detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Code
+                    label:
+                      text: Code
+                    value: (row, model, db, ctx) => row.Code
+                  - type: Text
+                    name: Process
+                    label:
+                      text: Process
+                    value: '(row, model, db, ctx) => row.DefaultProcess == null ? "" : row.DefaultProcess.Name'
+                    sortable: false
+                  - type: Text
+                    name: Active
+                    label:
+                      text: Active
+                    value: (row, model, db, ctx) => Lang.Yes(row.Active)
+                    customSort: (row, model, db, ctx) => row.Active
+      - label:
+          text: Number series
+        icon: ListCard
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && TenancyUi.ShowsExpertSettings(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: Number series create
+                openTarget: Modal
+                label:
+                  text: Add number series
+                icon: Create
+                parameters:
+                  Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => TenancyUi.Series(db, ctx, db.NumberSeriesSet)
+                    entity: NumberSeries
+                    columns:
+                      - type: Entity
+                        name: DocumentType
+                        label:
+                          text: Document type
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.DocType
+                        detailPage: Number series detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Prefix
+                        label:
+                          text: Prefix
+                        value: (item, model, db, ctx) => item.Prefix
+                      - type: Text
+                        name: Pattern
+                        label:
+                          text: Pattern
+                        value: (item, model, db, ctx) => item.Pattern
+                      - type: Text
+                        name: Counter
+                        label:
+                          text: Counter
+                        value: (item, model, db, ctx) => item.Counter.ToString()
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+      - label:
+          text: AI
+        icon: Magic
+        visible: (model, db, ctx) => Access.IsManager(db, ctx) && TenancyUi.ShowsExpertSettings(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: SeedPlanPrompts
+                    openTarget: Modal
+                    label:
+                      text: Plan AI prompts
+                    icon: Magic
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: AI prompt create
+                    openTarget: Modal
+                    label:
+                      text: Add AI prompt
+                    icon: Create
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: AI model create
+                    openTarget: Modal
+                    label:
+                      text: Add AI model
+                    icon: Create
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: AI models
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: "(model, db, ctx) => Access.IsManager(db, ctx) ? HelpdeskSettings.AiModels(db, ctx, db.AiModelSet) : db.AiModelSet.Where(x => false)"
+                    entity: AiModel
+                    columns:
+                      - type: Entity
+                        name: Model
+                        label:
+                          text: Model
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: AI model detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Provider
+                        label:
+                          text: Provider
+                        value: (item, model, db, ctx) => item.Provider
+                      - type: Text
+                        name: Model2
+                        label:
+                          text: Model
+                        value: (item, model, db, ctx) => item.ModelName
+                      - type: Text
+                        name: Endpoint
+                        label:
+                          text: Endpoint
+                        value: (item, model, db, ctx) => item.Endpoint
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+                        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: AI prompts
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: "(model, db, ctx) => Access.IsManager(db, ctx) ? HelpdeskSettings.AiPrompts(db, ctx, db.AiPromptSet) : db.AiPromptSet.Where(x => false)"
+                    entity: AiPrompt
+                    columns:
+                      - type: Entity
+                        name: Code
+                        label:
+                          text: Code
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Code
+                        detailPage: AI prompt detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Name
+                        label:
+                          text: Name
+                        value: (item, model, db, ctx) => item.Name
+                      - type: Text
+                        name: Model
+                        label:
+                          text: Model
+                        value: (item, model, db, ctx) => item.Model.Name
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+                        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: AI calls
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: "(model, db, ctx) => Access.IsManager(db, ctx) ? HelpdeskSettings.AiCalls(db, ctx, db.AiCallLogSet) : db.AiCallLogSet.Where(x => false)"
+                    entity: AiCallLog
+                    columns:
+                      - type: Entity
+                        name: Call
+                        label:
+                          text: Call
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.PromptCode
+                        detailPage: AI call detail
+                        openTarget: Modal
+                      - type: Text
+                        name: When
+                        label:
+                          text: When
+                        value: (item, model, db, ctx) => item.CreatedDate.ToShortDateString() + " " + item.CreatedDate.ToShortTimeString()
+                        customSort: (item, model, db, ctx) => item.CreatedDate
+                      - type: Text
+                        name: Model
+                        label:
+                          text: Model
+                        value: (item, model, db, ctx) => item.ModelName
+                      - type: Text
+                        name: Status
+                        label:
+                          text: Status
+                        value: (item, model, db, ctx) => item.Status
+                      - type: Decimal
+                        name: ms
+                        label:
+                          text: ms
+                        value: (item, model, db, ctx) => item.DurationMs
+                      - type: Decimal
+                        name: TokensIn
+                        label:
+                          text: Tokens in
+                        value: (item, model, db, ctx) => item.InputTokens
+                      - type: Decimal
+                        name: TokensOut
+                        label:
+                          text: Tokens out
+                        value: (item, model, db, ctx) => item.OutputTokens
+                      - type: Text
+                        name: Project
+                        label:
+                          text: Project
+                        value: (item, model, db, ctx) => item.Case.Name
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+                    pageSize: 20
+      - label:
+          text: Import & Export
+        icon: InboxOut
+        visible: (model, db, ctx) => Access.IsManager(db, ctx) || Access.Can(ctx, db, Permission.ConfigImport)
+        elements:
+          - type: Stack
+            gap: Lg
+            elements:
+              - type: Text
+                content:
+                  text: Import the files in the order of their numbers (1, 2, 3, then 4 if shown), each first as a Dry run. An import never deletes anything; it checks the whole file first and refuses it on any error. Secrets (API keys, passwords) are never exported, only references to environment variables (env:NAME).
+                style: Quoted
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                gap: Sm
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: 1. Settings
+                    description: '(m, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) ? "The firm with its number series and roles, own companies and people." : "Tenants with number series, roles and integrations, own companies, people with their rates, SLA targets, AI models and prompts, mailboxes."'
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: ImportSettings
+                        openTarget: Modal
+                        label:
+                          text: Import
+                        icon: InboxIn
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: ExportSettings
+                        label:
+                          text: Export
+                        icon: InboxOut
+                        parameters:
+                          AllManagedTenants: (model, db, ctx) => model.AllManagedTenants
+                        invokeMode: ExecuteWithoutValidation
+                  - type: Field
+                    property: AllManagedTenants
+                    visible: (model, db, ctx) => SettingsExport.ManagesOthers(db, ctx)
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                gap: Sm
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: 2. Data
+                    description: '(m, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) ? "Customers with contacts, products and projects of the firm you work in." : "Customers with contacts, products (with their SLA level) and projects of the tenant you work in."'
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: ImportData
+                        openTarget: Modal
+                        label:
+                          text: Import
+                        icon: InboxIn
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: ExportData
+                        label:
+                          text: Export
+                        icon: InboxOut
+                        parameters:
+                          WithoutProjects: (model, db, ctx) => model.WithoutProjects
+                          ClosedProjects: (model, db, ctx) => model.ClosedProjects
+                        invokeMode: ExecuteWithoutValidation
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Lg
+                    elements:
+                      - type: Field
+                        property: WithoutProjects
+                      - type: Field
+                        property: ClosedProjects
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                gap: Sm
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: 3. Project management
+                    description:
+                      text: Processes with gates, disciplines, holidays, priority labels, people in the plan and vacations, milestones, tasks, risks and the history of shifts.
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: ImportPlan
+                        openTarget: Modal
+                        label:
+                          text: Import
+                        icon: InboxIn
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: ExportPlan
+                        label:
+                          text: Export
+                        icon: InboxOut
+                        invokeMode: ExecuteWithoutValidation
+              - type: PageView
+                visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) || TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk) || TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+                elements:
+                  - type: Box
+                    surface: Surface
+                    border: true
+                    radius: Md
+                    padding: Lg
+                    gap: Sm
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: 4. Records
+                        description:
+                          text: Statements and invoices, helpdesk mails, Inbox items, project messages and logged time of the tenant you work in. Closed projects only with "Closed projects too" at 2. Data. Import after 1 to 3.
+                        actions:
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: ImportRecords
+                            openTarget: Modal
+                            label:
+                              text: Import
+                            icon: InboxIn
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Normal
+                            command: ExportRecords
+                            label:
+                              text: Export
+                            icon: InboxOut
+                            invokeMode: ExecuteWithoutValidation
+                            parameters:
+                              ClosedProjects: (model, db, ctx) => model.ClosedProjects
+      - label:
+          text: Readiness
+        icon: CheckSquare
+        visible: (model, db, ctx) => TenantContext.Current(db, ctx) != null && Access.Can(ctx, db, Permission.TenantManage) && TenancyUi.ShowsExpertSettings(db, ctx)
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Box
+                direction: Horizontal
+                gap: Xs
+                align: Center
+                wrap: true
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: Employee list
+                    openTarget: SameTab
+                    label:
+                      text: People
+                    icon: AddressBook
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixPeople)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: UpdateTenantProfile
+                    openTarget: Modal
+                    label:
+                      text: Edit company
+                    icon: Edit
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixProfile)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: UpdateTenantModules
+                    openTarget: Modal
+                    label:
+                      text: Default weekly hours
+                    icon: Edit
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixModules)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Number series create
+                    openTarget: Modal
+                    label:
+                      text: New series
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixSeries)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ImportCzechHolidays
+                    openTarget: Modal
+                    label:
+                      text: Import holidays
+                    icon: CalendarAlt
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixHolidays)
+                    parameters:
+                      Year: (model, db, ctx) => TenantReadiness.HolidayYear(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Tenant membership create
+                    openTarget: Modal
+                    label:
+                      text: Add user
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixMembers)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                      Active: (model, db, ctx) => true
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ConfigureModule
+                    openTarget: Modal
+                    label:
+                      text: Set up mail
+                    icon: Envelope
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixMail)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                      Code: (model, db, ctx) => "MAIL"
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: AI model create
+                    openTarget: Modal
+                    label:
+                      text: New AI model
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixAiModel)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: AI prompt create
+                    openTarget: Modal
+                    label:
+                      text: New prompt
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixAiPrompt)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: SeedPlanPrompts
+                    openTarget: Modal
+                    label:
+                      text: Create plan prompts
+                    icon: Magic
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixPlanPrompts)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Mailbox create
+                    openTarget: Modal
+                    label:
+                      text: New mailbox
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixMailbox)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: SLA target create
+                    openTarget: Modal
+                    label:
+                      text: New SLA target
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixSla)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: CaseProcess create
+                    openTarget: Modal
+                    label:
+                      text: New process
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixProcess)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Discipline create
+                    openTarget: Modal
+                    label:
+                      text: New discipline
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixDiscipline)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: PriorityLabel create
+                    openTarget: Modal
+                    label:
+                      text: New priority label
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixPriority)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: DocumentTemplate create
+                    openTarget: Modal
+                    label:
+                      text: New template
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixDocTemplate)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: UpdateTenantDocLook
+                    openTarget: Modal
+                    label:
+                      text: Document look
+                    icon: Edit
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixDocLook)
+                    parameters:
+                      Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Tenant integration create
+                    openTarget: Modal
+                    label:
+                      text: New integration
+                    icon: Create
+                    visible: (model, db, ctx) => TenantReadiness.Needs(db, ctx, TenantReadiness.FixIntegration)
+          - type: Stack
+            gap: Md
+            elements:
+              - type: Text
+                content:
+                  text: Is the company ready to go live? The list is checked live over the company's settings and data, only for the modules it has on. The buttons above fix what is missing; the list refreshes on reload.
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => TenantReadiness.Summary(db, ctx)
+              - type: Text
+                content:
+                  text: Not ready to go live
+                style: Important
+                visible: (model, db, ctx) => TenantReadiness.BlockingCount(db, ctx) > 0
+              - type: Text
+                content: (model, db, ctx) => TenantReadiness.BlockingText(db, ctx)
+                visible: (model, db, ctx) => TenantReadiness.BlockingCount(db, ctx) > 0
+              - type: DataGrid
+                entity: ReadinessCheck
+                displayMode: Compact
+                clientEvaluation: true
+                pageSize: 100
+                dataSource: (model, db, ctx) => TenantReadiness.Grid(db, ctx)
+                defaultSortColumn: Order
+                highlights:
+                  - name:
+                      text: Missing
+                    when: (row, model, db, ctx) => row.State == TenantReadiness.Missing
+                    shading: Danger
+                    columns:
+                      - State
+                  - name:
+                      text: Warning
+                    when: (row, model, db, ctx) => row.State == TenantReadiness.Warn
+                    shading: Warning
+                    columns:
+                      - State
+                  - name:
+                      text: OK
+                    when: (row, model, db, ctx) => row.State == TenantReadiness.Ok
+                    shading: Success
+                    columns:
+                      - State
+                columns:
+                  - type: Long
+                    name: Order
+                    label:
+                      text: "#"
+                    value: (row, model, db, ctx) => row.Order
+                  - type: Text
+                    name: Area
+                    label:
+                      text: Area
+                    value: (row, model, db, ctx) => row.Area
+                  - type: Text
+                    name: Item
+                    label:
+                      text: Check
+                    value: (row, model, db, ctx) => row.Item
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+                    value: (row, model, db, ctx) => TenantReadiness.StateText(row)
+                    customSort: (row, model, db, ctx) => TenantReadiness.StateRank(row)
+                  - type: Text
+                    name: Detail
+                    label:
+                      text: Explanation
+                    value: (row, model, db, ctx) => row.Detail
+                  - type: Text
+                    name: Where
+                    label:
+                      text: Where to fix
+                    value: (row, model, db, ctx) => row.Where
+accessCondition: (model, db, ctx) => TenancyUi.ShowSettings(db, ctx)
+modalWindowSize: Medium

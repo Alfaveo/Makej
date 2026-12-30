@@ -1,0 +1,72 @@
+address: ai-milestones
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: milestones and gates"
+  - type: DataGrid
+    pageSize: 50
+    entity: Milestone
+    clientEvaluation: true
+    dataSource: |-
+      (model, db, ctx) =>
+      {
+          var ids = AiPlanCommands.Projects(db, ctx).Select(c => c.Id).ToList();
+          return db.MilestoneSet.Where(m => ids.Contains(m.Case.Id)).ToList().AsQueryable();
+      }
+    columns:
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: (row, model, db, ctx) => row.Case.Name
+      - type: Text
+        name: Code
+        label:
+          text: Code
+        value: (row, model, db, ctx) => row.Code
+      - type: Text
+        name: Name
+        label:
+          text: Name
+        value: (row, model, db, ctx) => row.Name
+      - type: Text
+        name: Kind
+        label:
+          text: Kind
+        value: (row, model, db, ctx) => row.Kind.Name + " (" + row.Kind.Code + ")"
+      - type: Text
+        name: Due
+        label:
+          text: Due
+        value: '(row, model, db, ctx) => row.DueDate == null ? "" : row.DueDate.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: Forecast
+        label:
+          text: Forecast
+        value: '(row, model, db, ctx) => row.Forecast == null ? "" : row.Forecast.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: Slack
+        label:
+          text: Slack
+        value: '(row, model, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.ToString()'
+      - type: Text
+        name: Reached
+        label:
+          text: Reached
+        value: '(row, model, db, ctx) => row.ReachedAt == null ? "" : row.ReachedAt.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: Reservation
+        label:
+          text: Reservation
+        value: (row, model, db, ctx) => row.ReservationNote
+      - type: Text
+        name: Cancelled
+        label:
+          text: Cancelled
+        value: '(row, model, db, ctx) => row.CancelledAt == null ? "" : row.CancelledAt.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: CancelReason
+        label:
+          text: Cancellation reason
+        value: (row, model, db, ctx) => row.CancelReason

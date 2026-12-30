@@ -1,0 +1,98 @@
+id: 5b930d20-7166-42b4-b2c0-02f5697af6e5
+displayName:
+  text: Tenant Membership
+displayNamePlural:
+  text: Tenant Memberships
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.MembersManage)
+updateCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+deleteCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 5e560448-c4b2-4b10-9e60-a3a2c72672e1
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: User
+    id: 5b65b5fd-e466-4492-b367-855314e02ead
+    name: User
+    defaultLabel:
+      text: User
+  - type: Bool
+    id: 0ad2f370-4643-4759-be13-c895b799e4b6
+    name: Active
+    defaultLabel:
+      text: Active
+  - type: Decimal
+    id: 0dbc5b73-2171-4629-a22a-fce43971b7b9
+    name: Rate
+    defaultLabel:
+      text: Rate
+  - type: Bool
+    id: d79e0578-7908-406e-947a-7eb3fb8a3e8a
+    name: RateMonthly
+    defaultLabel:
+      text: Monthly rate
+  - type: DateTime
+    id: 70ec1a08-7015-4a54-956f-79589234806b
+    name: RateValidFrom
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Rate valid from
+  - id: d598f564-e891-432a-a115-2f2d28b6cc07
+    type: DateTime
+    name: DailySummarySentAt
+    nullable: true
+    defaultLabel:
+      text: Last daily summary
+references:
+  - type: Codebook
+    id: 2d46a7c5-458c-40c7-8077-26af8fdf26f9
+    name: Role
+    codebook: TenantRole
+    defaultCodebookEntry: MEMBER
+    defaultLabel:
+      text: Tenant Role
+  - type: EntityManyToMany
+    id: 00abcace-b45b-41bd-a1bc-35e50829b95b
+    name: Roles
+    entity: Role
+    defaultLabel:
+      text: Roles
+  - type: Direct
+    id: 88e85d76-7002-4d7b-ba0f-15f96dfb7b0e
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Tenant
+  - type: Codebook
+    id: 5772436f-b6f3-4151-ba33-281d93184e9a
+    name: RateCurrency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Rate currency
+  - type: DirectNullable
+    id: 16f70e7b-5584-4479-bfc0-7619aa37b646
+    name: Payer
+    defaultLabel:
+      text: Payer
+    entity: Company
+  - id: 533a83e7-fcd6-44c7-9489-a6f1d8c0517c
+    type: DirectNullable
+    name: Contact
+    defaultLabel:
+      text: Contact
+    entity: Contact
+businessEvents:
+  - command: OnMembershipTaskRows
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Active
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

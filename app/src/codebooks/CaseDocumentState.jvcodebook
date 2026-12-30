@@ -1,0 +1,23 @@
+id: 865d1996-533b-404a-bba8-e985057fc581
+displayName: Document state
+displayNamePlural: Document states
+display: (item) => item.Name
+attributes:
+  - id: a61cb1bb-dfe3-496c-9992-e56f03932b0a
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 9c9049eb-05f4-4b1d-aadc-09e8e303184f
+    code: DRAFT
+    Name:
+      text: Draft
+  - id: 09bc1886-f9df-4fbc-afdd-31a13dfa3ad5
+    code: FINAL
+    Name:
+      text: Final
+  - id: 352c8a8d-4507-4e13-999f-7f7093429e38
+    code: SENT
+    Name:
+      text: Sent

@@ -1,0 +1,341 @@
+entity: PlanUpdate
+entityPage: Detail
+address: plan-update
+accessCondition: (u, db, ctx) => Scope.CanView(db, ctx, u)
+elements:
+  - type: PageHeader
+    title:
+      text: Plan update – review
+    subtitle: (u, db, ctx) => PlanUpdates.Subtitle(u)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: PlanUpdate detail
+        entity: (u, db, ctx) => u
+        label:
+          text: Refresh
+        icon: History
+        visible: (u, db, ctx) => PlanUpdates.Busy(u)
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: IngestSchedule
+        openTarget: Modal
+        label:
+          text: Upload the document again
+        icon: Magic
+        visible: (u, db, ctx) => PlanUpdates.Failed(u) && u.Case != null && ProposalWindow.CanDecideIn(db, ctx, u.Case)
+        parameters:
+          Case: (u, db, ctx) => u.Case
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: AcceptAllProposals
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label:
+          text: Accept all
+        icon: CheckCircle
+        confirmationQuestion:
+          text: Accept every waiting proposal of this document?
+        visible: (u, db, ctx) => !PlanUpdates.Failed(u) && ProposalWindow.CanDecideIn(db, ctx, u.Case) && (PlanUpdates.Busy(u) || PlanUpdates.HasWaiting(db, u))
+        parameters:
+          PlanUpdate: (u, db, ctx) => u
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Case detail
+        entity: (u, db, ctx) => u.Case
+        label:
+          text: Close
+        icon: ArrowLeft
+        visible: (u, db, ctx) => u.Case != null
+  - type: PageContent
+    elements:
+      - type: DataGrid
+        pageSize: 15
+        entity: PlanUpdate
+        clientEvaluation: true
+        autoRefresh: true
+        displayMode: Compact
+        dataSource: (u, db, ctx) => (db.PlanUpdateSet.Where(x => x.Id == u.Id)).ToList().AsQueryable()
+        highlights:
+          - name:
+              text: Failed
+            shading: Danger
+            when: (row, u, db, ctx) => PlanUpdates.Failed(row)
+          - name:
+              text: AI is reading the document
+            shading: Info
+            when: (row, u, db, ctx) => PlanUpdates.Busy(row)
+        columns:
+          - type: RichText
+            name: Summary
+            label:
+              text: AI summary
+            value: (row, u, db, ctx) => PlanUpdates.SummaryText(db, row)
+            sortable: false
+          - type: Text
+            name: Count
+            label:
+              text: Proposals
+            value: (row, u, db, ctx) => PlanUpdates.CountText(db, row)
+            sortable: false
+      - type: Text
+        visible: (u, db, ctx) => !PlanUpdates.Failed(u)
+        content:
+          text: Accept a proposal to change the plan, Reject it with a reason, or open it (its title) to see what it changes and correct it before you accept it. You may close the page any time; what you leave undecided waits in the project's Proposals tab and in My day.
+      - type: PageView
+        name: Group change
+        visible: (u, db, ctx) => PlanUpdates.ShowGroup(db, u, "change")
+        elements:
+          - type: SectionHeader
+            title:
+              text: Changes of existing tasks
+            description:
+              text: What the document changes on the tasks and milestones the project has. Accepting a new due date records the shift.
+          - type: DataGrid
+            entity: Proposal
+            clientEvaluation: true
+            autoRefresh: true
+            displayMode: Compact
+            pageSize: 100
+            dataSource: (u, db, ctx) => PlanUpdates.Group(db, u, "change")
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            highlights:
+              - name:
+                  text: Decided
+                italic: true
+                when: (row, u, db, ctx) => row.State != ProposalState.PROPOSED
+            columns:
+              - type: RichText
+                name: Proposal
+                label:
+                  text: Proposal
+                value: (row, u, db, ctx) => ProposalWindow.Link(db, ctx, row, "table")
+                sortable: false
+              - type: Text
+                name: Task
+                label:
+                  text: Task or milestone
+                value: (row, u, db, ctx) => PlanUpdates.TaskText(db, row)
+                sortable: false
+              - type: RichText
+                name: What
+                label:
+                  text: What changes
+                value: (row, u, db, ctx) => PlanUpdates.WhatText(db, row)
+                sortable: false
+              - type: RichText
+                name: Was
+                label:
+                  text: Was
+                value: (row, u, db, ctx) => PlanUpdates.WasText(db, row)
+                sortable: false
+              - type: RichText
+                name: Will
+                label:
+                  text: Will be
+                value: (row, u, db, ctx) => PlanUpdates.WillText(db, row)
+                sortable: false
+              - type: Text
+                name: State
+                label:
+                  text: State
+                value: (row, u, db, ctx) => row.State.Name
+                sortable: false
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: ExecuteCommand
+                    command: AcceptProposal
+                    label:
+                      text: Accept
+                    icon: CheckCircle
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row
+                  - actionType: OpenPage
+                    page: DecideProposal
+                    openTarget: Modal
+                    label:
+                      text: Reject
+                    icon: Delete
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row
+      - type: PageView
+        name: Group new
+        visible: (u, db, ctx) => PlanUpdates.ShowGroup(db, u, "new")
+        elements:
+          - type: SectionHeader
+            title:
+              text: New tasks and milestones
+            description:
+              text: Rows of the document the project does not have yet.
+          - type: DataGrid
+            entity: Proposal
+            clientEvaluation: true
+            autoRefresh: true
+            displayMode: Compact
+            pageSize: 100
+            dataSource: (u, db, ctx) => PlanUpdates.Group(db, u, "new")
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            highlights:
+              - name:
+                  text: Decided
+                italic: true
+                when: (row, u, db, ctx) => row.State != ProposalState.PROPOSED
+            columns:
+              - type: RichText
+                name: Proposal
+                label:
+                  text: Proposal
+                value: (row, u, db, ctx) => ProposalWindow.Link(db, ctx, row, "table")
+                sortable: false
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (row, u, db, ctx) => row.Kind.Name
+                sortable: false
+              - type: Text
+                name: Name
+                label:
+                  text: Name
+                value: (row, u, db, ctx) => PlanUpdates.NewName(row)
+                sortable: false
+              - type: Text
+                name: Start
+                label:
+                  text: Start
+                value: (row, u, db, ctx) => PlanUpdates.NewStart(row)
+                sortable: false
+              - type: Text
+                name: Due
+                label:
+                  text: Due date
+                value: (row, u, db, ctx) => PlanUpdates.NewDue(row)
+                sortable: false
+              - type: Text
+                name: Owner
+                label:
+                  text: Assignee
+                value: (row, u, db, ctx) => PlanUpdates.NewOwner(row)
+                sortable: false
+              - type: Text
+                name: Hours
+                label:
+                  text: Estimate
+                value: (row, u, db, ctx) => PlanUpdates.NewHours(row)
+                sortable: false
+              - type: Text
+                name: Milestone
+                label:
+                  text: Milestone
+                value: (row, u, db, ctx) => PlanUpdates.NewMilestone(row)
+                sortable: false
+              - type: Text
+                name: State
+                label:
+                  text: State
+                value: (row, u, db, ctx) => row.State.Name
+                sortable: false
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: ExecuteCommand
+                    command: AcceptProposal
+                    label:
+                      text: Accept
+                    icon: CheckCircle
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row
+                  - actionType: OpenPage
+                    page: DecideProposal
+                    openTarget: Modal
+                    label:
+                      text: Reject
+                    icon: Delete
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row
+      - type: PageView
+        name: Group other
+        visible: (u, db, ctx) => PlanUpdates.ShowGroup(db, u, "other")
+        elements:
+          - type: SectionHeader
+            title:
+              text: Risks and other
+            description:
+              text: Risks, decisions and notes the document names.
+          - type: DataGrid
+            entity: Proposal
+            clientEvaluation: true
+            autoRefresh: true
+            displayMode: Compact
+            pageSize: 100
+            dataSource: (u, db, ctx) => PlanUpdates.Group(db, u, "other")
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            highlights:
+              - name:
+                  text: Decided
+                italic: true
+                when: (row, u, db, ctx) => row.State != ProposalState.PROPOSED
+            columns:
+              - type: RichText
+                name: Proposal
+                label:
+                  text: Proposal
+                value: (row, u, db, ctx) => ProposalWindow.Link(db, ctx, row, "table")
+                sortable: false
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (row, u, db, ctx) => row.Kind.Name
+                sortable: false
+              - type: RichText
+                name: Detail
+                label:
+                  text: Detail
+                value: (row, u, db, ctx) => PlanUpdates.Text(row.Detail)
+                sortable: false
+                maxContentHeight: 9em
+              - type: Text
+                name: State
+                label:
+                  text: State
+                value: (row, u, db, ctx) => row.State.Name
+                sortable: false
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: ExecuteCommand
+                    command: AcceptProposal
+                    label:
+                      text: Accept
+                    icon: CheckCircle
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row
+                  - actionType: OpenPage
+                    page: DecideProposal
+                    openTarget: Modal
+                    label:
+                      text: Reject
+                    icon: Delete
+                    visible: (row, u, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                    parameters:
+                      Proposal: (row, u, db, ctx) => row

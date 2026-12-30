@@ -1,0 +1,13 @@
+title:
+  text: Summarise my day (AI)
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null && DayBriefs.Configured(db, DayBriefs.TenantOf(db, ctx))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = DayBriefs.Queue(db, ctx);
+      db.SaveChanges();
+      DayBriefs.Wake();
+      return new CommandResult(true, text);
+  }

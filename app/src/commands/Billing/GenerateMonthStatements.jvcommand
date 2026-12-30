@@ -1,0 +1,18 @@
+title:
+  text: Generate the statements of the month
+resultType: Any
+executeCondition: (model, db, ctx) => MonthClose.CanGenerate(db, ctx, model.Month)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, InvoiceUtilsNew.GenerateLockedMonth(db, ctx, model.Month));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month

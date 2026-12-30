@@ -1,0 +1,51 @@
+address: ai-shifts
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: due date shifts"
+  - type: DataGrid
+    pageSize: 50
+    entity: WorkItemShift
+    clientEvaluation: true
+    dataSource: |-
+      (model, db, ctx) =>
+      {
+          var ids = AiPlanCommands.Projects(db, ctx).Select(c => c.Id).ToList();
+          return db.WorkItemShiftSet.Where(s => ids.Contains(s.WorkItem.Case.Id)).ToList().AsQueryable();
+      }
+    columns:
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: (row, model, db, ctx) => row.WorkItem.Case.Name
+      - type: Text
+        name: Task
+        label:
+          text: Task
+        value: (row, model, db, ctx) => row.WorkItem.Code + " " + row.WorkItem.Name
+      - type: Text
+        name: Week
+        label:
+          text: Week
+        value: (row, model, db, ctx) => Lang.WeekYear((int)row.IsoWeek, (int)row.IsoYear)
+      - type: Text
+        name: From
+        label:
+          text: From
+        value: '(row, model, db, ctx) => row.FromDate == null ? "" : row.FromDate.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: To
+        label: To
+        value: '(row, model, db, ctx) => row.ToDate == null ? "" : row.ToDate.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: Reason
+        label:
+          text: Reason
+        value: (row, model, db, ctx) => row.Reason
+      - type: Text
+        name: Source
+        label:
+          text: Source
+        value: (row, model, db, ctx) => row.Source

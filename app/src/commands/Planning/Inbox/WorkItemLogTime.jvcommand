@@ -1,0 +1,28 @@
+title:
+  text: Log time
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && WorkItemInbox.CanAct(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = WorkItemInbox.LogTime(db, ctx, model.Entity, model.Hours, model.Note);
+      return new CommandResult(true, $"{activity.Hours:0.##} h logged on {activity.Case.Name} ({activity.Case.ActualHours:0.##} h in total).");
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: Hours
+      defaultLabel:
+        text: Hours
+    - type: String
+      name: Note
+      stringKind: Plain
+      defaultLabel:
+        text: What was done
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem
+      defaultLabel:
+        text: Item

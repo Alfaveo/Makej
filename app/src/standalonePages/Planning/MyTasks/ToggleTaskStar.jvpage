@@ -1,0 +1,12 @@
+command: ToggleTaskStar
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || PersonalTasks.CanMark(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => model.Task != null && PersonalTasks.Of(db, ctx, model.Task) != null && PersonalTasks.Of(db, ctx, model.Task).Star ? "Remove the star?" : "Mark as my important?"'
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label: '(model, db, ctx) => model.Task != null && PersonalTasks.Of(db, ctx, model.Task) != null && PersonalTasks.Of(db, ctx, model.Task).Star ? "Remove" : "★ Mark"'

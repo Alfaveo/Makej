@@ -1,0 +1,64 @@
+id: 8950cc0e-8b2b-4f42-993b-fa156b1f4965
+displayName:
+  text: AI model
+displayNamePlural:
+  text: AI models
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 6230ac14-f270-40f2-96af-dbfd6cf479e5
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 382788a8-c359-46be-b2c2-0d9aefcf0761
+    name: Provider
+    defaultLabel:
+      text: Provider
+    stringKind: Plain
+  - type: String
+    id: 7e22fae3-759c-425b-85de-1678031a7ad3
+    name: Endpoint
+    defaultLabel:
+      text: Endpoint
+    stringKind: Plain
+  - type: String
+    id: 88e9d005-3a1a-461c-b136-2686dbea1e7e
+    name: ModelName
+    stringKind: Plain
+    defaultLabel:
+      text: Model name
+  - type: String
+    id: eb32ebfc-e7a9-485c-9217-88678715891c
+    name: ApiKey
+    stringKind: Plain
+    defaultLabel:
+      text: API key
+  - type: Long
+    id: 7ad7bdae-fe7d-410b-aab1-d666e9936b34
+    name: MaxTokens
+    defaultLabel:
+      text: Max tokens
+  - type: Bool
+    id: 69e2d0c8-8380-4a46-b1a5-c313d1f31084
+    name: Active
+    defaultLabel:
+      text: Active
+references:
+  - type: Direct
+    id: 4c68d17b-dd65-4508-8edd-9305292708b2
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: e7fc9491-4f9c-40cc-93fb-f0c5129de070
+    type: DirectNullable
+    name: BackupModel
+    entity: AiModel
+    defaultLabel:
+      text: Backup model

@@ -1,0 +1,213 @@
+address: manager-case-list
+elements:
+  - type: PageHeader
+    title:
+      text: Projects
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Access.IfSeesPrices(db, ctx, Scope.Projects(db, ctx, db.CaseSet))
+    entity: Case
+    defaultSortColumn: ApprovedDate
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Case detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (project, model, db, ctx) => project.Product.Company
+        display: (project, model, db, ctx) => project.Product.Company.Name
+        detailPage: Company detail
+      - type: Entity
+        name: Application
+        label:
+          text: Product
+        value: (project, model, db, ctx) => project.Product
+        display: (project, model, db, ctx) => project.Product.Name
+        detailPage: Product detail
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: (project, model, db, ctx) => project.Owner
+        display: (project, model, db, ctx) => project.Owner.Name
+        detailPage: Employee detail
+      - type: Text
+        name: ProjectStatus
+        label:
+          text: Project Status
+        value: (project, model, db, ctx) => project.Status.Name
+      - type: Text
+        name: ActualStart
+        label:
+          text: Actual Start
+        value: '(project, model, db, ctx) => project.ActualStart.HasValue ? project.ActualStart.Value.ToShortDateString() : ""'
+        customSort: (project, model, db, ctx) => project.ActualStart
+      - type: Text
+        name: ActualFinish
+        label:
+          text: Actual Finish
+        value: '(project, model, db, ctx) => project.ActualFinish.HasValue ? project.ActualFinish.Value.ToShortDateString() : ""'
+        customSort: (project, model, db, ctx) => project.ActualFinish
+      - type: Text
+        name: ProjectBillingType
+        label:
+          text: Billing
+        value: (project, model, db, ctx) => project.ProjectBilling.Name
+      - type: Decimal
+        name: ActualHours
+        label:
+          text: Actual Hours
+        value: (project, model, db, ctx) => project.ActualHours
+      - type: Decimal
+        name: EstimatedHours
+        label:
+          text: Estimated Hours
+        value: (project, model, db, ctx) => project.EstimatedHours
+      - type: Decimal
+        name: Diff
+        label:
+          text: Difference
+        value: (project, model, db, ctx) => project.EstimatedHours - project.ActualHours
+      - type: Text
+        name: ApprovedDate
+        label:
+          text: Approval date
+        value: '(project, model, db, ctx) => project.ApprovedDate.HasValue ? project.ApprovedDate.Value.ToShortDateString() : ""'
+        customSort: (project, model, db, ctx) => project.ApprovedDate
+      - type: Entity
+        name: ApprovalContact
+        label:
+          text: Approval Contact
+        value: (project, model, db, ctx) => project.ApprovalContact
+        display: (project, model, db, ctx) => project.ApprovalContact.Name
+        detailPage: Contacts detail
+        openTarget: Modal
+      - type: Text
+        name: BilledDate
+        label:
+          text: Billed date
+        value: '(project, model, db, ctx) => project.BilledDate.HasValue ? project.BilledDate.Value.ToShortDateString() : ""'
+        customSort: (project, model, db, ctx) => project.BilledDate
+      - type: Decimal
+        name: InvoicedHours
+        label:
+          text: Invoiced hours
+        value: (project, model, db, ctx) => project.InvoicedHours
+    highlights:
+      - name:
+          text: Project is rejected
+        shading: Secondary
+        when: (project, model, db, ctx) => project.Status == CaseStatus.CANCELED
+      - name:
+          text: Project is resolved
+        shading: Primary
+        when: (project, model, db, ctx) => project.Status == CaseStatus.RESOLVED
+      - name:
+          text: Project is open
+        shading: Danger
+        when: (project, model, db, ctx) => project.Status == CaseStatus.OPEN
+      - name:
+          text: Billed
+        shading: Success
+        when: (project, model, db, ctx) => project.BilledDate.HasValue
+    filters:
+      - name: Owner
+        label:
+          text: Owner
+        constraint: AnyOf
+        value: (project) => project.Owner
+      - name: Company
+        constraint: AnyOf
+        value: (project) => project.Company
+      - name: Application
+        label:
+          text: Product
+        constraint: AnyOf
+        value: (project) => project.Product
+      - name: ProjectStatus
+        label:
+          text: Project Status
+        constraint: AnyOf
+        value: (project) => project.Status
+      - name: Month
+        label:
+          text: Month
+        dataType: Number
+        value: "(project) => project.ActualStart.Value.Month "
+      - name: Year
+        label:
+          text: Year
+        dataType: Number
+        value: (project) => project.ActualStart.Value.Year
+      - name: Type
+        constraint: AnyOf
+        value: (project) => project.Type
+      - name: InvoiceItems
+        label:
+          text: Invoice items
+        constraint: AnyOf
+        value: (project) => project.InvoiceItems
+      - name: ProjectBillingType
+        label:
+          text: Billing
+        constraint: AnyOf
+        value: (project) => project.ProjectBilling
+      - name: ApprovalContact
+        label:
+          text: Approval contact
+        constraint: AnyOf
+        value: (project) => project.ApprovalContact
+      - name: Internal
+        value: (project) => project.Company.ServiceProvider
+      - name: HasApproval
+        label:
+          text: Has approval
+        dataType: Bool
+        value: (project) => project.ApprovedDate.HasValue
+      - name: HasBillingDate
+        label:
+          text: Has billing date
+        dataType: Bool
+        value: (project) => project.BilledDate.HasValue
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Month
+              - type: Field
+                property: Year
+              - type: Field
+                property: Type
+              - type: Field
+                property: ProjectBillingType
+            - - type: Field
+                property: HasApproval
+              - type: Field
+                property: ProjectStatus
+              - type: Field
+                property: Application
+              - type: Field
+                property: Company
+            - - type: Field
+                property: HasBillingDate
+              - type: Field
+                property: InvoiceItems
+                options: (filterModel, db, ctx) => AiScope.InvoiceItems(db, ctx, db.InvoiceItemSet)
+            - - type: Field
+                property: Owner
+              - type: Field
+                property: ApprovalContact
+              - type: Field
+                property: Internal
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+modalWindowSize: Medium
+accessCondition: (_, db, ctx) => Access.SeesPrices(db, ctx)

@@ -1,0 +1,66 @@
+address: mailbox-list
+elements:
+  - type: PageHeader
+    title:
+      text: Mailboxes
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Mailbox create
+        openTarget: Modal
+        label:
+          text: New incoming mailbox
+        icon: Create
+  - type: DataGrid
+    pageSize: 50
+    dataSource: (_, db, ctx) => TenantMail.Mailboxes(db, ctx, db.MailboxSet)
+    entity: Mailbox
+    columns:
+      - type: Entity
+        name: Name
+        label:
+          text: Name
+        value: (mailbox, model, db, ctx) => mailbox
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Mailbox detail
+        openTarget: Modal
+      - type: Text
+        name: Email
+        label:
+          text: Email
+        value: (mailbox, model, db, ctx) => mailbox.Email
+      - type: Text
+        name: MailboxType
+        label:
+          text: Mailbox Type
+        value: (mailbox, model, db, ctx) => mailbox.MailboxType.Name
+      - type: Text
+        name: Autoprocessing
+        label:
+          text: Autoprocessing
+        value: "(mailbox, model, db, ctx) => mailbox.Autoprocessing ? App.Translations.UiYes : App.Translations.UiNo"
+        customSort: (mailbox, model, db, ctx) => mailbox.Autoprocessing
+      - type: Long
+        name: TimeIntervalCheckInMinutes
+        label:
+          text: Time Interval Check in Minutes
+        value: (mailbox, model, db, ctx) => mailbox.TimeIntervalCheckInMinutes
+      - type: Text
+        name: LastChecked
+        label:
+          text: Last checked
+        value: '(mailbox, model, db, ctx) => mailbox.LastCheckedAt.HasValue ? mailbox.LastCheckedAt.Value.ToShortDateString() + " " + mailbox.LastCheckedAt.Value.ToShortTimeString() : ""'
+        customSort: (mailbox, model, db, ctx) => mailbox.LastCheckedAt
+      - type: Text
+        name: LastError
+        label:
+          text: Last error
+        value: (mailbox, model, db, ctx) => mailbox.LastError
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

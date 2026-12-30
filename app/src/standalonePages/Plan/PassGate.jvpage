@@ -1,0 +1,23 @@
+command: PassGate
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Gate passed
+    subtitle: (model, db, ctx) => FormsUi.Milestone(FormsUi.Seen(db, ctx, model.Milestone))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Confirm
+        icon: CheckCircle
+  - type: Text
+    content: '(model, db, ctx) => model.Milestone == null ? "" : (Gates.WhyNotPass(model.Milestone) ?? App.Translations.UiGateAllItemsDone)'
+  - type: Field
+    property: WithReservation
+    visible: (model, db, ctx) => model.Milestone != null && Gates.WhyNotPass(model.Milestone) != null
+  - type: Field
+    property: Reason
+    visible: (model, db, ctx) => model.WithReservation
+accessCondition: (model, db, ctx) => model.Milestone == null || Scope.CanView(db, ctx, model.Milestone)

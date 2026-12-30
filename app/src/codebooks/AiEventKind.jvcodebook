@@ -1,0 +1,31 @@
+id: 6746d98c-9acf-41eb-804d-8242d6f61759
+displayName: AI event kind
+displayNamePlural: AI event kinds
+display: (item) => item.Name
+attributes:
+  - id: 71fdceda-e04d-4170-937b-022928ba5b9a
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: becc0c28-8423-4430-8a1f-40a979d94cb7
+    code: PROPOSAL
+    Name:
+      text: Proposal
+  - id: bc5cbeca-8393-421e-b11f-bb59f1ad470c
+    code: MEETING
+    Name:
+      text: Meeting processing
+  - id: f1bcd188-0974-453c-aff9-0b3cec937016
+    code: DAY_BRIEF
+    Name:
+      text: Day brief
+  - id: 089fcad9-780b-4b13-b429-e9898566902a
+    code: DOCUMENT
+    Name:
+      text: Document filled in
+  - id: 91dcb0a7-d4c2-4a15-8c3b-3e4656d2d1b5
+    code: CALL
+    Name:
+      text: Other AI call

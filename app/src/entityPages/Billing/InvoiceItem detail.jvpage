@@ -1,0 +1,89 @@
+entity: InvoiceItem
+entityPage: Detail
+address: invoiceitem-detail
+elements:
+  - type: PageHeader
+    title: (invoiceItem, db, ctx) => PeopleUi.InvoiceItemTitle(invoiceItem)
+    subtitle: (invoiceItem, db, ctx) => PeopleUi.InvoiceItemSubtitle(invoiceItem)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: InvoiceItem
+        enabled: (invoiceItem, db, ctx) => Access.IsManager(db, ctx) || invoiceItem.Invoice.InvoiceStatus == InvoiceStatus.NEW
+        sharedView: InvoiceItem view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Activities
+            visible: (invoiceItem, db, ctx) => !MyDayFocus.Full(db, ctx)
+            icon: AlarmClock
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        dataSource: (invoiceItem, db, ctx) => Scope.Activities(db, ctx, db.ActivitySet).Where(x => x.EmployeeInvoiceItem == invoiceItem)
+                        visible: (invoiceItem, db, ctx) => (Scope.Activities(db, ctx, db.ActivitySet).Where(x => x.EmployeeInvoiceItem == invoiceItem)).Any()
+                        entity: Activity
+                        columns:
+                          - type: Entity
+                            name: Activity
+                            label:
+                              text: Activity
+                            value: (item, model, db, ctx) => item
+                            display: '(item, model, db, ctx) => item.Name == null || item.Name.Trim() == "" || item.Name == "NA" ? "(no description)" : item.Name'
+                            customSort: (item, model, db, ctx) => item.Name
+                            detailPage: Activity detail
+                            openTarget: Modal
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (activity, model, db, ctx) => activity.Hours
+                            summaryType: Sum
+                          - type: Text
+                            name: CreatedDate
+                            label:
+                              text: Created date
+                            value: (activity, model, db, ctx) => activity.CreatedDate.ToShortDateString()
+                            customSort: (activity, model, db, ctx) => activity.CreatedDate
+                          - type: Text
+                            name: DateStart
+                            label:
+                              text: Date Start
+                            value: (activity, model, db, ctx) => activity.DateStart.ToShortDateString()+ " " + activity.DateStart.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateStart
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (activity, model, db, ctx) => activity.Product
+                            display: (activity, model, db, ctx) => activity.Product.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Employee
+                            label:
+                              text: Employee
+                            value: (activity, model, db, ctx) => activity.Employee
+                            display: (activity, model, db, ctx) => activity.Employee.Name
+                            detailPage: Employee detail
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (activity, model, db, ctx) => activity.Case
+                            display: (activity, model, db, ctx) => activity.Case.Name
+                            detailPage: Case detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => item.Invoice != null && Scope.CanView(db, ctx, item.Invoice) && (Access.IsManager(db, ctx) || InvoiceTransitions.Own(ctx, item.Invoice))
+modalWindowSize: Medium

@@ -1,0 +1,245 @@
+id: 2766b233-e2c9-4eef-973b-f72077574bb4
+displayName:
+  text: Request
+displayNamePlural:
+  text: Requests
+display: (item) => item.Subject
+icon: InboxIn
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => item.State == RequestState.NEW && Requests.CanDecide(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: d4110785-26af-4f96-a1d8-77cc3a54cf9b
+    type: String
+    name: Number
+    defaultLabel:
+      text: Number
+  - id: 1329510f-a456-4e4d-87bd-aba36c0f97b4
+    type: String
+    name: Subject
+    defaultLabel:
+      text: Subject
+  - id: 20137e03-7238-489a-9f9d-1aad96f992ac
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: What the customer wrote
+  - id: 9c0d095b-573f-4956-b601-d6715838b007
+    type: String
+    name: Summary
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Summary
+  - id: e6f5224f-e1fa-488e-a84a-1ebc937cfc4d
+    type: String
+    name: SenderEmail
+    defaultLabel:
+      text: Sender e-mail
+  - id: efd57eac-d6c1-4fc2-a5ba-f9dafb774d28
+    type: String
+    name: SenderName
+    defaultLabel:
+      text: Sender
+  - id: 2ac69d61-2903-4db0-a4d2-c682a16f6f97
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+  - id: 4c4b7982-8b51-4a9c-97f5-379170c85bfe
+    type: DateTime
+    name: ReceivedAt
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Received
+  - id: 1bd2d62d-73c2-47ce-ac3a-ecdfae71fa00
+    type: DateTime
+    name: Due
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Due date
+  - id: 66d5bfd0-8085-4261-9dd7-ceb4723c1c54
+    type: Bool
+    name: Large
+    defaultLabel:
+      text: Larger request (a project of its own)
+  - id: ddc8fa7d-fd99-415b-a10f-569c805ed528
+    type: String
+    name: DraftReply
+    stringKind: Multiline
+    defaultLabel:
+      text: Draft reply
+  - id: fcd9609c-721f-4dc9-9a53-e66d1a63c3b6
+    type: Bool
+    name: SendDraft
+    defaultLabel:
+      text: Send the draft reply on accept
+  - id: 4c06c4c7-f294-44c1-b909-3615133e68c8
+    type: String
+    name: Proposed
+    stringKind: Multiline
+    defaultLabel:
+      text: Proposed values
+  - id: 21b11d5d-c807-4aa1-811f-bbb9b6fe7dc0
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Why rejected
+  - id: 9fca7141-e889-4c21-9970-eb2c77ffd8b7
+    type: DateTime
+    name: DecidedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Decided
+  - id: 1beaa2c4-6ce9-4918-a984-7ef25a3bb490
+    type: String
+    name: DecidedBy
+    defaultLabel:
+      text: Decided by
+  - id: a6568e78-975d-4013-95d6-e4da20760c55
+    type: String
+    name: ExternalRef
+    defaultLabel:
+      text: External reference
+  - id: 29dac812-0bb1-4cb1-9d25-b390ee91ff43
+    type: Long
+    name: BacklogRank
+    default: 0
+    defaultLabel:
+      text: Rank
+  - id: 05c447ca-d6b2-4128-8ff3-2cf8aa15bc39
+    type: DateTime
+    name: PlannedMonth
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Planned month
+  - id: 9cfd35e5-ec72-4c1c-841f-ed760a9fbff3
+    type: DateTime
+    name: DeferredAt
+    nullable: true
+    defaultLabel:
+      text: Deferred
+  - id: 4da81d55-7790-40f1-88ab-b216ee6c2a6b
+    type: Long
+    name: CustomerRank
+    nullable: true
+    defaultLabel:
+      text: Customer's rank
+  - id: ca00f55e-b10d-4d45-87e5-f4d07e57a45a
+    type: Bool
+    name: CustomerVisible
+    default: true
+    defaultLabel:
+      text: Visible to the customer
+references:
+  - id: 3d8d8649-959d-4f6b-bf30-0eacb3481958
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company
+  - id: 160e19a8-d0e8-4013-979e-4608682e6a1a
+    type: Codebook
+    name: State
+    codebook: RequestState
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: State
+  - id: c030a940-d9d2-4b3f-8bc6-e5e839340785
+    type: Codebook
+    name: Kind
+    codebook: RequestKind
+    defaultCodebookEntry: BUG
+    defaultLabel:
+      text: Kind
+  - id: 2154f886-6e97-4bca-a2b1-3c228feff971
+    type: DirectNullable
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Customer
+  - id: b3a553cb-b186-4500-bf08-583b99ba8151
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - id: 236e9376-f434-4275-b579-9b845e55b29a
+    type: DirectNullable
+    name: Contact
+    entity: Contact
+    defaultLabel:
+      text: Contact
+  - id: 06088dec-7349-40c3-b2c8-389ccb18dd90
+    type: DirectNullable
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - id: 6f2b9974-9e7d-4788-8e0d-fc3b33d82900
+    type: DirectNullable
+    name: Assignee
+    entity: Employee
+    defaultLabel:
+      text: Assignee
+  - id: a70047bb-a432-4cae-b6c7-25f17e3ba3cb
+    type: DirectNullable
+    name: Owner
+    entity: Employee
+    defaultLabel:
+      text: Decides
+  - id: b60d1989-5dc2-4827-afca-348a3c87c818
+    type: DirectNullable
+    name: Task
+    entity: WorkItem
+    defaultLabel:
+      text: Task
+  - id: dc8ffe19-4d66-4d20-a91a-e978803ebd2d
+    type: DirectNullable
+    name: Project
+    entity: Case
+    defaultLabel:
+      text: New project
+  - id: 27f71c91-3003-45cc-9297-6b7cb2948fae
+    type: DirectNullable
+    name: Mail
+    entity: MailCommunication
+    defaultLabel:
+      text: Mail
+  - id: 5f4f32b8-573d-4e81-82f3-c3319a585109
+    type: DirectNullable
+    name: ProjectSource
+    options: (e, db, ctx) => ProjectSettings.Sources(db, ctx, e.ProjectSource)
+    entity: ProjectSource
+    defaultLabel:
+      text: Source
+  - id: a8098ce1-5d76-48da-92ab-e4a355aa760b
+    type: Codebook
+    name: BacklogBand
+    codebook: BacklogBand
+    defaultCodebookEntry: LATER
+    defaultLabel:
+      text: Backlog band
+  - id: 713a05d1-9263-44db-97fe-afcbbc689286
+    type: DirectNullable
+    name: DeferredBy
+    entity: Employee
+    defaultLabel:
+      text: Deferred by
+  - id: edaf3894-1f3e-4076-a84a-7268296f6478
+    type: Codebook
+    name: CustomerPriority
+    codebook: Priority
+    defaultCodebookEntry: MID
+    defaultLabel:
+      text: Customer's priority
+indexes:
+  - members:
+      - Tenant
+      - State

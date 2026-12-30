@@ -1,0 +1,20 @@
+command: WorkItemLogTime
+elements:
+  - type: PageHeader
+    title:
+      text: Log time
+    subtitle: (model, db, ctx) => FormsUi.Item(FormsUi.Seen(db, ctx, model.Entity))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Log
+        icon: AlarmClock
+  - type: Field
+    property: Hours
+    rightAddon: h
+  - type: Field
+    property: Note
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

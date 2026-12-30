@@ -1,0 +1,21 @@
+command: RejectRequest
+accessCondition: (model, db, ctx) => model.Request == null || Requests.CanDecide(db, ctx, model.Request)
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Cancel the request" : "Reject the request"'
+    subtitle: (model, db, ctx) => Requests.Label(model.Request)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Cancel the request" : "Reject"'
+        icon: Delete
+  - type: Field
+    property: Reason
+    defaultRows: 4
+    validators:
+      - message:
+          text: Write why
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)

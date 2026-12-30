@@ -1,0 +1,25 @@
+entity: TenantMembership
+entityPage: Create
+address: tenant-membership-create
+elements:
+  - type: PageHeader
+    title:
+      text: New user
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant membership detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: User
+      - type: PageView
+        entity: TenantMembership
+        sharedView: Tenant membership view
+      - type: Field
+        property: Tenant
+        visible: (item, db, ctx) => SettingsUi.ShowsTenantField(db, ctx, item.Tenant)
+        options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

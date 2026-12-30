@@ -1,0 +1,16 @@
+title:
+  text: Agent API
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return AgentApi.Handle(db, ctx, model.Data);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

@@ -1,0 +1,56 @@
+command: FillProjectProcesses
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Fill in the processes of projects
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        enabled: (model, db, ctx) => ProjectSettings.MayFill(db, ctx) && ProjectSettings.FillsAny(db, ctx)
+        label:
+          text: Fill in
+        icon: CheckCircle
+  - type: Text
+    content:
+      text: "Assign a process to projects without one based on their billing type. This includes closed projects. Billing, approval and visibility stay unchanged."
+  - type: Box
+    surface: Info
+    border: true
+    radius: Md
+    padding: Md
+    gap: Xs
+    margin:
+      top: Md
+    elements:
+      - type: Text
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 0)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 1) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 1)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 2) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 2)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 3) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 3)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 4) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 4)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 5) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 5)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 6) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 6)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 7) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 7)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 8) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 8)
+      - type: Text
+        visible: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 9) != ""
+        content: (model, db, ctx) => ProjectSettings.FillPreviewLine(db, ctx, 9)
+accessCondition: (model, db, ctx) => ProjectSettings.MayFill(db, ctx)

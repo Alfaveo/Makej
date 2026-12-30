@@ -1,0 +1,15 @@
+command: MarkMeetingReviewed
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Meeting != null && Scope.CanView(db, ctx, model.Meeting) && AssistantMemory.CanMarkReviewed(db, ctx, model.Meeting)
+elements:
+  - type: PageHeader
+    title:
+      text: Mark as reviewed?
+    subtitle: '(model, db, ctx) => model.Meeting == null ? "" : model.Meeting.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Reviewed
+        icon: CheckCircle

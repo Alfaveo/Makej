@@ -1,0 +1,15 @@
+command: MarkTaskSeen
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && model.Task.Assignee != null && model.Task.Assignee.Account == ctx.User
+elements:
+  - type: PageHeader
+    title:
+      text: Mark as seen?
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Seen
+        icon: CheckCircle

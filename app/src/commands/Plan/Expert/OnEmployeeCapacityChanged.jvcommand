@@ -1,0 +1,16 @@
+title:
+  text: On person capacity changed
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = CapacityWatch.AfterPersonChanged(db, model.Entity, DateTime.Now);
+      if (!string.IsNullOrEmpty(text)) App.Log.Info("[Expert] after a capacity change of " + model.Entity?.Name + ": " + text);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Employee

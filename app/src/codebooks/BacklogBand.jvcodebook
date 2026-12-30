@@ -1,0 +1,23 @@
+id: 6f62a913-5388-44cf-894b-180749c59e5f
+displayName: Backlog Band
+displayNamePlural: Backlog Bands
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: b0017a4f-9561-4790-927e-8b70d3e078e5
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: c784bc17-f9ce-478e-83e1-c9b9852b98d9
+    code: NOW
+    Name:
+      text: Now
+  - id: c5b3219e-c065-40db-b08f-8c87a4d010d2
+    code: SOON
+    Name:
+      text: Soon
+  - id: a32fb9f2-0460-4efc-b964-79b1738af5fc
+    code: LATER
+    Name:
+      text: Later

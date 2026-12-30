@@ -1,0 +1,20 @@
+title:
+  text: Process with AI
+resultType: Any
+executeCondition: (model, db, ctx) => model.Meeting != null && Access.CanWrite(db, ctx) && Scope.CanView(db, ctx, model.Meeting)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = MeetingJobs.Queue(db, ctx, model.Meeting, MeetingJobs.Digest);
+      db.SaveChanges();
+      MeetingJobs.Wake();
+      return new CommandResult(true, text);
+  }
+model:
+  references:
+    - type: Direct
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting

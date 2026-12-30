@@ -1,0 +1,22 @@
+entity: TenantIntegration
+entityPage: Create
+address: tenant-integration-create
+elements:
+  - type: PageHeader
+    title:
+      text: Company integration
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant integration detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantIntegration
+        sharedView: Tenant integration view
+      - type: Field
+        property: ApiKey
+        visible: (item, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

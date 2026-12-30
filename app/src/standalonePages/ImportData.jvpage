@@ -1,0 +1,18 @@
+command: ImportData
+elements:
+  - type: PageHeader
+    title:
+      text: Import data
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Import
+        icon: InboxIn
+  - type: Field
+    property: Document
+  - type: Field
+    property: DryRun
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

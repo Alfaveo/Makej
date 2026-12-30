@@ -1,0 +1,26 @@
+title:
+  text: "% done"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && PersonalTasks.CanSetProgress(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+      var text = PersonalTasks.SetProgress(db, ctx, model.Task, model.Progress);
+      return PersonalTasks.Back(model.Back, text);
+  }
+model:
+  attributes:
+    - type: Long
+      name: Progress
+      defaultLabel:
+        text: "% done (0-100)"
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

@@ -1,0 +1,19 @@
+id: a006e3a2-da64-434d-875d-988c1b19a384
+displayName: Action list row kind
+displayNamePlural: Action list row kinds
+display: (item) => item.Name
+attributes:
+  - id: 9c22e71a-5273-41ff-94e8-b672272e79ec
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 4d21176a-11b0-437c-9b62-84351f07fb7e
+    code: NORMAL
+    Name:
+      text: Task
+  - id: e40fdacd-f14b-4503-88e5-12f2549a605a
+    code: PRECERT
+    Name:
+      text: Pre-certification

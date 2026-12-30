@@ -1,0 +1,28 @@
+title:
+  text: Assign to product
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && WorkItemInbox.CanAct(db, ctx, model.Entity) && (model.Application == null || Scope.InCurrentTenant(db, ctx, model.Application)) && (model.Company == null || Scope.InCurrentTenant(db, ctx, model.Company))
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!WorkItemInbox.IsDesk(db, ctx)) throw new BusinessException("Support or Manager only.");
+      var project = Intake.Assign(db, model.Entity, model.Application, null);
+      return new CommandResult(true, $"Request {project.Number} {project.Name} in {model.Application.Name}.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem
+      defaultLabel:
+        text: Item
+    - type: Direct
+      name: Company
+      entity: Company
+      defaultLabel:
+        text: Customer
+    - type: Direct
+      name: Application
+      defaultLabel:
+        text: Product
+      entity: Product

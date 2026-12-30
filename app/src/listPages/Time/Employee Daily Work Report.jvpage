@@ -1,0 +1,236 @@
+address: employee-daily-work-report
+elements:
+  - type: PageHeader
+    title:
+      text: Daily work report
+  - type: DataGrid
+    dataSource: (_, db, ctx) => EmployeeWorkReportGenerator.ForDailyWork(Scope.Activities(db, ctx, db.ActivitySet)).AsQueryable()
+    entity: GenericReportData
+    defaultSortColumn: Employee
+    columns:
+      - type: Entity
+        name: Employee
+        label:
+          text: Employee
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport.Employee
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport.Employee.Name
+        detailPage: Employee detail
+        customSort: (dailyWorkReport, model, db, ctx) => dailyWorkReport.CustomOrder
+      - type: RichText
+        name: Description
+        label:
+          text: Description
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport.Description
+      - type: Decimal
+        name: _1_
+        label: "1."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._1_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._1_label
+        summaryType: Sum
+      - type: Decimal
+        name: _2_
+        label: "2."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._2_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._2_label
+        summaryType: Sum
+      - type: Decimal
+        name: _3_
+        label: "3."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._3_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._3_label
+        summaryType: Sum
+      - type: Decimal
+        name: _4_
+        label: "4."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._4_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._4_label
+        summaryType: Sum
+      - type: Decimal
+        name: _5_
+        label: "5."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._5_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._5_label
+        summaryType: Sum
+      - type: Decimal
+        name: _6_
+        label: "6."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._6_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._6_label
+        summaryType: Sum
+      - type: Decimal
+        name: _7_
+        label: "7."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._7_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._7_label
+        summaryType: Sum
+      - type: Decimal
+        name: _8_
+        label: "8."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._8_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._8_label
+        summaryType: Sum
+      - type: Decimal
+        name: _9_
+        label: "9."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._9_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._9_label
+        summaryType: Sum
+      - type: Decimal
+        name: _10_
+        label: "10."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._10_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._10_label
+        summaryType: Sum
+      - type: Decimal
+        name: _11_
+        label: "11."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._11_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._11_label
+        summaryType: Sum
+      - type: Decimal
+        name: _12_
+        label: "12."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._12_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._12_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _13_
+        label: "13."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._13_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._13_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _14_
+        label: "14."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._14_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._14_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _15_
+        label: "15."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._15_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._15_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _16_
+        label: "16."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._16_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._16_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _17_
+        label: "17."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._17_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._17_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _18_
+        label: "18."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._18_
+        display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._18_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _19_
+        label: "19."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._19_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._19_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _20_
+        label: "20."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._20_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._20_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _21_
+        label: "21."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._21_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._21_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _22_
+        label: "22."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._22_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._22_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _23_
+        label: "23."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._23_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._23_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _24_
+        label: "24."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._24_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._24_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _25_
+        label: "25."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._25_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._25_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _26_
+        label: "26."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._26_
+        display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._26_label
+        summaryType: Sum
+      - type: Decimal
+        name: _27_
+        label: "27."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._27_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._27_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _28_
+        label: "28."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._28_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._28_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _29_
+        label: "29."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._29_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._29_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _30_
+        label: "30."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._30_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._30_label "
+        summaryType: Sum
+      - type: Decimal
+        name: _31_
+        label: "31."
+        value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._31_
+        display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._31_label "
+        summaryType: Sum
+    filters:
+      - name: Month
+        label:
+          text: Month
+        dataType: DateRange
+        constraint: InsideRange
+        value: (dailyWorkReport) => DateRange.OfDay(dailyWorkReport.MonthDate)
+      - name: Employee
+        label:
+          text: Employee
+        constraint: AnyOf
+        value: (dailyWorkReport) => dailyWorkReport.Employee
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Month
+                value: (filterModel, db, ctx) => DateRange.OfMonth(DateTime.Today)
+                dateRangeMode: Month
+            - - type: Field
+                property: Employee
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

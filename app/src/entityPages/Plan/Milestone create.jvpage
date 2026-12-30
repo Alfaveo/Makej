@@ -1,0 +1,31 @@
+entity: Milestone
+entityPage: Create
+elements:
+  - type: PageHeader
+    title:
+      text: New milestone
+    subtitle: (m, db, ctx) => ProjectsUi.ProjectOf(FormsUi.Seen(db, ctx, m.Case))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Milestone detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Case
+        visible: false
+        options: (m, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Code
+          - - type: Field
+              property: Kind
+            - type: Field
+              property: DueDate
+      - type: Field
+        property: Criteria
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

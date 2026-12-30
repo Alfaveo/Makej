@@ -1,0 +1,66 @@
+id: 934e238f-9740-4e24-95fa-a62850752d48
+displayName:
+  text: Archived week
+displayNamePlural:
+  text: Archived weeks
+display: (item) => "KT" + item.IsoWeek + "/" + item.IsoYear
+icon: CalendarAlt
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite)
+deleteCondition: false
+attributes:
+  - id: 4fad6ee6-e0bd-4ce3-9d46-aa00424d3a47
+    type: Long
+    name: IsoYear
+    defaultLabel:
+      text: Year
+  - id: adbe3316-12ec-4493-bac0-5bc28668701d
+    type: Long
+    name: IsoWeek
+    defaultLabel:
+      text: Week
+  - id: 6bc59ad1-72af-4a2a-a945-0738f316c4ec
+    type: DateTime
+    name: Date
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date
+  - id: 1964a706-3856-4849-b1ba-279cd8d566aa
+    type: String
+    name: Team
+    stringKind: Multiline
+    defaultLabel:
+      text: Team and absences
+  - id: d78e5c02-2806-4f5e-a996-1add92577add
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+  - id: e1515af0-5690-437c-93fc-188170caf681
+    type: Bool
+    name: Missing
+    defaultLabel:
+      text: Missing (not archived that week)
+references:
+  - id: 4bc316a6-7e49-4665-80f9-19825b14be2f
+    type: Direct
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: 9a837786-5604-491b-99ca-a04b0fe7f55a
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 68c42fa1-9ef8-406e-a9f0-85f72b1f65ac
+    type: EntityComposition
+    name: Rows
+    defaultLabel:
+      text: Rows
+    entity: ActionWeekRow
+    complementary: Week

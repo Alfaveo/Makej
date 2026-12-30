@@ -1,0 +1,39 @@
+address: customer-meetings
+accessCondition: (m, db, ctx) => CustomerAccess.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Meetings
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !CustomerAccess.Meetings(db, ctx, db.MeetingSet).Any()
+    content:
+      text: No meeting yet.
+  - type: DataGrid
+    visible: (m, db, ctx) => CustomerAccess.Meetings(db, ctx, db.MeetingSet).Any()
+    entity: Meeting
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => CustomerAccess.Meetings(db, ctx, db.MeetingSet).OrderByDescending(x => x.Date)
+    defaultSortColumn: Date
+    columns:
+      - type: Entity
+        name: Meeting
+        label:
+          text: Meeting
+        value: (row, m, db, ctx) => row
+        display: (row, m, db, ctx) => row.Name
+        detailPage: Meeting detail
+        customSort: (row, m, db, ctx) => row.Name
+      - type: Text
+        name: Date
+        label:
+          text: When
+        value: (row, m, db, ctx) => Lang.Date(row.Date)
+        customSort: (row, m, db, ctx) => -row.Date.Ticks
+      - type: Text
+        name: Projects
+        label:
+          text: Projects
+        value: (row, m, db, ctx) => MeetingCases.Label(row)
+        sortable: false

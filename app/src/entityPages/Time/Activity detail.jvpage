@@ -1,0 +1,111 @@
+entity: Activity
+entityPage: Detail
+address: activity-detail
+elements:
+  - type: PageHeader
+    title: (activity, db, ctx) => PeopleUi.ActivityTitle(activity)
+    subtitle: (activity, db, ctx) => PeopleUi.ActivitySubtitle(activity)
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Activity detail
+        openTarget: Modal
+        entity: (activity, db, ctx) => activity.CorrectionOf
+        label:
+          text: Corrected time log
+        visible: (activity, db, ctx) => activity.CorrectionOf != null
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: RecalculateHours
+        label:
+          text: Recalculate hours
+        visible: (activity, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Developer) && !MyDayFocus.Full(db, ctx)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: AmendActivity
+        openTarget: Modal
+        label:
+          text: Correct by an amendment
+        icon: Edit
+        visible: (activity, db, ctx) => MonthClose.MayAmend(db, ctx, activity)
+        parameters:
+          Entity: (activity, db, ctx) => activity
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: StopActivity
+        invokeMode: ValidateAndSubmit
+        label:
+          text: Finish
+        icon: CheckCircle
+        visible: (activity, db, ctx) => activity.ActivityStatus == ActivityStatus.START && ((activity.Employee != null && activity.Employee.Account == ctx.User) || Access.IsManager(db, ctx))
+        parameters:
+          Entity: (activity, db, ctx) => activity
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        label:
+          text: Delete
+        icon: Delete
+        visible: (activity, db, ctx) => ActivityRules.CanDelete(db, ctx, activity)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Text
+        content: (activity, db, ctx) => MonthClose.LockedText(db, activity)
+        style: Important
+        visible: (activity, db, ctx) => MonthClose.Locked(db, activity)
+      - type: Text
+        content: (activity, db, ctx) => MonthClose.CorrectionText(activity)
+        style: Quoted
+        visible: (activity, db, ctx) => activity.CorrectionOf != null
+      - type: PageView
+        entity: Activity
+        enabled: "(activity, db, ctx) => MyDayFocus.Full(db, ctx) ? DbHelper.CanEditActivity(db, ctx, activity) : (activity.ActivityStatus != ActivityStatus.CLOSE || Access.IsManager(db, ctx)) && !MonthClose.Locked(db, activity)"
+        sharedView: Activity view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Technical
+            icon: Cogs
+            visible: (activity, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Developer) && !MyDayFocus.Full(db, ctx)
+            elements:
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: Week
+                        - type: Field
+                          property: Employee
+                          options: (activity, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+                          visible: (activity, db, ctx) => !Access.IsManager(db, ctx)
+                        - type: Field
+                          property: ActivityStatus
+                          visible: (activity, db, ctx) => !Access.IsManager(db, ctx)
+                      - - type: Field
+                          property: EmployeeInvoiced
+                          visible: (activity, db, ctx) => InvoiceRules.SeesInvoiceOf(db, ctx, activity)
+                        - type: Field
+                          property: EmployeeInvoice
+                          options: (activity, db, ctx) => Scope.Invoices(db, ctx, db.InvoiceSet)
+                          visible: (activity, db, ctx) => InvoiceRules.SeesInvoiceOf(db, ctx, activity)
+                        - type: Field
+                          property: EmployeeInvoiceItem
+                          options: (activity, db, ctx) => AiScope.InvoiceItems(db, ctx, db.InvoiceItemSet)
+                          visible: (activity, db, ctx) => InvoiceRules.SeesInvoiceOf(db, ctx, activity)
+accessCondition: (item, db, ctx) => Scope.CanOpen(db, ctx, item)
+modalWindowSize: Medium

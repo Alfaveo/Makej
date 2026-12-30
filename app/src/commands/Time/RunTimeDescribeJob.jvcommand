@@ -1,0 +1,10 @@
+title:
+  text: Run the queued time log descriptions
+resultType: None
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TimeLogDescriptions.Drain(db);
+  }

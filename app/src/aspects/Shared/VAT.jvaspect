@@ -1,0 +1,18 @@
+displayName: VAT
+displayNamePlural: VATs
+attributes:
+  - type: Decimal
+    id: fe6d5268-c32c-4670-abfa-b7b5767aeecc
+    name: TotalAmountWithoutVAT
+    defaultLabel:
+      text: Total Amount without VAT
+  - type: Decimal
+    id: 5ba1f09e-50de-43fd-9098-4c95d04802fb
+    name: TotalAmountWithVAT
+    defaultLabel:
+      text: Total Amount with VAT
+  - type: Decimal
+    id: 2b4fae64-8b7d-488c-b271-dfdcaa774705
+    name: TotalVAT
+    defaultLabel:
+      text: Total VAT

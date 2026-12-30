@@ -1,0 +1,26 @@
+title:
+  text: Confirm the acceptance
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerComms.PortalConfirm(db, model.Project, model.Token, model.Name));
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Your name
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

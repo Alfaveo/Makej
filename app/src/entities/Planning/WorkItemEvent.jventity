@@ -1,0 +1,63 @@
+id: 4ee98680-00a6-48a3-9061-de264bc76db1
+displayName:
+  text: Task history
+displayNamePlural:
+  text: Task history
+display: (item) => item.From + " → " + item.To
+createCondition: false
+updateCondition: false
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - id: 6e40de9d-e612-4bbc-a148-bc8f8c9b988f
+    type: DateTime
+    name: At
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: When
+  - id: 1eb43ad9-6cac-4059-a16f-08bb8f034c23
+    type: String
+    name: From
+    defaultLabel:
+      text: From state
+  - id: 0932eef8-b42e-4361-8b19-9266c683993c
+    type: String
+    name: To
+    defaultLabel:
+      text: To state
+  - id: 00ddd284-feb9-4fce-b4a0-77247b47e4d9
+    type: String
+    name: Note
+    stringKind: Multiline
+    defaultLabel:
+      text: Note
+  - id: 2abe6cb2-53ea-4cd2-9f53-ca420134530a
+    type: String
+    name: By
+    defaultLabel:
+      text: Who
+  - id: be69510e-dcbe-433b-9b47-834ea72461eb
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+references:
+  - id: e9d9fb05-b7cd-4509-8207-b356b001ef6d
+    type: Direct
+    name: WorkItem
+    defaultLabel:
+      text: Task
+    entity: WorkItem
+  - id: cebff033-e90b-43ad-9d22-ebf8acf70209
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Person
+    entity: Employee
+  - id: 5fe4b33f-091d-4d46-8af0-98ccda188d56
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

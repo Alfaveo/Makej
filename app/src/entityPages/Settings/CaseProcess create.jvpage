@@ -1,0 +1,79 @@
+entity: CaseProcess
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New process template
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: CaseProcess detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Name
+      - type: Field
+        property: Description
+      - type: PageView
+        visible: (p, db, ctx) => ProjectSettings.Shown(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Billing and customer
+          - type: ColumnLayout
+            visible: (p, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+            columns:
+              - - type: Field
+                  property: DefaultBilling
+              - - type: Field
+                  property: DefaultApproval
+                  options: (p, db, ctx) => ProjectSettings.ApprovalChoices(p.DefaultBilling)
+          - type: Field
+            property: CustomerVisible
+      - type: SectionHeader
+        title:
+          text: Course
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DeadlineRequired
+          - - type: Field
+              property: ProjectManagement
+          - - type: Field
+              property: Testing
+      - type: ColumnLayout
+        visible: (p, db, ctx) => p.ProjectManagement && TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+        columns:
+          - - type: Field
+              property: TaskEstimate
+          - - type: Text
+              content: ""
+          - - type: Text
+              content: ""
+      - type: PageView
+        visible: (p, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) || TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Estimate
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: EstimateMode
+                  options: (p, db, ctx) => EstimateMode.AllEntries.Where(x => x != EstimateMode.FIXED_PRICE)
+              - - type: Field
+                  property: LimitBeforeApprovalHours
+                  visible: (p, db, ctx) => p.EstimateMode == EstimateMode.HOURS
+                  rightAddon: h
+              - - type: Field
+                  property: LimitOverEstimatePercent
+                  visible: (p, db, ctx) => p.EstimateMode == EstimateMode.HOURS
+                  rightAddon: "%"
+      - type: SectionHeader
+        title:
+          text: Technical
+      - type: Field
+        property: Code
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

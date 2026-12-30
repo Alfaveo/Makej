@@ -1,0 +1,34 @@
+entity: ApiToken
+entityPage: Detail
+address: api-token-detail
+elements:
+  - type: PageHeader
+    title:
+      text: API token
+    subtitle: (item, db, ctx) => SettingsUi.TokenSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Settings
+      - type: Button
+        action: ExecuteCommand
+        style: Danger
+        command: RevokeApiToken
+        label:
+          text: Revoke
+        visible: (token, db, ctx) => token.Active && Access.Can(ctx, db, Permission.IntegrationsManage)
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: ApiToken
+        sharedView: API token view
+accessCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+modalWindowSize: Medium

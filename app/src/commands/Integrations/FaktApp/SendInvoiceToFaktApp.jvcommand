@@ -1,0 +1,17 @@
+title:
+  text: Send invoice to FaktApp
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.ErpExport);
+
+      PersonalInvoicing.SendToFaktApp(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Invoice

@@ -1,0 +1,58 @@
+command: ShiftWorkItem
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Shift due date
+    subtitle: (m, db, ctx) => FormsUi.ShiftSubtitle(FormsUi.Seen(db, ctx, m.Task))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Shift
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: NewDate
+          label:
+            text: New due date
+          tooltip:
+            text: Wins over the weeks.
+          defaultDate: (m, db, ctx) => DateTime.Today
+      - - type: Field
+          property: Weeks
+          label:
+            text: Shift by weeks
+  - type: SectionHeader
+    margin:
+      top: Lg
+    title:
+      text: Reason
+  - type: Field
+    property: ReasonSupplier
+  - type: Field
+    property: ReasonCapacity
+  - type: Field
+    property: ReasonScope
+  - type: Field
+    property: ReasonDependency
+  - type: Field
+    property: ReasonOther
+    validators:
+      - message:
+          text: Choose a reason.
+        severity: Error
+        when: (m, db, ctx) => m.ReasonSupplier || m.ReasonCapacity || m.ReasonScope || m.ReasonDependency || m.ReasonOther
+  - type: Field
+    property: Reason
+    label: ""
+    defaultRows: 2
+    visible: (m, db, ctx) => m.ReasonOther
+    validators:
+      - message:
+          text: Write the reason.
+        severity: Error
+        when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Reason)
+        applicable: (m, db, ctx) => m.ReasonOther
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

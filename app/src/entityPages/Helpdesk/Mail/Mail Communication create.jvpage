@@ -1,0 +1,22 @@
+entity: MailCommunication
+entityPage: Create
+address: mail-communication-create
+elements:
+  - type: PageHeader
+    title:
+      text: Mail communication
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Mail Communication detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: MailCommunication
+        sharedView: Communication view
+      - type: PageView
+        entity: MailCommunication
+        sharedView: Communication view1
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

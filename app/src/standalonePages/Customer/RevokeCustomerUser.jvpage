@@ -1,0 +1,19 @@
+command: RevokeCustomerUser
+elements:
+  - type: PageHeader
+    title:
+      text: Turn the access off
+    subtitle: '(model, db, ctx) => model.Contact == null ? "" : model.Contact.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Turn off
+  - type: Field
+    property: DeactivateAccount
+  - type: Text
+    content:
+      text: The account is deactivated only when it is a member of no other company.
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Contact == null || CustomerAccess.CanRevoke(db, ctx, model.Contact)

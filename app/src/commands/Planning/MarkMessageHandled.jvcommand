@@ -1,0 +1,17 @@
+title:
+  text: Mark as handled
+resultType: Any
+executeCondition: (model, db, ctx) => model.Message != null && model.Message.Case != null && Scope.IsCurrentTenant(db, ctx, model.Message.Case.Tenant) && MyDayAlfa.CanMarkHandled(db, ctx, model.Message)
+code: |-
+  (model, db, ctx) =>
+  {
+      MyDayAlfa.MarkHandled(db, ctx, model.Message);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Message
+      defaultLabel:
+        text: Message
+      entity: CaseMessage

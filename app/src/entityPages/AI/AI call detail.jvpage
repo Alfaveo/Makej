@@ -1,0 +1,31 @@
+entity: AiCallLog
+entityPage: Detail
+address: ai-call-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => SettingsUi.AiCallTitle(item)
+    subtitle: (item, db, ctx) => SettingsUi.AiCallSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AI call list
+        label:
+          text: List
+  - type: PageContent
+    elements:
+      - type: Text
+        content: (item, db, ctx) => item.Error
+        visible: (item, db, ctx) => !string.IsNullOrWhiteSpace(item.Error)
+        style: Important
+      - type: Field
+        property: Request
+        enabled: false
+      - type: Field
+        property: Response
+        enabled: false
+      - type: Text
+        content: (item, db, ctx) => item.Endpoint
+        style: Quoted
+accessCondition: (item, db, ctx) => Access.IsManager(db, ctx) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

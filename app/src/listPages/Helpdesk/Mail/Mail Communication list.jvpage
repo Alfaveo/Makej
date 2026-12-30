@@ -1,0 +1,112 @@
+address: mail-communication-list
+elements:
+  - type: PageHeader
+    title:
+      text: Mail communications
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Mail Communication create
+        openTarget: Modal
+        label:
+          text: New communication
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.MailCommunications(db, ctx, db.MailCommunicationSet)
+    entity: MailCommunication
+    defaultSortColumn: CreatedDate
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Subject
+        label:
+          text: Subject
+        value: (mailCommunication, model, db, ctx) => mailCommunication
+        display: (item, model, db, ctx) => item.Subject
+        detailPage: Mail Communication detail
+        openTarget: Modal
+      - type: Text
+        name: CreatedDate
+        label:
+          text: Created date
+        value: (communication, model, db, ctx) => communication.CreatedDate.ToShortDateString()+ " " + communication.CreatedDate.ToShortTimeString()
+        customSort: (communication, model, db, ctx) => communication.CreatedDate
+      - type: Text
+        name: Sender
+        label:
+          text: Sender
+        value: (communication, model, db, ctx) => communication.Sender
+      - type: Text
+        name: To
+        label:
+          text: To
+        value: (mailCommunication, model, db, ctx) => mailCommunication.To
+      - type: Entity
+        name: Contact
+        label:
+          text: Contact
+        value: (mailCommunication, model, db, ctx) => mailCommunication.Contact
+        display: (mailCommunication, model, db, ctx) => mailCommunication.Contact.Name
+        detailPage: Contacts detail
+        openTarget: Modal
+      - type: Text
+        name: TaskStatus
+        label:
+          text: Task status
+        value: "(mailCommunication, model, db, ctx) => mailCommunication.Case == null && db.WorkItemSet.Any(i => i.Mail.Id == mailCommunication.Id && i.Kind == WorkItemKind.UNASSIGNED_REQUEST && i.State == WorkItemState.OPEN) ? WorkItemKind.UNASSIGNED_REQUEST.Name : mailCommunication.TaskStatus.Name"
+      - type: Text
+        name: MailDirection
+        label:
+          text: Mail direction
+        value: (mailCommunication, model, db, ctx) => mailCommunication.MailDirection.Name
+      - type: Entity
+        name: Mailbox
+        label:
+          text: Mailbox
+        value: (mailCommunication, model, db, ctx) => mailCommunication.Mailbox
+        display: (mailCommunication, model, db, ctx) => mailCommunication.Mailbox.Name
+        detailPage: Mailbox detail
+        openTarget: Modal
+      - type: Text
+        name: ReceivedAt
+        label:
+          text: Received at
+        value: '(communication, model, db, ctx) => communication.ReceivedAt.HasValue ? communication.ReceivedAt.Value.ToShortDateString() + " " + communication.ReceivedAt.Value.ToShortTimeString() : ""'
+        customSort: (communication, model, db, ctx) => communication.ReceivedAt
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (mailCommunication, model, db, ctx) => mailCommunication.Case
+        display: (mailCommunication, model, db, ctx) => mailCommunication.Case.Number + " " + mailCommunication.Case.Name
+        detailPage: Case detail
+    filters:
+      - name: MailDirection
+        label:
+          text: Mail direction
+        constraint: AnyOf
+        value: (mailCommunication) => mailCommunication.MailDirection
+      - name: TaskStatus
+        label:
+          text: Task status
+        constraint: AnyOf
+        value: (mailCommunication) => mailCommunication.TaskStatus
+      - name: Sender
+        constraint: Contains
+        value: (mailCommunication) => mailCommunication.Sender
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: TaskStatus
+            - - type: Field
+                property: MailDirection
+            - - type: Field
+                property: Sender
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx)
+modalWindowSize: Medium

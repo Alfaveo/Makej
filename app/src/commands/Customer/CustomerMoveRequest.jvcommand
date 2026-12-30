@@ -1,0 +1,21 @@
+title:
+  text: Move the request
+resultType: Any
+executeCondition: (model, db, ctx) => CustomerAccess.CanOrder(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.Move(db, ctx, model.Request, model.Up));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Up
+      defaultLabel:
+        text: Up
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request

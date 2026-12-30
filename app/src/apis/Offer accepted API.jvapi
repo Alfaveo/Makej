@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Offer accepted API
+    endpointName: offer-accepted-api
+    command: OfferAcceptedAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

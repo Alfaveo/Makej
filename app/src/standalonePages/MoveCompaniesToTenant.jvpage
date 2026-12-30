@@ -1,0 +1,25 @@
+command: MoveCompaniesToTenant
+elements:
+  - type: PageHeader
+    title:
+      text: Move companies
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Move
+        icon: ArrowRight
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Tenant
+            options: (model, db, ctx) => db.TenantSet.Where(t => t.Active)
+          - type: Field
+            property: Companies
+          - type: Field
+            property: DryRun
+accessCondition: (model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+modalWindowSize: Medium

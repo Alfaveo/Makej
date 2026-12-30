@@ -1,0 +1,23 @@
+id: ac4c3880-14b5-43a6-aec8-b36091b90d26
+displayName: Proposal state
+displayNamePlural: Proposal states
+display: (item) => item.Name
+attributes:
+  - id: eb8a723d-e0cf-4fd4-8c1c-88d717d6e01b
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: ced4f413-9835-49ca-b10d-40d98aaabc50
+    code: PROPOSED
+    Name:
+      text: Proposed
+  - id: e1816253-1357-42b2-9a79-ee01d8800f88
+    code: ACCEPTED
+    Name:
+      text: Accepted
+  - id: 9bc985d5-e960-43f4-8fe7-584a745d44f8
+    code: REJECTED
+    Name:
+      text: Rejected

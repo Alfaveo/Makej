@@ -1,0 +1,16 @@
+title:
+  text: Open projects notifications
+code: |-
+  (model, db, ctx) =>
+  {
+
+      CustomerReports.SendOpenProjects(db, null);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Weekly
+    scheduledTimes:
+      - 08:30
+    scheduledWeekDays:
+      - Monday
+      - Friday

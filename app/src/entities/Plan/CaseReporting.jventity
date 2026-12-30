@@ -1,0 +1,67 @@
+id: ce2cb457-95fa-4401-8d82-5f794bf43a65
+displayName:
+  text: Project reporting
+displayNamePlural:
+  text: Project reporting
+display: (item) => item.Case.Name
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 01a8ce9a-7dc2-4956-a06c-157b77f90d02
+    type: Bool
+    name: WeeklyStatus
+    default: false
+    defaultLabel:
+      text: Weekly status (draft)
+  - id: 36ddd6b1-cc82-43c3-b2d6-8fde1853dfb5
+    type: String
+    name: StatusRecipients
+    defaultLabel:
+      text: Status recipients (e-mails)
+  - id: c644b9d1-79f7-408f-827d-f9db45a6f9f2
+    type: Bool
+    name: WeeklySummary
+    default: false
+    defaultLabel:
+      text: Weekly English summary (draft)
+  - id: ed66bb55-6559-458c-ab94-8f1385a93166
+    type: String
+    name: SummaryRecipients
+    defaultLabel:
+      text: Summary recipients (e-mails)
+  - id: adcaafbc-912d-4620-8b11-0514707fa40c
+    type: Long
+    name: WeekDay
+    default: 5
+    defaultLabel:
+      text: Day of the week (1 = Monday)
+  - id: 528d487b-7a5d-4adf-900a-0e516e8fb402
+    type: Long
+    name: Hour
+    default: 7
+    defaultLabel:
+      text: Hour
+  - id: bfeb92f9-944d-40ae-9e90-e4124aaec9ea
+    type: String
+    name: LastStatusWeek
+    defaultLabel:
+      text: Last status week
+  - id: abb5b667-4ca1-461e-9949-a8e9bb400376
+    type: String
+    name: LastSummaryWeek
+    defaultLabel:
+      text: Last summary week
+  - id: c4b21f14-c222-406e-8eec-d64a2389e5dc
+    type: Bool
+    name: AutoSend
+    default: false
+    defaultLabel:
+      text: Send automatically (without review)
+references:
+  - id: 8b779476-3d69-4e36-9a9f-d5e7aa7ebf62
+    type: Direct
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case

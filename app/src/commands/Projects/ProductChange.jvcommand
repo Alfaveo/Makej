@@ -1,0 +1,21 @@
+title:
+  text: Product change
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var project = model.Entity;
+
+      var activitites = db.ActivitySet.Where(x => x.Case == project);
+      foreach (var a in activitites)
+      {
+          a.Product = project.Product;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

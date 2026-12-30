@@ -1,0 +1,22 @@
+title:
+  text: Route mail to helpdesk
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var mailCommunication = model.Entity;
+
+      if (DataImport.IsImported(mailCommunication.Id)) return;
+
+      Intake.RouteInboundMail(db, mailCommunication);
+
+      db.SaveChanges();
+      HelpdeskTriage.WakeIfQueued(db);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: MailCommunication

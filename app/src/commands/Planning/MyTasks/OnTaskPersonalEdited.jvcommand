@@ -1,0 +1,11 @@
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity == null) return;
+      PersonalTasks.PushToTask(db, ctx, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItemPersonal

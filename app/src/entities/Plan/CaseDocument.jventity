@@ -1,0 +1,178 @@
+id: 4b16dff8-543f-4e23-92dd-5802b946bd8f
+displayName:
+  text: Project document
+displayNamePlural:
+  text: Project documents
+display: (item) => item.Number + " " + item.Name
+icon: BlankFile
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => item.State != CaseDocumentState.SENT && CaseDocuments.CanChangeState(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: 4d5dd080-ec8d-4084-9638-a151efb5da9a
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: ac67c727-f5d8-404f-ba82-0ab0949cd130
+    type: String
+    name: Number
+    defaultLabel:
+      text: Number
+  - id: 8b2c3a81-f24b-4870-a585-e9280d7f598e
+    type: String
+    name: Kind
+    defaultLabel:
+      text: Kind
+  - id: 8aab2e29-1135-45ef-b91d-56708c93fbe9
+    type: String
+    name: Body
+    stringKind: Multiline
+    defaultLabel:
+      text: Content (HTML)
+  - id: afa5fd21-0caf-4478-8b05-794590c9eabb
+    type: Bool
+    name: Final
+    defaultLabel:
+      text: Final
+  - id: 77cfdaf1-4a62-4e58-9860-800e9b8b3264
+    type: Document
+    name: File
+    defaultLabel:
+      text: File (PDF)
+  - id: 2e6d21a5-27ca-41ab-87a1-aedf38b2cd9d
+    type: DateTime
+    name: SentAt
+    nullable: true
+    defaultLabel:
+      text: Sent
+  - id: 0b622fde-62e3-4d08-9c1a-50f2240393b8
+    type: String
+    name: SentTo
+    defaultLabel:
+      text: Sent to
+  - id: dc059f91-e908-4d6a-9f8d-c3184a69b379
+    type: String
+    name: SentCc
+    defaultLabel:
+      text: Copy sent to
+  - id: b491e8a0-12f7-4fb4-9ce3-794ef3672062
+    type: DateTime
+    name: PeriodFrom
+    nullable: true
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Period from
+  - id: c32cbf9a-66a9-460d-b330-154e678e266a
+    type: DateTime
+    name: PeriodTo
+    nullable: true
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Period to
+references:
+  - id: 86b8e967-01fa-484c-bf25-f9dad1262614
+    type: DirectNullable
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: f6f84bf4-a511-4aa2-8711-c259596a6518
+    type: DirectNullable
+    name: Template
+    defaultLabel:
+      text: Template
+    entity: DocumentTemplate
+  - id: f5a0af36-cdd1-48fa-a4ff-214cf370fd2a
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 0fd3a53c-0f4f-4cc9-a55e-b9d4301fe256
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+  - id: 03f0fa53-4b55-43c0-a29e-3a65b70f5ce5
+    type: DirectNullable
+    name: Meeting
+    defaultLabel:
+      text: Meeting
+    entity: Meeting
+  - id: c768c0ff-5f96-4e65-803a-5d4f6b758d6c
+    type: Codebook
+    name: State
+    defaultLabel:
+      text: State
+    codebook: CaseDocumentState
+    defaultCodebookEntry: DRAFT
+workflow:
+  stateReference: State
+  states:
+    - state: DRAFT
+      onEnter: |-
+        (d, db, ctx, previousState) =>
+        {
+            d.Final = false;
+        }
+    - state: FINAL
+      onEnter: |-
+        (d, db, ctx, previousState) =>
+        {
+            d.Final = true;
+        }
+    - state: SENT
+      onEnter: |-
+        (d, db, ctx, previousState) =>
+        {
+            d.Final = true;
+        }
+  transitions:
+    - originalState: DRAFT
+      destinationState: FINAL
+      style: Normal
+      icon: CheckCircle
+      transitionDisplay: (d, db, ctx) => "Mark as final"
+      visible: (d, db, ctx) => CaseDocumentTransitions.CanFinalize(db, ctx, d)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager marks the document (not a sent one)
+          severity: Error
+          when: (d, db, ctx) => CaseDocumentTransitions.CanFinalize(db, ctx, d)
+          applicable: (d, db, ctx) => StateChange.ByPerson(d, ctx)
+    - originalState: FINAL
+      destinationState: DRAFT
+      style: Normal
+      icon: Undo
+      transitionDisplay: (d, db, ctx) => "Back to draft"
+      visible: (d, db, ctx) => CaseDocumentTransitions.CanFinalize(db, ctx, d)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager returns the document to draft
+          severity: Error
+          when: (d, db, ctx) => CaseDocumentTransitions.CanFinalize(db, ctx, d)
+          applicable: (d, db, ctx) => StateChange.ByPerson(d, ctx)
+        - message:
+            text: A sent document stays as it was sent
+          severity: Error
+          when: (d, db, ctx) => d.SentAt == null
+    - originalState: DRAFT
+      destinationState: SENT
+      visible: false
+      conditions:
+        - message:
+            text: A document is sent only by Send
+          severity: Error
+          when: (d, db, ctx) => d.SentAt != null
+    - originalState: FINAL
+      destinationState: SENT
+      visible: false
+      conditions:
+        - message:
+            text: A document is sent only by Send
+          severity: Error
+          when: (d, db, ctx) => d.SentAt != null

@@ -1,0 +1,83 @@
+entity: Proposal
+entityPage: Detail
+accessCondition: "(p, db, ctx) => p.Case != null ? Scope.CanView(db, ctx, p.Case) : Scope.CanView(db, ctx, p)"
+address: proposal
+elements:
+  - type: PageHeader
+    title: (p, db, ctx) => p.Title
+    subtitle: (p, db, ctx) => ProposalWindow.Subtitle(ProposalEdit.ShapeOf(p))
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Danger
+        page: DecideProposal
+        openTarget: Modal
+        label:
+          text: Reject
+        icon: Delete
+        visible: (p, db, ctx) => ProposalWindow.CanDecide(db, ctx, p)
+        parameters:
+          Proposal: (p, db, ctx) => p
+      - type: Button
+        action: OpenUrl
+        style: Success
+        url: (p, db, ctx) => ProposalWindow.Url(db, p)
+        label:
+          text: Accept or correct
+        icon: CheckCircle
+        visible: (p, db, ctx) => ProposalWindow.CanDecide(db, ctx, p)
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Xs
+        elements:
+          - type: SectionHeader
+            title: (p, db, ctx) => ProposalWindow.Heading(ProposalEdit.ShapeOf(p))
+          - type: Text
+            style: Important
+            content: (p, db, ctx) => ProposalWindow.Headline(db, ProposalEdit.ShapeOf(p))
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 0) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 0)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 1) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 1)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 2) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 2)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 3) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 3)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 4) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 4)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 5) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 5)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 6) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 6)
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 7) != ""
+            content: (p, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(p)), 7)
+          - type: Text
+            visible: (p, db, ctx) => ProjectsUi.ProposalDecision(p) != ""
+            content: (p, db, ctx) => ProjectsUi.ProposalDecision(p)
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Where it comes from
+          - type: Text
+            content: (p, db, ctx) => ProposalWindow.SourceLine(p)
+          - type: Text
+            style: Quoted
+            visible: (p, db, ctx) => ProposalWindow.QuoteLine(p) != ""
+            content: (p, db, ctx) => ProposalWindow.QuoteLine(p)
+          - type: Text
+            style: Important
+            visible: (p, db, ctx) => ProposalWindow.Impact(db, ProposalEdit.ShapeOf(p)) != ""
+            content: (p, db, ctx) => ProposalWindow.Impact(db, ProposalEdit.ShapeOf(p))
+          - type: Text
+            visible: (p, db, ctx) => ProposalWindow.Detail(p) != ""
+            content: (p, db, ctx) => ProposalWindow.Detail(p)

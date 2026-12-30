@@ -1,0 +1,19 @@
+command: CustomerAddFile
+elements:
+  - type: PageHeader
+    title:
+      text: Add a file
+    subtitle: '(model, db, ctx) => model.Task != null ? CustomerAccess.TaskName(model.Task) : model.Meeting != null ? model.Meeting.Name : model.Project != null ? model.Project.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Add
+        icon: UploadFile
+  - type: Field
+    property: File
+  - type: Field
+    property: Note
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => CustomerAccess.Is(db, ctx) && (model.Project == null && model.Task == null && model.Meeting == null || CustomerAccess.CanAddTo(db, ctx, model.Project, model.Task, model.Meeting))

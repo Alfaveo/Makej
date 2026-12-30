@@ -1,0 +1,61 @@
+entity: MailCommunication
+entityPage: Detail
+address: mail-communication-detail
+elements:
+  - type: PageHeader
+    title: (mail, db, ctx) => PeopleUi.MailTitle(mail)
+    subtitle: (mail, db, ctx) => PeopleUi.MailSubtitle(mail)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Mail Communication list
+        label:
+          text: List
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Work item detail
+        openTarget: Modal
+        entity: (mailCommunication, db, ctx) => WorkItemInbox.RequestOf(db, mailCommunication)
+        label:
+          text: Unassigned request in the Inbox
+        icon: InboxIn
+        visible: (mailCommunication, db, ctx) => mailCommunication.Case == null && WorkItemInbox.RequestOf(db, mailCommunication) != null
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: CreateTicketFromMail
+        label:
+          text: Route to helpdesk
+        visible: (mailCommunication, db, ctx) => mailCommunication.MailDirection == MailDirection.IN && mailCommunication.TaskStatus != TaskStatus.DONE
+        parameters:
+          Entity: (model, db, ctx) => model
+  - type: PageContent
+    elements:
+      - type: PageView
+        enabled: false
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Contact
+                      options: (mail, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+                    - type: Field
+                      property: Case
+                      options: (mail, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+                  - - type: Field
+                      property: Mailbox
+                      options: (mail, db, ctx) => TenantMail.Mailboxes(db, ctx, db.MailboxSet)
+                    - type: Field
+                      property: Cc
+              - type: Field
+                property: Message
+accessCondition: (item, db, ctx) => Scope.CanViewMail(db, ctx, item) || (item.Case != null && Scope.CanView(db, ctx, item.Case))
+modalWindowSize: Medium

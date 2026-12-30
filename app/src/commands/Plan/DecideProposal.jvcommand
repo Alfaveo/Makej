@@ -1,0 +1,46 @@
+title:
+  text: Proposal
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && Scope.CanView(db, ctx, model.Proposal) && ProposalWindow.CanDecide(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Accept) return new CommandResult(true, Proposals.Accept(db, ctx, model.Proposal));
+      if (string.IsNullOrWhiteSpace(model.Reason)) throw new BusinessException(App.Translations.ProposalReasonRequired);
+      Proposals.Reject(db, ctx, model.Proposal, model.Reason);
+
+      if (model.BackToMyDay) return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+
+      if (model.FromWindow) return new RedirectResult(ProposalWindow.Back(model.Proposal, model.From), RedirectResult.Target.SameTab);
+      return new CommandResult(true, App.Translations.ProposalRejected);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Accept
+      defaultLabel:
+        text: Accept (else reject)
+    - type: Bool
+      name: BackToMyDay
+      defaultLabel:
+        text: Back to My day afterwards
+    - type: Bool
+      name: FromWindow
+      defaultLabel:
+        text: From the proposal's window
+    - type: String
+      name: From
+      defaultLabel:
+        text: Opened from
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: Proposal

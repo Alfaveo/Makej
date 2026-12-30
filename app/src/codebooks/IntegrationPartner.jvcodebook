@@ -1,0 +1,32 @@
+id: 827e2410-75db-44ea-b07f-54e9d0541a90
+displayName: Integration Partner
+displayNamePlural: Integration Partners
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: c7e982ea-8a92-459a-86da-c65cb67c9229
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 82fe25ce-5997-43c0-a48e-32696fe330a9
+    code: FLOWERP
+    Name: FlowERP
+  - id: 0063fe9d-8221-4eee-b5ad-5dfba191f14c
+    code: FAKTAPP
+    Name: FaktApp
+  - id: 41b3cd07-08c2-44f8-b24c-ed14053709dd
+    code: MAKEJ
+    Name: Makej
+  - id: e25b6e26-e3fe-4be7-a7b2-454e86bcd2db
+    code: CLOSEVEO
+    Name: Closeveo
+  - id: 30b37147-4e40-489a-87f4-e37147dc2b3a
+    code: MES
+    Name: MES
+  - id: 0a1fb0dc-0298-4766-81c3-b4ef6c1aada5
+    code: SMTP
+    Name: SMTP
+  - id: 71d73a44-7890-48b1-9561-538168f4a03b
+    code: MATTERMOST
+    Name: Mattermost

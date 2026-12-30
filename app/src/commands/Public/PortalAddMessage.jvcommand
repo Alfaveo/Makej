@@ -1,0 +1,32 @@
+title:
+  text: Add the message
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      PublicPortal.AddMessage(db, model.Token, model.Project, model.Message, model.Email);
+      return new CommandResult(true, "Thank you - the message is added.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+      stringKind: Plain
+    - type: String
+      name: Message
+      defaultLabel:
+        text: Message
+      stringKind: RichTextMarkdown
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Your e-mail
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

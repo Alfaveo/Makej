@@ -1,0 +1,34 @@
+entity: Invoice
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: CompanyPay
+              options: (invoice, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+            - type: Field
+              property: EmployeeGet
+              options: (invoice, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+            - type: Field
+              property: PersonaType
+          - - type: Field
+              property: InvoiceType
+            - type: Field
+              property: Currency
+            - type: Field
+              property: DateOfIssue
+              value: (invoice, db, ctx) => DateTime.Today
+            - type: Field
+              property: PaymentDueDate
+              value: "(invoice, db, ctx) => (invoice.DateOfIssue == default ? DateTime.Today : invoice.DateOfIssue).AddDays(15)"
+            - type: Field
+              property: Name
+      - type: Field
+        property: DateOfSupply
+        visible: false
+        value: "(invoice, db, ctx) => invoice.DateOfIssue == default ? DateTime.Today : invoice.DateOfIssue"

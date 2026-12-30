@@ -1,0 +1,34 @@
+entity: Contact
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Title
+            - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (contact, db, ctx) => !String.IsNullOrEmpty(contact.Name)
+            - type: Field
+              property: ContactRole
+          - - type: Field
+              property: Email
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (contact, db, ctx) => !String.IsNullOrEmpty(contact.Email)
+            - type: Field
+              property: Phone
+            - type: Field
+              property: LinkedIn
+      - type: Field
+        property: Note

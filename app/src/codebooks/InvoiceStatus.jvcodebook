@@ -1,0 +1,36 @@
+id: 87201d3f-3908-4d21-ba20-4a926227c012
+displayName: Invoice Status
+displayNamePlural: Invoice Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: fbb2c928-b051-4fb0-983e-3212fb173745
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 2d19b114-d51b-46fc-b5ae-18bb36611309
+    code: NEW
+    Name:
+      text: New
+  - id: 421a9ee4-3b40-4fd3-a29b-9416aadf606c
+    code: ISSUED
+    Name:
+      text: Issued
+  - id: 238699f0-5458-4015-98e6-a420275aed9e
+    code: PAID
+    Name:
+      text: Paid
+  - id: 655f72a1-26c4-4385-9b47-31332cd709b0
+    code: OVERDUE
+    Name:
+      text: Overdue
+  - id: 82b92503-80ab-413f-9e22-6204a544d950
+    code: CANCELED
+    Name:
+      text: Canceled
+  - id: d8f72cd4-b7bc-43a2-a8fa-1de6da95fdc7
+    code: INTERNAL
+    Name:
+      text: Internal

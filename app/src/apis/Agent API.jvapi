@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Agent API
+    endpointName: agent
+    command: AgentAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

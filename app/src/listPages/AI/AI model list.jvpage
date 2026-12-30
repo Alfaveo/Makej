@@ -1,0 +1,54 @@
+address: ai-model-list
+elements:
+  - type: PageHeader
+    title:
+      text: AI models
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: AI model create
+        openTarget: Modal
+        label:
+          text: New AI model
+        icon: Create
+  - type: DataGrid
+    pageSize: 50
+    dataSource: (_, db, ctx) => HelpdeskSettings.AiModels(db, ctx, db.AiModelSet)
+    entity: AiModel
+    columns:
+      - type: Entity
+        name: Model
+        label:
+          text: Model
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: AI model detail
+        openTarget: Modal
+      - type: Text
+        name: Provider
+        label:
+          text: Provider
+        value: (item, model, db, ctx) => item.Provider
+      - type: Text
+        name: Model2
+        label:
+          text: Model
+        value: (item, model, db, ctx) => item.ModelName
+      - type: Text
+        name: Endpoint
+        label:
+          text: Endpoint
+        value: (item, model, db, ctx) => item.Endpoint
+      - type: Text
+        name: Active
+        label:
+          text: Active
+        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

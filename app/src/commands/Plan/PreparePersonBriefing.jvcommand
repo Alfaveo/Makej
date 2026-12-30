@@ -1,0 +1,18 @@
+title:
+  text: Prepare 1:1 briefing
+resultType: Any
+executeCondition: (model, db, ctx) => model.Person != null && Scope.CanViewEmployee(db, ctx, model.Person) && PersonalNotes.CanWriteAbout(db, ctx, model.Person)
+code: |-
+  (model, db, ctx) =>
+  {
+      var msg = AssistantMemory.PreparePersonBriefing(db, ctx, model.Person);
+      db.SaveChanges();
+      return new CommandResult(true, msg);
+  }
+model:
+  references:
+    - type: Direct
+      name: Person
+      defaultLabel:
+        text: Person
+      entity: Employee

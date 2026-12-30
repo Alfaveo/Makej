@@ -1,0 +1,128 @@
+address: product-list
+elements:
+  - type: PageHeader
+    title:
+      text: Products
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Product create
+        openTarget: Modal
+        label:
+          text: New product
+        icon: Create
+        visible: (_, db, ctx) =>  Access.IsManager(db, ctx)
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Applications(db, ctx, db.ProductSet)
+    entity: Product
+    defaultSortColumn: AppStatus
+    columns:
+      - type: Entity
+        name: Application
+        label:
+          text: Product
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Product detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (application, model, db, ctx) => application.Company
+        display: (application, model, db, ctx) => application.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: AppStatus
+        label:
+          text: App Status
+        value: (application, model, db, ctx) => application.AppStatus.Name
+        customSort: (application, model, db, ctx) => application.AppStatus.Order
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: (application, model, db, ctx) => application.Owner
+        display: (application, model, db, ctx) => application.Owner.Name
+        detailPage: Employee detail
+      - type: Entity
+        name: BackupOwner
+        label:
+          text: Backup owner
+        value: (application, model, db, ctx) => application.BackupOwner
+        display: (application, model, db, ctx) => application.BackupOwner.Name
+        detailPage: Employee detail
+      - type: Text
+        name: Team
+        label:
+          text: Team
+        value: (application, model, db, ctx) => string.Join(", ", application.Team.Select((item) => item.Name))
+      - type: Text
+        name: CreatedBy
+        label:
+          text: Created By
+        value: (application, model, db, ctx) => application.CreatedBy.Name
+      - type: Text
+        name: CreatedDate
+        label:
+          text: Created Date
+        value: (application, model, db, ctx) => application.CreatedDate.ToShortDateString()
+        customSort: (application, model, db, ctx) => application.CreatedDate
+      - type: Text
+        name: ModifiedBy
+        label:
+          text: Modified By
+        value: (application, model, db, ctx) => application.ModifiedBy.Name
+      - type: Text
+        name: ModifiedDate
+        label:
+          text: Modified Date
+        value: (application, model, db, ctx) => application.ModifiedDate.ToShortDateString()
+        customSort: (application, model, db, ctx) => application.ModifiedDate
+    highlights:
+      - name:
+          text: Product is prod
+        shading: Success
+        when: (application, model, db, ctx) => application.AppStatus == AppStatus.ACTIVE
+      - name:
+          text: Product is test
+        shading: Danger
+        when: (application, model, db, ctx) => application.AppStatus == AppStatus.CLOSED
+      - name:
+          text: Product is mvp
+        shading: Primary
+        when: (application, model, db, ctx) => application.AppStatus == AppStatus.NEW
+    filters:
+      - name: Company
+        constraint: AnyOf
+        value: (application) => application.Company
+      - name: Owner
+        constraint: AnyOf
+        value: (application) => application.Owner
+      - name: AppStatus
+        label:
+          text: Product status
+        constraint: AnyOf
+        value: (application) => application.AppStatus
+      - name: Name
+        constraint: Contains
+        value: (application) => application.Name
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+            - - type: Field
+                property: Company
+                options: (filterModel, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+            - - type: Field
+                property: AppStatus
+            - - type: Field
+                property: Owner
+                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

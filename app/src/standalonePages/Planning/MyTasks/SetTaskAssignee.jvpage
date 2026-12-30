@@ -1,0 +1,19 @@
+command: SetTaskAssignee
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || WorkItems.CanUpdate(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title:
+      text: Assignee
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Assignee
+    label: ""
+    options: (model, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet).OrderBy(e => e.Name)

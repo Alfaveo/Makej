@@ -1,0 +1,26 @@
+entity: Vacation
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Employee
+              options: (vacation, db, ctx) => VacationRules.PersonOptions(db, ctx, vacation)
+              value: (vacation, db, ctx) => VacationRules.DefaultPerson(db, ctx, vacation)
+              enabled: (vacation, db, ctx) => Access.IsManager(db, ctx)
+            - type: Field
+              property: Kind
+          - - type: Field
+              property: DateFrom
+            - type: Field
+              property: DateTo
+              validators:
+                - message:
+                    text: Ends before it starts
+                  severity: Error
+                  when: (vacation, db, ctx) => vacation.DateTo >= vacation.DateFrom

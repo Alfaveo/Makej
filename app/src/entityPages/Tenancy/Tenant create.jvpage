@@ -1,0 +1,28 @@
+entity: Tenant
+entityPage: Create
+address: tenant-create
+elements:
+  - type: PageHeader
+    title:
+      text: New company
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Tenant detail
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: IdentificationNumber
+          - - type: Field
+              property: Code
+            - type: Field
+              property: DefaultLanguage
+      - type: Field
+        property: Active
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

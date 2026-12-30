@@ -1,0 +1,40 @@
+id: 209a4178-74da-4039-ade7-fa28cbe54b9e
+displayName:
+  text: Checklist item
+displayNamePlural:
+  text: Checklist
+display: (item) => item.Text
+attributes:
+  - id: 85a0c4fa-a11f-4251-9770-2040f7269113
+    type: String
+    name: Text
+    defaultLabel:
+      text: Item
+  - id: 4d954281-7106-4e6e-a0fd-7163faf19bdb
+    type: Bool
+    name: Done
+    defaultLabel:
+      text: Done
+  - id: 816cb827-c7b0-4bab-b25b-29018d08da86
+    type: String
+    name: DoneBy
+    defaultLabel:
+      text: Done by
+  - id: f75d3595-6289-4a57-ba61-16f1f410e4ec
+    type: DateTime
+    name: DoneAt
+    nullable: true
+    defaultLabel:
+      text: Done at
+  - id: 9293e0de-3543-4437-abbe-ba8d1aba3c2e
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+references:
+  - id: e5d8721d-a2d7-4b86-a91f-3ab71f2618e6
+    type: Direct
+    name: Milestone
+    defaultLabel:
+      text: Milestone
+    entity: Milestone

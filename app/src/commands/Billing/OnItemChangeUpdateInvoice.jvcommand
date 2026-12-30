@@ -1,0 +1,23 @@
+title:
+  text: On item change update invoice
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var invoiceItem = model.Entity;
+
+      var invoice = invoiceItem.Invoice;
+
+      var items = db.InvoiceItemSet.Where(x => x.Invoice == invoiceItem.Invoice);
+      invoice.TotalAmountWithoutVAT = items.Sum(x => x.TotalAmountWithoutVAT);
+      invoice.TotalAmountWithVAT = items.Sum(x => x.TotalAmountWithVAT);
+      invoice.TotalVAT = items.Sum(x => x.TotalVAT);
+
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: InvoiceItem

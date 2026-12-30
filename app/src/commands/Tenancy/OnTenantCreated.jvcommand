@@ -1,0 +1,15 @@
+title:
+  text: On tenant created
+code: |-
+  (model, db, ctx) =>
+  {
+
+      TenantAdmin.OnCreated(db, model.Entity, ctx.User, TenantContext.Current(db, ctx));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Tenant

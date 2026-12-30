@@ -1,0 +1,23 @@
+id: 4f9e4e3f-a2b2-419c-b2b3-2875efe87cc8
+displayName: Project billing type
+displayNamePlural: Project billing types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 86be002a-f97a-430c-8cb3-989f268b3a9a
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 45d0f0cc-611f-431b-b41d-9935446b5986
+    code: BILLABLE
+    Name:
+      text: Billable
+  - id: b504a11e-6fb6-42a6-bd39-c6c6cbf5112a
+    code: NONBILLABLE
+    Name:
+      text: Within SLA
+  - id: ed2b0117-77f1-44d1-a6f4-9e7cbb1eeb8d
+    code: INTERNAL
+    Name:
+      text: Internal

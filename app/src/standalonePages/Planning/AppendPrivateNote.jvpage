@@ -1,0 +1,18 @@
+command: AppendPrivateNote
+accessCondition: (model, db, ctx) => (model.Task == null || PersonalNotes.CanWriteOn(db, ctx, model.Task)) && (model.Case == null || PersonalNotes.CanWrite(db, ctx, model.Case))
+elements:
+  - type: PageHeader
+    title:
+      text: Private note
+    subtitle: '(model, db, ctx) => model.Task != null ? ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim() : (model.Case == null ? "" : model.Case.Name)'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Add
+        icon: Create
+  - type: Field
+    property: Text
+    defaultRows: 6
+modalWindowSize: Medium

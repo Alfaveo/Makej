@@ -1,0 +1,22 @@
+title:
+  text: Reject the project
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project) && ManagementApproval.CanDecide(db, ctx, model.Project)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ManagementApproval.Reject(db, ctx, model.Project, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Why
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

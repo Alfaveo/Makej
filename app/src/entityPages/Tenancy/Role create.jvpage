@@ -1,0 +1,19 @@
+entity: Role
+entityPage: Create
+address: role-create
+elements:
+  - type: PageHeader
+    title:
+      text: New role
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Role detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Role
+        sharedView: Role view
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

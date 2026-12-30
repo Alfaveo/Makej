@@ -1,0 +1,10 @@
+title:
+  text: Send the summary now (test)
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, DailySummaryMail.SendNow(db, ctx));
+  }

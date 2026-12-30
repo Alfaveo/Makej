@@ -1,0 +1,45 @@
+entity: Contact
+entityPage: Create
+address: contacts-create
+elements:
+  - type: PageHeader
+    title:
+      text: New contact
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Contacts detail
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Title
+            - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (contact, db, ctx) => !String.IsNullOrEmpty(contact.Name)
+            - type: Field
+              property: ContactRole
+            - type: Field
+              property: Company
+              options: (contact, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+          - - type: Field
+              property: Email
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (contact, db, ctx) => !String.IsNullOrEmpty(contact.Email)
+            - type: Field
+              property: Phone
+            - type: Field
+              property: LinkedIn
+      - type: Field
+        property: Note
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

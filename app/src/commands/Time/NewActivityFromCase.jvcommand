@@ -1,0 +1,62 @@
+title:
+  text: New Activity
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity) && (model.Task == null || (model.Task.Case != null && model.Task.Case.Id == model.Entity.Id))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var project = model.Entity;
+
+      var runningActivities = db.ActivitySet.Where(x => x.ActivityStatus == ActivityStatus.START && x.Employee.Account == ctx.User);
+      foreach (var a in runningActivities)
+      {
+          a.ActivityStatus = ActivityStatus.STOP;
+          DeveloperRate.Stamp(db, a);
+      }
+
+      var employee = db.EmployeeSet.FirstOrDefault(x => x.Account == ctx.User && x.Status == EmployeeStatus.ACTIVE)
+          ?? throw new BusinessException("You are not an active person in Makej (Team > Employees).");
+      if (project.Status == CaseStatus.NEW && !project.EstimatedStart.HasValue) project.EstimatedStart = DateTime.Today;
+
+      var whyNot = ActivityRules.WhyNotAdd(db, ctx, project);
+      if (whyNot != null) throw new BusinessException(whyNot);
+
+      var activity = db.ActivitySet.Add(new Activity()
+      {
+          Case = project,
+          Employee = employee,
+          Product = project.Product,
+          Company = project.Company,
+          ActivityStatus = ActivityStatus.START,
+          Name = "NA",
+          Week = Utils.GetWeekNumber(DateTime.Today),
+          ProjectStatus = project.Status,
+
+          WorkItem = model.Task != null && model.Task.Case != null && model.Task.Case.Id == project.Id && WorkItems.IsWork(model.Task) ? model.Task : null,
+      });
+      DeveloperRate.Stamp(db, activity);
+
+      if (activity.WorkItem != null && activity.WorkItem.Assignee != null && activity.WorkItem.Assignee.Account == ctx.User) MyDayAlfa.MarkSeen(activity.WorkItem);
+
+      if (activity.WorkItem != null && activity.WorkItem.State == WorkItemState.OPEN) WorkItems.SetState(db, ctx, activity.WorkItem, WorkItemState.IN_PROGRESS, null);
+      if (model.FromMyDay) return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+      return new CommandResult(true, "The timer is running.");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: FromMyDay
+      defaultLabel:
+        text: From My day
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

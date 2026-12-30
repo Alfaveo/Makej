@@ -1,0 +1,45 @@
+id: 3269b594-55f3-4027-94e9-7deaa49acaa0
+displayName:
+  text: Time log confirmation
+displayNamePlural:
+  text: Time log confirmations
+display: (item) => item.ConfirmedBy
+icon: CheckCircle
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 6bb9e384-530d-431b-afb1-086895a49ef1
+    type: DateTime
+    name: ConfirmedAt
+    defaultLabel:
+      text: Confirmed at
+  - id: d2227b0b-8289-40f9-800c-b109ad93601d
+    type: String
+    name: ConfirmedBy
+    stringKind: Plain
+    defaultLabel:
+      text: Confirmed by
+  - id: 1956aa6a-e79c-49a3-bf0d-77ae13507ad9
+    type: Decimal
+    name: Hours
+    defaultLabel:
+      text: Confirmed hours
+  - id: f9377e41-65b6-4350-abf9-b9ba66fed4c4
+    type: Long
+    name: Logs
+    defaultLabel:
+      text: Confirmed time logs
+references:
+  - id: 8dc980db-d9a2-48f3-9fb7-410d294a802e
+    type: Direct
+    name: TimeMonth
+    entity: TimeMonth
+    defaultLabel:
+      text: Month
+  - id: 13addd5a-68e6-4a63-8c95-df3e17018a02
+    type: Direct
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Person

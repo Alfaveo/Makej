@@ -1,0 +1,11 @@
+title:
+  text: Confirm all
+resultType: Any
+executeCondition: (model, db, ctx) => TimeLogDescriptions.CanConfirmAll(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      var text = TimeLogDescriptions.ConfirmAll(db, ctx);
+      db.SaveChanges();
+      return new CommandResult(true, text);
+  }

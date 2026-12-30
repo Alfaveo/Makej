@@ -1,0 +1,22 @@
+title:
+  text: On time log deleted
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || (model.Project != null && Scope.CanView(db, ctx, model.Project))
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Project == null) return;
+      var hours = WorkItemInbox.RecomputeHours(db, model.Project);
+      App.Log.Info($"[Time] a time log of {model.Project.Name} deleted: {hours:0.##} h on the project now.");
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Entity
+      defaultLabel:
+        text: Time log
+      entity: Activity
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

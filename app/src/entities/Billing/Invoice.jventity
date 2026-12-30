@@ -1,0 +1,249 @@
+id: f640198a-b6b6-42ea-9e7f-56dbddb2bc6a
+displayName:
+  text: Invoice
+displayNamePlural:
+  text: Invoices
+display: (item) => item.Name
+icon: FileInvoice
+updateCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && (Access.IsManager(db, ctx) || (item.EmployeeGet != null && item.EmployeeGet.Account == ctx.User))
+inherits:
+  - TimeStamp
+  - VAT
+attributes:
+  - type: String
+    id: 1ebecf03-cbe8-4e41-be57-93099f9c6e4c
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+    default: (invoice, db, ctx) => InvoiceUtilsNew.DefaultName(db, ctx, invoice)
+  - type: DateTime
+    id: 463deb3d-6357-48fc-a482-4d9ff405b41c
+    name: DateOfSupply
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date of Supply
+  - type: DateTime
+    id: 57b982a8-b943-4dbe-b8b5-9f245a84d01e
+    name: DateOfIssue
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date of Issue
+  - type: DateTime
+    id: 1bc7df61-9bc9-495a-87f0-a27ff30ac3f4
+    name: PaymentDueDate
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Payment Due Date
+  - type: Document
+    id: 61d2ce59-c9e8-436e-8b4b-5565f2a924e9
+    name: File
+    documentKind: General
+    defaultLabel:
+      text: File
+  - type: String
+    id: 1e439c50-a154-4d11-9d43-4957ee70eeae
+    name: PurchaseOrder
+    stringKind: Plain
+    defaultLabel:
+      text: Purchase Order
+  - type: DateTime
+    id: 0769616c-e90e-4acd-84d7-82b93e153f71
+    name: DateOfPayment
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Date of Payment
+references:
+  - type: Codebook
+    id: 7170d028-841c-4f17-838e-5b60d3e6b15e
+    name: Currency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Currency
+  - type: Direct
+    id: 7cd2939a-dfe4-4c48-a66e-ef015087c7a0
+    name: CompanyPay
+    entity: Company
+    defaultLabel:
+      text: Company Pay
+  - type: EntityComposition
+    id: f4ea01f7-a0e7-41c3-a3ca-aa79a46b6281
+    name: InvoiceItems
+    entity: InvoiceItem
+    defaultLabel:
+      text: Invoice Items
+    complementary: Invoice
+  - type: Codebook
+    id: 7295a5aa-66b7-45f5-b9d0-536fa7f639d7
+    name: InvoiceStatus
+    codebook: InvoiceStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Invoice Status
+  - type: Codebook
+    id: 36bddd95-4867-4f69-94ec-6efaaf2fafb0
+    name: InvoiceType
+    codebook: InvoiceType
+    defaultCodebookEntry: EXPENSE
+    defaultLabel:
+      text: Invoice Type
+  - type: Codebook
+    id: 7e3a7dcc-34e1-4a7b-8123-a9ce01504ac4
+    name: PersonaType
+    codebook: PersonaType
+    defaultCodebookEntry: CUSTOMERS
+    defaultLabel:
+      text: Persona Type
+  - type: DirectNullable
+    id: 6e5e4015-9cd7-4017-ace0-9cb19b5bc55f
+    name: EmployeeGet
+    entity: Employee
+    defaultLabel:
+      text: Employee gets
+  - type: EntityComposition
+    id: fa95162f-74b3-4270-a2a7-74838c0ccad4
+    name: TaxItems
+    entity: TaxItem
+    defaultLabel:
+      text: Tax items
+    complementary: Invoice
+  - type: Codebook
+    id: 1830e4d2-5226-417c-9eb6-fe8254c093d3
+    name: TaxCategory
+    codebook: TaxCategory
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax category
+  - type: Direct
+    id: c560fed1-d40b-4c89-b05a-efb3884df07a
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+workflow:
+  stateReference: InvoiceStatus
+  states:
+    - state: PAID
+      onEnter: |-
+        (invoice, db, ctx, previousState) =>
+        {
+            invoice.DateOfPayment = DateTime.Now;
+        }
+    - state: ISSUED
+    - state: NEW
+    - state: CANCELED
+    - state: OVERDUE
+    - state: INTERNAL
+  transitions:
+    - originalState: NEW
+      destinationState: ISSUED
+      style: Primary
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanIssue(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager, or the supplier on their own invoice, issues it
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanIssue(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: ISSUED
+      destinationState: PAID
+      style: Success
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: NEW
+      destinationState: CANCELED
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: CANCELED
+      destinationState: NEW
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: ISSUED
+      destinationState: OVERDUE
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: OVERDUE
+      destinationState: PAID
+      style: Success
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: OVERDUE
+      destinationState: CANCELED
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: ISSUED
+      destinationState: CANCELED
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: NEW
+      destinationState: INTERNAL
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: ISSUED
+      destinationState: INTERNAL
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)
+    - originalState: INTERNAL
+      destinationState: NEW
+      style: Normal
+      visible: (invoice, database, ctx) => InvoiceTransitions.CanChange(database, ctx, invoice)
+      conditions:
+        - message:
+            text: Only a manager changes the state of an invoice (the supplier only issues their own)
+          severity: Error
+          when: (invoice, db, ctx) => InvoiceTransitions.CanChange(db, ctx, invoice)
+          applicable: (invoice, db, ctx) => StateChange.ByPerson(invoice, ctx)

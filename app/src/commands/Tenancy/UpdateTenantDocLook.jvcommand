@@ -1,0 +1,57 @@
+title:
+  text: Edit document look
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant;
+      if (tenant == null) throw new BusinessException("Choose a tenant.");
+      Access.Require(ctx, db, Permission.TenantManage);
+      if (!Scope.CanManage(db, ctx, tenant)) throw new BusinessException("You do not manage this tenant.");
+      var accent = (model.DocAccentColor ?? "").Trim();
+      var text = (model.DocTextColor ?? "").Trim();
+      if (!DocLook.ColorOk(accent)) throw new BusinessException($"The accent colour '{accent}' is not a colour #rrggbb.");
+      if (!DocLook.ColorOk(text)) throw new BusinessException($"The text colour '{text}' is not a colour #rrggbb.");
+      var logo = DocLook.FromUpload(model.LogoFile) ?? DocLook.CleanLogo(model.DocLogo) ?? "";
+      if (!DocLook.LogoOk(logo)) throw new BusinessException("The logo must be an image data URI (data:image/png;base64,...) - or upload the image file.");
+      tenant.DocLogo = logo;
+      tenant.DocAccentColor = DocLook.Color(accent) ?? "";
+      tenant.DocTextColor = DocLook.Color(text) ?? "";
+      tenant.DocCss = (model.DocCss ?? "").Trim();
+      App.Log.Info($"Tenant {tenant.Code}: document look updated by {ctx.User.Name} ({DocLook.Summary(tenant)}).");
+      return new CommandResult(true, "The document look is saved. It applies to documents created from now on.");
+  }
+model:
+  attributes:
+    - type: Document
+      name: LogoFile
+      documentKind: General
+      defaultLabel:
+        text: Upload logo (PNG, JPG, SVG; about 320 px wide)
+    - type: String
+      name: DocLogo
+      stringKind: Multiline
+      defaultLabel:
+        text: Logo as data URI
+    - type: String
+      name: DocAccentColor
+      stringKind: Plain
+      defaultLabel:
+        text: "Accent colour (e.g. #1565C0)"
+    - type: String
+      name: DocTextColor
+      stringKind: Plain
+      defaultLabel:
+        text: "Text colour (e.g. #333333)"
+    - type: String
+      name: DocCss
+      stringKind: Multiline
+      defaultLabel:
+        text: Extra CSS (advanced)
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

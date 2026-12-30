@@ -1,0 +1,27 @@
+# Local Jetveo state and instances
+.jetveo/
+*.jvinstance
+!app/demo.jvinstance
+*.local
+*.db*
+*.sqlite*
+*.log
+*.zip
+*.bak
+*.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*.user
+*.dll
+*.pdb
+*.csv
+*.xlsx
+*.sql
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+.DS_Store

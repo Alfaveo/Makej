@@ -1,0 +1,97 @@
+address: customer-requests
+accessCondition: (m, db, ctx) => CustomerAccess.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Requests
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CustomerCreateRequest
+        openTarget: Modal
+        label:
+          text: New request
+        icon: Create
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !CustomerAccess.Requests(db, ctx, db.RequestSet).Any()
+    content:
+      text: No request yet.
+  - type: DataGrid
+    visible: (m, db, ctx) => CustomerAccess.Requests(db, ctx, db.RequestSet).Any()
+    entity: Request
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => CustomerAccess.MyRequests(db, ctx, db.RequestSet).ToList().AsQueryable()
+    columns:
+      - type: Entity
+        name: Request
+        label:
+          text: Request
+        value: (row, m, db, ctx) => row
+        display: (row, m, db, ctx) => Requests.Label(row)
+        detailPage: Customer request view
+        customSort: (row, m, db, ctx) => row.Number
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, m, db, ctx) => CustomerAccess.RequestStateText(row)
+      - type: Text
+        name: Rank
+        label:
+          text: Your order
+        value: '(row, m, db, ctx) => row.CustomerRank.HasValue ? row.CustomerRank.Value.ToString() : ""'
+        customSort: "(row, m, db, ctx) => row.CustomerRank.HasValue ? row.CustomerRank.Value : long.MaxValue"
+      - type: Text
+        name: Priority
+        label:
+          text: Your priority
+        value: '(row, m, db, ctx) => row.CustomerPriority == null ? "" : row.CustomerPriority.Name'
+        customSort: "(row, m, db, ctx) => row.CustomerPriority == null ? 9 : row.CustomerPriority.Rank"
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (row, m, db, ctx) => CustomerAccess.RequestProject(db, ctx, row)
+        display: '(row, m, db, ctx) => CustomerAccess.RequestProject(db, ctx, row) == null ? "" : CustomerAccess.RequestProject(db, ctx, row).Name'
+        detailPage: Case detail
+        sortable: false
+      - type: Text
+        name: Received
+        label:
+          text: Received
+        value: (row, m, db, ctx) => Lang.Stamp(row.ReceivedAt)
+        customSort: (row, m, db, ctx) => row.ReceivedAt
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            command: CustomerMoveRequest
+            label:
+              text: Up
+            icon: ArrowUp
+            visible: (row, m, db, ctx) => CustomerAccess.CanOrder(db, ctx, row)
+            parameters:
+              Request: (row, m, db, ctx) => row
+              Up: true
+          - actionType: ExecuteCommand
+            command: CustomerMoveRequest
+            label:
+              text: Down
+            icon: ArrowDown
+            visible: (row, m, db, ctx) => CustomerAccess.CanOrder(db, ctx, row)
+            parameters:
+              Request: (row, m, db, ctx) => row
+              Up: false
+          - actionType: OpenPage
+            page: CustomerSetRequestPriority
+            openTarget: Modal
+            label:
+              text: Priority
+            icon: Edit
+            visible: (row, m, db, ctx) => CustomerAccess.CanOrder(db, ctx, row)
+            parameters:
+              Request: (row, m, db, ctx) => row
+              Priority: (row, m, db, ctx) => row.CustomerPriority

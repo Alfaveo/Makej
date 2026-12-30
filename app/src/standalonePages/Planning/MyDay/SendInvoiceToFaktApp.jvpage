@@ -1,0 +1,15 @@
+command: SendInvoiceToFaktApp
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity) && Access.Can(ctx, db, Permission.ErpExport)
+elements:
+  - type: PageHeader
+    title:
+      text: Send the invoice to FaktApp?
+    subtitle: (model, db, ctx) => MyDayAlfa.InvoiceLine(model.Entity)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send to FaktApp
+        icon: PaperPlane

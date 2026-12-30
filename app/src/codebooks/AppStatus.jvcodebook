@@ -1,0 +1,57 @@
+id: e4a2cf26-3af7-47fc-92ba-2ef9dc8baed2
+displayName: App Status
+displayNamePlural: Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 87068826-3cde-4b0c-895e-4e0c3846f728
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Long
+    id: e4de3382-16c4-4155-94b4-6ad2913f3c55
+    name: Order
+    defaultLabel:
+      text: Order
+entries:
+  - id: 59bca6a1-d48a-43c3-a8f2-9d90cbf59beb
+    code: NEW
+    Name:
+      text: New
+    Order: "0"
+  - id: e3554b87-e95b-47fd-b927-d8fde83d4d8d
+    code: DEL_MVP
+    Name:
+      text: Prototype
+    Order: "2"
+  - id: 1b95c85b-c6b6-43b1-abd6-c894e52ddcbd
+    code: DEL_DEV
+    Name:
+      text: Development
+    Order: "3"
+  - id: 3a132493-f469-470c-85e3-47259b6d0669
+    code: DEL_TEST
+    Name:
+      text: Testing
+    Order: "4"
+  - id: 89a10eaa-0ce2-4fdd-8462-f3f71210c3a1
+    code: DEL_PROD
+    Name:
+      text: Production
+    Order: "5"
+  - id: bf082ad6-7bce-45c4-9f3b-311d80daa130
+    code: CLOSED
+    Name:
+      text: Closed
+    Order: "6"
+  - id: a7d45aa4-790b-49be-bd76-a4ddf02a6e02
+    code: DEL_ANAL
+    Name:
+      text: Analysis
+    Order: "1"
+  - id: ba146a22-5ed9-4a5d-8dbf-d15a6a6f94ec
+    code: ACTIVE
+    Name:
+      text: Active
+    Order: "1"

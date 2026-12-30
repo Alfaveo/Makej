@@ -1,0 +1,42 @@
+address: ai-capacity
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.CapacityView)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: capacity"
+  - type: DataGrid
+    pageSize: 50
+    entity: LoadCell
+    clientEvaluation: true
+    dataSource: (model, db, ctx) => { var tid = TenantContext.Current(db, ctx)?.Id; return db.LoadCellSet.Where(c => c.Tenant.Id == tid).ToList().AsQueryable(); }
+    columns:
+      - type: Text
+        name: Who
+        label:
+          text: Discipline / person
+        value: '(row, model, db, ctx) => row.Discipline != null ? row.Discipline.Name : row.Employee != null ? row.Employee.Name : ""'
+      - type: Text
+        name: Week
+        label:
+          text: Week
+        value: (row, model, db, ctx) => Lang.WeekYear((int)row.IsoWeek, (int)row.IsoYear)
+      - type: Decimal
+        name: Hours
+        label:
+          text: Hours
+        value: (row, model, db, ctx) => row.Hours
+      - type: Decimal
+        name: Capacity
+        label:
+          text: Capacity
+        value: (row, model, db, ctx) => row.Capacity
+      - type: Decimal
+        name: Percent
+        label:
+          text: Percent
+        value: (row, model, db, ctx) => row.Percent
+      - type: Text
+        name: Cases
+        label:
+          text: Projects
+        value: (row, model, db, ctx) => row.Cases

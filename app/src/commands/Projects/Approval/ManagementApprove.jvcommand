@@ -1,0 +1,16 @@
+title:
+  text: Approve the project
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project) && ManagementApproval.CanDecide(db, ctx, model.Project)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ManagementApproval.Approve(db, ctx, model.Project));
+  }
+model:
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

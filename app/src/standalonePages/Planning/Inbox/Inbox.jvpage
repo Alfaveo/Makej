@@ -1,0 +1,676 @@
+address: standalone/inbox
+model:
+  attributes:
+    - type: Bool
+      name: ShowAll
+      defaultLabel:
+        text: Show all
+    - type: Bool
+      name: Shifts
+      defaultLabel:
+        text: Shifts of the due dates
+    - type: String
+      name: TaskView
+      defaultLabel:
+        text: Filter of the tasks
+    - type: String
+      name: ProjectsView
+      defaultLabel:
+        text: View of My projects
+elements:
+  - type: PageHeader
+    title: (_, db, ctx) => MyDayGreeting.Title(db, ctx)
+    subtitle: '(_, db, ctx) => CustomerAccess.Is(db, ctx) ? MyDayAlfa.Subtitle(db, ctx) + " · " + CustomerAccess.Subtitle(db, ctx) : MyDayFocus.Assistant(db, ctx) ? MyDayFocus.Subtitle(db, ctx) : MyDayFocus.Simple(db, ctx) ? MyDayAlfa.Subtitle(db, ctx) + " · " + Lang.Week(DateTime.Today) : MyDayAlfa.Subtitle(db, ctx)'
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: CustomerCreateRequest
+        openTarget: Modal
+        style: Primary
+        label:
+          text: New request
+        icon: Create
+        visible: (model, db, ctx) => CustomerAccess.Is(db, ctx)
+      - type: Button
+        action: OpenPage
+        page: My Details
+        style: Link
+        label:
+          text: My profile
+        icon: AddressBook
+        visible: (model, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: SummariseMyDay
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label:
+          text: Summarise my day
+        icon: Magic
+        visible: (model, db, ctx) => !Access.IsCustomer(db, ctx) && (MyDayFocus.Simple(db, ctx) || MyDayFocus.Full(db, ctx)) && DayBriefs.Show(db, ctx) && (DayBriefs.CanSummarise(db, ctx) || DayBriefs.CanRefresh(db, ctx))
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: WorkItemRefresh
+        label:
+          text: Update alerts
+        icon: History
+        invokeMode: ExecuteWithoutValidation
+        visible: (model, db, ctx) => !MyDayFocus.Assistant(db, ctx) && !Access.IsCustomer(db, ctx)
+      - type: Button
+        action: OpenPage
+        page: CreateMeeting
+        openTarget: Modal
+        style: Primary
+        label:
+          text: New meeting
+        icon: Create
+        visible: (model, db, ctx) => MyDayFocus.Assistant(db, ctx) && MeetingsOverview.CanCreate(db, ctx)
+        parameters:
+          Name: (model, db, ctx) => MeetingFlow.DefaultName(DateTime.Today)
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Lg
+    padding: Lg
+    gap: Sm
+    visible: (model, db, ctx) => SetupWizard.IsPending(db, ctx)
+    elements:
+      - type: Text
+        style: Heading3
+        content:
+          text: Finish the initial setup of your company with AI
+      - type: Text
+        content:
+          text: Load company details from ARES and let AI recommend modules and team capacity defaults in 2 minutes.
+      - type: Button
+        action: OpenPage
+        page: SetupWizard
+        style: Primary
+        icon: Magic
+        label:
+          text: Launch AI setup wizard →
+  - type: Text
+    style: Important
+    visible: (model, db, ctx) => Access.IsCustomer(db, ctx) && !CustomerAccess.Is(db, ctx)
+    content: (model, db, ctx) => CustomerAccess.Subtitle(db, ctx)
+  - type: HtmlBox
+    visible: (model, db, ctx) => (MyDayFocus.Full(db, ctx) || MyDayFocus.Simple(db, ctx)) && (!Access.IsCustomer(db, ctx) || CustomerAccess.Is(db, ctx))
+    htmlContent: (model, db, ctx) => MyDayHtml.Render(db, ctx, model.TaskView, model.ProjectsView)
+    stylesheet: (model, db, ctx) => MyDayHtml.Css
+  - type: PageView
+    name: Assistant Today - Upcoming meetings
+    visible: (model, db, ctx) => MyDayFocus.Assistant(db, ctx)
+    elements:
+      - type: SectionHeader
+        title:
+          text: Upcoming meetings
+        description:
+          text: Open a meeting to see its one-screen briefing before you walk in.
+      - type: Text
+        visible: (model, db, ctx) => AssistantMemory.UpcomingMeetings(db, ctx).Count == 0
+        content:
+          text: No upcoming meetings scheduled.
+      - type: DataGrid
+        entity: Meeting
+        displayMode: Compact
+        density: Compact
+        clientEvaluation: true
+        dataSource: (model, db, ctx) => AssistantMemory.UpcomingMeetings(db, ctx).AsQueryable()
+        visible: (model, db, ctx) => AssistantMemory.UpcomingMeetings(db, ctx).Count > 0
+        columns:
+          - type: Entity
+            name: Meeting
+            label:
+              text: Meeting
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Meeting detail
+          - type: Text
+            name: Date
+            label:
+              text: When
+            value: (row, model, db, ctx) => Lang.Date(row.Date) + row.Date.ToString(" H:mm")
+            customSort: (row, model, db, ctx) => row.Date
+          - type: Text
+            name: Projects
+            label:
+              text: Projects
+            value: (row, model, db, ctx) => MeetingCases.Label(row)
+            sortable: false
+          - type: Text
+            name: People
+            label:
+              text: People
+            value: (row, model, db, ctx) => AssistantMemory.ParticipantsText(row)
+            sortable: false
+          - type: Text
+            name: Briefing
+            label:
+              text: Briefing
+            value: (row, model, db, ctx) => AssistantMemory.BriefingBadge(db, row)
+            sortable: false
+  - type: PageView
+    name: Assistant Today - Meetings to review
+    visible: (model, db, ctx) => AssistantMemory.ShowToReview(db, ctx) && !MyDayFocus.Simple(db, ctx)
+    elements:
+      - type: SectionHeader
+        title:
+          text: Waiting for review
+        description:
+          text: Sort points into your private notes or the shared project document, then mark reviewed so the recording can be deleted.
+      - type: Text
+        visible: (model, db, ctx) => AssistantMemory.ToReviewMeetings(db, ctx).Count == 0
+        content:
+          text: Everything reviewed.
+      - type: DataGrid
+        entity: Meeting
+        displayMode: Compact
+        density: Compact
+        clientEvaluation: true
+        dataSource: (model, db, ctx) => AssistantMemory.ToReviewMeetings(db, ctx).AsQueryable()
+        visible: (model, db, ctx) => AssistantMemory.ToReviewMeetings(db, ctx).Count > 0
+        columns:
+          - type: Entity
+            name: Meeting
+            label:
+              text: Meeting
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Meeting detail
+          - type: Text
+            name: Date
+            label:
+              text: When
+            value: (row, model, db, ctx) => Lang.Date(row.Date)
+            customSort: (row, model, db, ctx) => row.Date
+          - type: Text
+            name: Projects
+            label:
+              text: Projects
+            value: (row, model, db, ctx) => MeetingCases.Label(row)
+            sortable: false
+          - type: Text
+            name: ToSort
+            label:
+              text: Points to sort
+            value: (row, model, db, ctx) => AssistantMemory.MeetingStateText(db, row)
+            sortable: false
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: ExecuteCommand
+                command: MarkMeetingReviewed
+                label:
+                  text: Mark reviewed
+                icon: CheckCircle
+                visible: (row, model, db, ctx) => AssistantMemory.CanMarkReviewed(db, ctx, row)
+                parameters:
+                  Meeting: (row, model, db, ctx) => row
+  - type: PageView
+    name: Assistant Today - Reminders
+    visible: (model, db, ctx) => MyDayFocus.Assistant(db, ctx) && AssistantMemory.Reminders(db, ctx).Count > 0
+    elements:
+      - type: SectionHeader
+        title:
+          text: Reminders
+      - type: Stack
+        gap: Xs
+        elements:
+          - type: Text
+            visible: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 0) != ""
+            content: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 0)
+          - type: Text
+            visible: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 1) != ""
+            content: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 1)
+          - type: Text
+            visible: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 2) != ""
+            content: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 2)
+          - type: Text
+            visible: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 3) != ""
+            content: (model, db, ctx) => AssistantMemory.ReminderLine(db, ctx, 3)
+  - type: PageView
+    name: Short My day - show less
+    visible: (model, db, ctx) => MyDayFocus.Simple(db, ctx) && (model.ShowAll || model.Shifts)
+    elements:
+      - type: Button
+        action: OpenPage
+        page: Inbox
+        style: Link
+        icon: ArrowLeft
+        label:
+          text: Back to the short My day
+  - type: PageView
+    name: Time logs without a description (CAS-03, AI-34)
+    visible: (model, db, ctx) => TimeLogDescriptions.Show(db, ctx) && !MyDayFocus.Full(db, ctx)
+    elements:
+      - type: SectionHeader
+        title: (model, db, ctx) => TimeLogDescriptions.Title(db, ctx)
+        description: (model, db, ctx) => TimeLogDescriptions.GeneratedLine(db, ctx)
+        actions:
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: ConfirmAllTimeLogProposals
+            invokeMode: ExecuteWithoutValidation
+            completion: Stay
+            label:
+              text: Confirm all
+            icon: CheckSquare
+            visible: (model, db, ctx) => TimeLogDescriptions.CanConfirmAll(db, ctx)
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: Inbox
+            label:
+              text: Show the proposals
+            icon: History
+            visible: (model, db, ctx) => TimeLogDescriptions.IsBusy(db, ctx)
+          - type: Button
+            action: ExecuteCommand
+            command: ProposeTimeLogDescriptions
+            invokeMode: ExecuteWithoutValidation
+            completion: Stay
+            style: Normal
+            label:
+              text: Propose descriptions (AI)
+            icon: Magic
+            visible: (model, db, ctx) => TimeLogDescriptions.CanPropose(db, ctx)
+      - type: NotificationBox
+        notificationBoxType: Simple
+        visible: (model, db, ctx) => TimeLogDescriptions.IsBusy(db, ctx)
+        content: (model, db, ctx) => TimeLogDescriptions.StateText(db, ctx)
+      - type: Text
+        style: Important
+        visible: (model, db, ctx) => TimeLogDescriptions.Failed(db, ctx)
+        content: (model, db, ctx) => TimeLogDescriptions.StateText(db, ctx)
+      - type: Text
+        style: Quoted
+        visible: (model, db, ctx) => TimeLogDescriptions.NotConfigured(db, ctx)
+        content: (model, db, ctx) => App.Translations.TimeDescribeNoAi
+      - type: PageView
+        visible: (model, db, ctx) => TimeLogDescriptions.HasOpen(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Proposed descriptions
+          - type: DataGrid
+            pageSize: 15
+            visible: (model, db, ctx) => TimeLogDescriptions.HasOpen(db, ctx)
+            displayMode: Compact
+            clientEvaluation: true
+            dataSource: (model, db, ctx) => TimeLogDescriptions.Open(db, ctx)
+            entity: TimeLogProposal
+            defaultSortColumn: Date
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            columns:
+              - type: Text
+                name: Date
+                label:
+                  text: Date
+                value: (row, model, db, ctx) => TimeLogDescriptions.DateText(row)
+                customSort: (row, model, db, ctx) => row.Activity.DateStart
+              - type: Text
+                name: What
+                label:
+                  text: Project / task
+                value: (row, model, db, ctx) => TimeLogDescriptions.WhatText(row)
+              - type: Decimal
+                name: Hours
+                label:
+                  text: Hours
+                value: (row, model, db, ctx) => row.Activity.Hours
+                display: (row, model, db, ctx) => row.Activity.Hours.ToString("0.##")
+              - type: Editor
+                name: Text
+                label:
+                  text: Proposed description
+                property: Text
+                editable: (row, model, db, ctx) => row.State == TimeLogDescriptions.Proposed
+              - type: Text
+                name: State
+                label:
+                  text: State
+                value: (row, model, db, ctx) => TimeLogDescriptions.StateCell(row)
+              - type: Action
+                name: Actions
+                label:
+                  text: Actions
+                actions:
+                  - actionType: ExecuteCommand
+                    command: ConfirmTimeLogProposal
+                    parameters:
+                      Proposal: (row, model, db, ctx) => row
+                    label:
+                      text: Confirm
+                    icon: CheckCircle
+                    visible: (row, model, db, ctx) => row.State == TimeLogDescriptions.Proposed
+                  - actionType: ExecuteCommand
+                    command: DiscardTimeLogProposal
+                    parameters:
+                      Proposal: (row, model, db, ctx) => row
+                    label:
+                      text: Discard
+                    icon: Delete
+  - type: TabContainer
+    tabs:
+      - label:
+          text: Mine and unassigned
+        icon: InboxIn
+        visible: (model, db, ctx) => !MyDayFocus.Simple(db, ctx) && !MyDayFocus.Full(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: HtmlBox
+                    htmlContent: (model, db, ctx) => WorkItemInbox.Html(db, ctx)
+                    stylesheet: (model, db, ctx) => WorkItemInbox.Css
+                  - type: PageView
+                    visible: (model, db, ctx) => (WorkItemInbox.Mine(db, ctx, db.WorkItemSet)).Any()
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Mine
+                      - type: DataGrid
+                        pageSize: 15
+                        displayMode: Compact
+                        dataSource: (model, db, ctx) => WorkItemInbox.Mine(db, ctx, db.WorkItemSet)
+                        visible: (model, db, ctx) => (WorkItemInbox.Mine(db, ctx, db.WorkItemSet)).Any()
+                        entity: WorkItem
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        columns:
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Title
+                            detailPage: Work item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (item, model, db, ctx) => item.Kind.Name
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (item, model, db, ctx) => item.Case
+                            display: (item, model, db, ctx) => item.Case.Name
+                            detailPage: Case detail
+                          - type: Text
+                            name: Who
+                            label:
+                              text: Who
+                            value: (item, model, db, ctx) => item.Assignee.Name
+                          - type: Text
+                            name: Due
+                            label:
+                              text: Due
+                            value: '(item, model, db, ctx) => item.DueDate == null ? "" : item.DueDate.Value.ToShortDateString()'
+                            customSort: (item, model, db, ctx) => item.DueDate
+                          - type: Text
+                            name: Source
+                            label:
+                              text: Source
+                            value: (item, model, db, ctx) => WorkItems.SourceLabel(item.Source)
+                          - type: Text
+                            name: Tenant
+                            label:
+                              text: Own company
+                            value: (item, model, db, ctx) => item.Tenant.Code
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                command: ConfirmTimeMonth
+                                parameters:
+                                  WorkItem: (row, model, db, ctx) => row
+                                label:
+                                  text: Confirm time logs
+                                icon: CheckCircle
+                                visible: (row, model, db, ctx) => row.Kind == WorkItemKind.TIME_MONTH_CONFIRM && Access.CanWrite(db, ctx)
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: WorkItemDone
+                                label:
+                                  text: Done
+                                icon: CheckCircle
+                                visible: (row, model, db, ctx) => Access.CanWrite(db, ctx)
+                              - actionType: OpenPage
+                                page: WorkItemDismiss
+                                openTarget: Modal
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                label:
+                                  text: Dismiss
+                                icon: ProblemCircle
+                                visible: (row, model, db, ctx) => Access.CanWrite(db, ctx)
+                        highlights:
+                          - name:
+                              text: SLA at risk
+                            shading: Danger
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.SLA_AT_RISK
+                          - name:
+                              text: Over estimate
+                            shading: Danger
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.OVER_ESTIMATE
+                          - name:
+                              text: Estimate reached
+                            shading: Warning
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.ESTIMATE_100
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                  - type: PageView
+                    visible: (model, db, ctx) => HelpdeskModule.IsOnCurrent(db, ctx) && WorkItemInbox.IsDesk(db, ctx)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Unassigned requests
+                      - type: DataGrid
+                        pageSize: 15
+                        visible: (model, db, ctx) => HelpdeskModule.IsOnCurrent(db, ctx) && WorkItemInbox.IsDesk(db, ctx)
+                        displayMode: Compact
+                        dataSource: (model, db, ctx) => WorkItemInbox.Unassigned(db, ctx, db.WorkItemSet)
+                        entity: WorkItem
+                        columns:
+                          - type: Entity
+                            name: Request
+                            label:
+                              text: Request
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Title
+                            detailPage: Work item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: From
+                            label:
+                              text: From
+                            value: (item, model, db, ctx) => item.SenderEmail
+                          - type: Entity
+                            name: Company
+                            label:
+                              text: Company
+                            value: (item, model, db, ctx) => item.Company
+                            display: (item, model, db, ctx) => item.Company.Name
+                            detailPage: Company detail
+                          - type: Text
+                            name: Received
+                            label:
+                              text: Received
+                            value: (item, model, db, ctx) => item.CreatedDate.ToShortDateString() + " " + item.CreatedDate.ToShortTimeString()
+                            customSort: (item, model, db, ctx) => item.CreatedDate
+                          - type: Text
+                            name: AiProposal
+                            label:
+                              text: AI proposal
+                            value: (item, model, db, ctx) => db.TriageProposalSet.Where(t => t.WorkItem.Id == item.Id).OrderByDescending(t => t.CreatedDate).Select(t => t.State.Name).FirstOrDefault() ?? ""
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+      - label:
+          text: Team
+        icon: UserCircle
+        visible: (model, db, ctx) => !MyDayFocus.Simple(db, ctx) && !MyDayFocus.Full(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: PageView
+                    visible: (model, db, ctx) => (WorkItemInbox.Team(db, ctx, db.WorkItemSet)).Any()
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Team
+                      - type: DataGrid
+                        pageSize: 15
+                        displayMode: Compact
+                        dataSource: (model, db, ctx) => WorkItemInbox.Team(db, ctx, db.WorkItemSet)
+                        visible: (model, db, ctx) => (WorkItemInbox.Team(db, ctx, db.WorkItemSet)).Any()
+                        entity: WorkItem
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        columns:
+                          - type: Entity
+                            name: Item
+                            label:
+                              text: Item
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Title
+                            detailPage: Work item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (item, model, db, ctx) => item.Kind.Name
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (item, model, db, ctx) => item.Case
+                            display: (item, model, db, ctx) => item.Case.Name
+                            detailPage: Case detail
+                          - type: Text
+                            name: Who
+                            label:
+                              text: Who
+                            value: (item, model, db, ctx) => item.Assignee.Name
+                          - type: Text
+                            name: Due
+                            label:
+                              text: Due
+                            value: '(item, model, db, ctx) => item.DueDate == null ? "" : item.DueDate.Value.ToShortDateString()'
+                            customSort: (item, model, db, ctx) => item.DueDate
+                          - type: Text
+                            name: Source
+                            label:
+                              text: Source
+                            value: (item, model, db, ctx) => WorkItems.SourceLabel(item.Source)
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                command: WorkItemDone
+                                label:
+                                  text: Done
+                                icon: CheckCircle
+                                visible: (row, model, db, ctx) => Access.CanWrite(db, ctx)
+                              - actionType: OpenPage
+                                page: WorkItemDismiss
+                                openTarget: Modal
+                                parameters:
+                                  Entity: (row, model, db, ctx) => row
+                                label:
+                                  text: Dismiss
+                                icon: ProblemCircle
+                                visible: (row, model, db, ctx) => Access.CanWrite(db, ctx)
+                        highlights:
+                          - name:
+                              text: SLA at risk
+                            shading: Danger
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.SLA_AT_RISK
+                          - name:
+                              text: Over estimate
+                            shading: Danger
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.OVER_ESTIMATE
+                          - name:
+                              text: Estimate reached
+                            shading: Warning
+                            when: (item, model, db, ctx) => item.Kind == WorkItemKind.ESTIMATE_100
+                        filters:
+                          - name: Who
+                            constraint: AnyOf
+                            value: (item) => item.Assignee
+                        filtersView:
+                          elements:
+                            - type: Stack
+                              elements:
+                                - type: Field
+                                  property: Who
+                                  options: (filterModel, db, ctx) => WorkItemInbox.TeamPeople(db, ctx, db.EmployeeSet)
+                        density: Comfortable
+                        editMode: FocusToEdit
+  - type: PageView
+    visible: (model, db, ctx) => MyDayFocus.Simple(db, ctx) && model.Shifts && MyWork.LeaderShifts(db, ctx).Any()
+    elements:
+      - type: SectionHeader
+        title:
+          text: Moves of the terms in the projects I lead
+        description: (model, db, ctx) => MyWork.LeaderShiftsLine(db, ctx)
+      - type: DataGrid
+        pageSize: 15
+        entity: WorkItemShift
+        clientEvaluation: true
+        displayMode: Compact
+        dataSource: (model, db, ctx) => (MyWork.LeaderShifts(db, ctx)).ToList().AsQueryable()
+        visible: (model, db, ctx) => (MyWork.LeaderShifts(db, ctx)).Any()
+        columns:
+          - type: Entity
+            name: Task
+            label:
+              text: Task
+            value: (row, model, db, ctx) => row.WorkItem
+            detailPage: Work item detail
+            display: (row, model, db, ctx) => ((row.WorkItem.Code ?? "") + " " + (row.WorkItem.Name ?? "")).Trim()
+          - type: Text
+            name: From
+            label:
+              text: From
+            value: (row, model, db, ctx) => MyWork.KtDate(row.FromDate)
+          - type: Text
+            name: To
+            label:
+              text: To
+            value: (row, model, db, ctx) => MyWork.KtDate(row.ToDate)
+          - type: Text
+            name: By
+            label:
+              text: By
+            value: (row, model, db, ctx) => MyWork.ShiftBy(row)
+          - type: Text
+            name: Reason
+            label:
+              text: Reason
+            value: (row, model, db, ctx) => row.Reason
+modalWindowSize: Medium

@@ -1,0 +1,65 @@
+address: vacation-list
+elements:
+  - type: PageHeader
+    title:
+      text: Vacations
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Vacation create
+        openTarget: Modal
+        label:
+          text: New vacation
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Vacations(db, ctx, db.VacationSet)
+    entity: Vacation
+    defaultSortColumn: DateFrom
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Vacation
+        label:
+          text: Vacation
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Vacation detail
+        openTarget: Modal
+      - type: Text
+        name: DateFrom
+        label:
+          text: Date from
+        value: (vacation, model, db, ctx) => vacation.DateFrom.ToShortDateString()
+        customSort: (vacation, model, db, ctx) => vacation.DateFrom
+      - type: Text
+        name: DateTo
+        label:
+          text: Date to
+        value: (vacation, model, db, ctx) => vacation.DateTo.ToShortDateString()
+        customSort: (vacation, model, db, ctx) => vacation.DateTo
+      - type: Entity
+        name: Employee
+        label:
+          text: Person
+        value: (vacation, model, db, ctx) => vacation.Employee
+        display: (vacation, model, db, ctx) => vacation.Employee.Name
+        detailPage: Employee detail
+      - type: Decimal
+        name: Hours
+        label:
+          text: Hours
+        value: (vacation, model, db, ctx) => vacation.Hours
+      - type: Decimal
+        name: Days
+        label:
+          text: Days
+        value: (vacation, model, db, ctx) => vacation.Days
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || MorningOverview.ShowPlan(db, ctx)
+modalWindowSize: Medium

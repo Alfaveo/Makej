@@ -1,0 +1,25 @@
+title:
+  text: Recalculate plan
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Scope.CanView(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      PlanRules.RequireManaged(model.Case);
+      var text = model.Check ? ProjectWatch.Run(db, model.Case, DateTime.Now) : ProjectPlan.Recalculate(db, model.Case, DateTime.Today);
+      db.SaveChanges();
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Check
+      defaultLabel:
+        text: Also check the project (expert)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

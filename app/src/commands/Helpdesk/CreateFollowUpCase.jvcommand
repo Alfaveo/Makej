@@ -1,0 +1,29 @@
+title:
+  text: Create follow-up project
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!Access.CanWrite(db, ctx) || Access.IsExternal(db, ctx)) throw new BusinessException("You cannot create projects.");
+      var project = SupportHours.CreateFollowUp(db, model.Project, model.EstimatedHours, model.Name);
+      return new CommandResult(true, $"Follow-up project {project.Name} ({project.EstimatedHours:0.##} h) waits for approval.");
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: EstimatedHours
+      defaultLabel:
+        text: Estimate (hours)
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: "Name (empty = Follow-up: ...)"
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

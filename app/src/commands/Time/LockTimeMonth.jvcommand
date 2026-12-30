@@ -1,0 +1,23 @@
+title:
+  text: Lock the month
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, MonthClose.Lock(db, ctx, model.Month, model.Note));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month
+    - type: String
+      name: Note
+      stringKind: Plain
+      defaultLabel:
+        text: Note (optional)

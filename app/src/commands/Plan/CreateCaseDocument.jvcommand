@@ -1,0 +1,49 @@
+title:
+  text: Create document
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => model.Case != null && CaseDocuments.CanCreate(db, ctx, model.Case) && (model.Template == null || Scope.InCurrentTenant(db, ctx, model.Template))
+      && (model.Meeting == null || (MeetingMinutes.OfProject(model.Meeting, model.Case) && Scope.CanView(db, ctx, model.Meeting)))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var meeting = MeetingMinutes.UsesMeeting(model.Template) ? model.Meeting : null;
+      var d = CaseDocuments.Create(db, ctx, model.Case, model.Template, model.UseAi, model.PeriodFrom, model.PeriodTo, meeting);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.CaseDocument_detail.Generate(d), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: UseAi
+      defaultLabel:
+        text: Fill the sections with AI
+    - type: DateTime
+      name: PeriodFrom
+      nullable: true
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Period from
+    - type: DateTime
+      name: PeriodTo
+      nullable: true
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: Period to
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: Direct
+      name: Template
+      entity: DocumentTemplate
+      defaultLabel:
+        text: Template
+    - type: DirectNullable
+      name: Meeting
+      entity: Meeting
+      defaultLabel:
+        text: Meeting

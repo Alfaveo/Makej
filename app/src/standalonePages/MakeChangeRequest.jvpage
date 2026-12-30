@@ -1,0 +1,23 @@
+command: MakeChangeRequest
+elements:
+  - type: PageHeader
+    title:
+      text: Make change request
+    subtitle: '(model, db, ctx) => FormsUi.Seen(db, ctx, model.Project) == null ? "" : FormsUi.Seen(db, ctx, model.Project).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+        icon: Create
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: EstimatedHours
+      - - type: Field
+          property: SendNow
+  - type: Field
+    property: Note
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

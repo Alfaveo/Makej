@@ -1,0 +1,92 @@
+entity: InvoiceItem
+elements:
+  - type: Field
+    property: Name
+    visible: (invoiceItem, db, ctx) => MyDayFocus.Full(db, ctx)
+  - type: Field
+    property: Case
+    visible: (invoiceItem, db, ctx) => MyDayFocus.Full(db, ctx) && Access.IsManager(db, ctx)
+    options: (item, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+  - type: ColumnLayout
+    visible: (invoiceItem, db, ctx) => MyDayFocus.Full(db, ctx)
+    columns:
+      - - type: Field
+          property: Count
+        - type: Field
+          property: UnitAmount
+          label:
+            text: Rate
+          rightAddon: (invoiceItem, db, ctx) => FieldAddon.OfString(invoiceItem.Invoice?.Currency?.Name ?? "")
+      - - type: Field
+          property: InvoiceUnit
+        - type: Field
+          property: TaxType
+  - type: Box
+    visible: (invoiceItem, db, ctx) => !MyDayFocus.Full(db, ctx)
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Count
+            - type: Field
+              property: InvoiceUnit
+            - type: Field
+              property: UnitAmount
+              rightAddon: (invoiceItem, db, ctx) => FieldAddon.OfString(invoiceItem.Invoice?.Currency?.Name ?? "")
+            - type: Field
+              property: Discount
+              rightAddon: (invoiceItem, db, ctx) => FieldAddon.OfString("%")
+          - - type: Field
+              property: TaxType
+            - type: Field
+              property: Case
+              visible: (invoiceItem, db, ctx) => Access.IsManager(db, ctx)
+              options: (item, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+      - type: Box
+        direction: Horizontal
+        gap: Xl
+        wrap: true
+        margin:
+          top: Md
+        elements:
+          - type: Statistic
+            label:
+              text: Without VAT
+            value: (invoiceItem, db, ctx) => invoiceItem.TotalAmountWithoutVAT
+            display: (invoiceItem, db, ctx) => PeopleUi.Money(invoiceItem.TotalAmountWithoutVAT, invoiceItem.Currency)
+          - type: Statistic
+            label:
+              text: VAT
+            value: (invoiceItem, db, ctx) => invoiceItem.TotalVAT
+            display: (invoiceItem, db, ctx) => PeopleUi.Money(invoiceItem.TotalVAT, invoiceItem.Currency)
+          - type: Statistic
+            label:
+              text: Total
+            value: (invoiceItem, db, ctx) => invoiceItem.TotalAmountWithVAT
+            display: (invoiceItem, db, ctx) => PeopleUi.Money(invoiceItem.TotalAmountWithVAT, invoiceItem.Currency)
+  - type: Field
+    property: TaxCategory
+    visible: false
+    value: "(invoiceItem, db, ctx) => invoiceItem.Invoice != null ? invoiceItem.Invoice.TaxCategory : null!"
+  - type: Field
+    property: TotalAmountWithoutVAT
+    visible: false
+    value: (invoiceItem, db, ctx) => (invoiceItem.UnitAmount * invoiceItem.Count) * (1 - (invoiceItem.Discount / 100))
+  - type: Field
+    property: TotalVAT
+    visible: false
+    value: (invoiceItem, db, ctx) => invoiceItem.TotalAmountWithoutVAT * (invoiceItem.TaxType.Rate / 100)
+  - type: Field
+    property: TotalAmountWithVAT
+    visible: false
+    value: (invoiceItem, db, ctx) => invoiceItem.TotalAmountWithoutVAT + invoiceItem.TotalVAT
+  - type: Field
+    property: Currency
+    visible: false
+    value: "(invoiceItem, db, ctx) => invoiceItem.Invoice != null ? invoiceItem.Invoice.Currency : null!"

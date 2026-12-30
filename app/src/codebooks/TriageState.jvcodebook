@@ -1,0 +1,35 @@
+id: ae1fcad0-4665-41e8-b8e9-133e6ed2b220
+displayName: AI triage state
+displayNamePlural: AI triage states
+display: (item) => item.Name
+attributes:
+  - id: d4195b12-8019-4c4d-9c6e-2f0fad9fb0dc
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 4d62aa75-798b-4a2d-99bd-49723f014f6f
+    code: QUEUED
+    Name:
+      text: AI is working
+  - id: bbc870ab-c643-4686-af5e-9085b6c2e744
+    code: RUNNING
+    Name:
+      text: AI is working
+  - id: 5736f7b6-a268-47f0-9bf1-42c782e12ae1
+    code: PROPOSED
+    Name:
+      text: To review
+  - id: a315fa91-f5a1-4875-b845-3587728d7c03
+    code: APPLIED
+    Name:
+      text: Applied
+  - id: 4190b1ae-f7a7-456b-a377-722163fbcf3f
+    code: DISMISSED
+    Name:
+      text: Dismissed
+  - id: 7d99f6e3-fec6-432e-b8a0-3d5471343cdc
+    code: FAILED
+    Name:
+      text: AI failed

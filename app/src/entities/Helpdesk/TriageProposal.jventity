@@ -1,0 +1,202 @@
+id: 9f30c7b3-48e3-4b8d-a6d6-a9791a88a537
+displayName:
+  text: AI triage proposal
+displayNamePlural:
+  text: AI triage proposals
+display: (item) => item.Summary
+icon: Magic
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 5aff9fd7-fb5b-4d8d-b6ba-707d7f7bfb7c
+    type: String
+    name: Trigger
+    defaultLabel:
+      text: Started by
+  - id: f9bb096b-9427-4193-9de5-ee75dd03e0b2
+    type: DateTime
+    name: QueuedAt
+    nullable: true
+    defaultLabel:
+      text: Requested
+  - id: df990140-0654-4baa-bd35-8c4c2b10871d
+    type: DateTime
+    name: GeneratedAt
+    nullable: true
+    defaultLabel:
+      text: Proposed
+  - id: 61ad74d5-0f51-4702-9eb1-85522dd30e21
+    type: String
+    name: Message
+    stringKind: Multiline
+    defaultLabel:
+      text: Message
+  - id: 04080646-816b-434d-88a4-d21d2f327e81
+    type: String
+    name: Summary
+    stringKind: Multiline
+    defaultLabel:
+      text: Summary
+  - id: a6fe8e3c-3fbf-46d0-b717-fd3bd7092414
+    type: String
+    name: KindCode
+    defaultLabel:
+      text: Type
+  - id: 51491a60-bb9e-4b4a-b769-7e0cecce1515
+    type: String
+    name: KindReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Type - reason
+  - id: 587af649-e438-4957-b1de-030737bfdb53
+    type: String
+    name: CustomerReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Customer and product - reason
+  - id: 5f20e635-a847-423c-9fe5-e3b6421c4afc
+    type: String
+    name: RelatedReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Related case - reason
+  - id: 07d21219-50cf-4b07-9fa4-3d11e20e7fae
+    type: String
+    name: PriorityCode
+    defaultLabel:
+      text: Priority
+  - id: d33db5dc-89de-48d8-8b63-242a4ac048a5
+    type: String
+    name: PriorityReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Priority - reason
+  - id: 27bc839f-e229-40aa-8a39-005cd4540423
+    type: Decimal
+    name: EstimatedHours
+    nullable: true
+    defaultLabel:
+      text: Estimate (h)
+  - id: da3b7ad6-372d-4cfd-94a2-7b8431e283ad
+    type: Decimal
+    name: SimilarMedianHours
+    nullable: true
+    defaultLabel:
+      text: Median of similar cases (h)
+  - id: 367af64e-7cc1-4733-b08b-d99ad646f026
+    type: String
+    name: EstimateReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Estimate - reason
+  - id: bd5ba9e6-255a-4b37-8e5b-5298ff3de956
+    type: String
+    name: AssigneeReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Assignee - reason
+  - id: e2b9a154-4743-4c13-9953-ecf34b87c219
+    type: String
+    name: ReplyDraft
+    stringKind: Multiline
+    defaultLabel:
+      text: Draft reply
+  - id: e127a5e6-298d-4a96-9218-db262350c72e
+    type: String
+    name: ReplyLanguage
+    defaultLabel:
+      text: Reply language
+  - id: 9100bf4e-fc33-422d-b7cb-a2dad9cdb54a
+    type: String
+    name: Similar
+    stringKind: Multiline
+    defaultLabel:
+      text: Similar closed cases sent to the AI
+  - id: 6e0b1450-609a-4077-b881-7520bbd6bf4a
+    type: String
+    name: Answer
+    stringKind: Multiline
+    defaultLabel:
+      text: AI answer (JSON)
+  - id: 180ab46d-ca64-4afd-98e1-a30412326d08
+    type: DateTime
+    name: DecidedAt
+    nullable: true
+    defaultLabel:
+      text: Decided
+  - id: 0913f68d-938b-4b30-8b33-124d92957cba
+    type: String
+    name: DecidedBy
+    defaultLabel:
+      text: Decided by
+  - id: 103d1d25-3f20-4d22-9e83-9b8b73af0535
+    type: DateTime
+    name: AttachedAt
+    nullable: true
+    defaultLabel:
+      text: Attached to the related case
+references:
+  - id: cc3044ed-e6ca-4a61-a24f-2f1411a3a3ae
+    type: Codebook
+    name: State
+    codebook: TriageState
+    defaultCodebookEntry: QUEUED
+    defaultLabel:
+      text: State
+  - id: 722a53eb-28cc-4efe-b376-4f938dbb9ceb
+    type: DirectNullable
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Request
+  - id: fc05bda8-b119-4477-8588-b54008b6af31
+    type: DirectNullable
+    name: WorkItem
+    entity: WorkItem
+    defaultLabel:
+      text: Unassigned request
+  - id: d8470961-3087-4eb4-a257-7423f1efb3dc
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company
+  - id: bc4af6d9-178f-4900-bec5-ce54be158006
+    type: DirectNullable
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Customer
+  - id: b2682895-3320-4959-a5eb-403fc6918734
+    type: DirectNullable
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - id: d1176ad3-e97f-4465-8927-9742a9591826
+    type: DirectNullable
+    name: RelatedCase
+    entity: Case
+    defaultLabel:
+      text: Related case
+  - id: 54f899e0-e723-4b35-9a00-c4aa6cb76c84
+    type: DirectNullable
+    name: Assignee
+    entity: Employee
+    defaultLabel:
+      text: Assignee
+  - id: 5e2297bf-1458-47ee-8ceb-4e0ac97b0ba0
+    type: DirectNullable
+    name: Request
+    entity: Request
+    defaultLabel:
+      text: Request
+  - id: d8ce1172-dee5-415a-8e0f-82007d4e139c
+    type: DirectNullable
+    name: AiCall
+    entity: AiCallLog
+    defaultLabel:
+      text: AI call

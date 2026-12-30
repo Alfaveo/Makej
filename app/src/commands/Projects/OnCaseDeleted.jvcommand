@@ -1,0 +1,21 @@
+title:
+  text: On project deleted
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || TenancyUi.IsDeveloperAdmin(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      var n = CustomerComms.DeleteOrphanMessages(db);
+      App.Log.Info($"[Projects] {model.ProjectNumber} deleted: {n} of its messages deleted with it (the messages of requests stay).");
+  }
+model:
+  attributes:
+    - type: String
+      name: ProjectNumber
+      defaultLabel:
+        text: Project number
+  references:
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

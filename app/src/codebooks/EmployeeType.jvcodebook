@@ -1,0 +1,20 @@
+id: cf16de16-cda2-499d-a3e4-f33b847f3cc5
+displayName: Employee Type
+displayNamePlural: Employee Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: fd1f0299-e87d-48a9-9fa2-0cbfe9e21a48
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: c731ad34-0a7a-423e-9ec9-8c76c5c6f082
+    code: CONTRACTOR
+    Name:
+      text: Contractor
+  - id: 7a954af9-6a60-4814-b619-56d9145196f3
+    code: EMPLOYEE
+    Name:
+      text: Employee

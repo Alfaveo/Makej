@@ -1,0 +1,68 @@
+title:
+  text: Save knowledge base API
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      try
+      {
+          var appGuid = model.AppGuid;
+          var internalKbContent = model.InternalKbContent;
+          var helpdeskKbContent = model.HelpdeskKbContent;
+
+          var app = Scope.Applications(db, ctx, db.ProductSet).SingleOrDefault(x => x.Id.ToString() == appGuid);
+          if (app == null)
+          {
+              App.Log.Error($"Application not found: {appGuid}");
+              return new CommandResult (false, "Application not found");
+          }
+
+          var internalKb = false;
+          if (!string.IsNullOrWhiteSpace(internalKbContent))
+          {
+              var fileName = "internal-kb.md";
+              var bytes = Encoding.UTF8.GetBytes(internalKbContent);
+
+              app.InternalKB.AddRevision(fileName, bytes);
+              internalKb = true;
+
+              App.Log.Debug($"Internal KB saved for {app.Name}");
+          }
+
+          var helpdeskKb = false;
+          if (!string.IsNullOrWhiteSpace(helpdeskKbContent))
+          {
+              var fileName = "helpdesk-kb.md";
+              var bytes = Encoding.UTF8.GetBytes(helpdeskKbContent);
+
+              app.HelpdeskKB.AddRevision(fileName, bytes);
+              helpdeskKb = true;
+
+              App.Log.Debug($"Helpdesk KB saved for {app.Name}");
+          }
+
+          return new CommandResult (true, $"InternalKB updated: {internalKb}, HelpdeskKB updated: {helpdeskKb}");
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error("KB upload failed", ex);
+          return new CommandResult (false, $"{ex.Message}");
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: AppGuid
+      defaultLabel:
+        text: Product GUID
+      stringKind: Plain
+    - type: String
+      name: InternalKbContent
+      defaultLabel:
+        text: Internal knowledge base content
+      stringKind: Plain
+    - type: String
+      name: HelpdeskKbContent
+      defaultLabel:
+        text: Helpdesk knowledge base content
+      stringKind: Plain

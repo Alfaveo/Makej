@@ -1,0 +1,35 @@
+title:
+  text: On attachment created
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var attachment = model.Entity;
+
+      if (string.IsNullOrEmpty(attachment.Name))
+      {
+          attachment.Name = Attachments.FileName(attachment);
+      }
+
+      Attachments.FillFromParent(attachment);
+
+      if (attachment.Case != null && attachment.Company == null)
+      {
+
+          attachment.Company = attachment.Case.Company;
+          attachment.Product = attachment.Case.Product;
+      }
+
+      if (attachment.Product != null && attachment.Company == null)
+      {
+
+          attachment.Company = attachment.Product.Company;
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Attachment

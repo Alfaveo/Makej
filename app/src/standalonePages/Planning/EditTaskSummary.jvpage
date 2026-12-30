@@ -1,0 +1,20 @@
+command: EditTaskSummary
+accessCondition: (model, db, ctx) => model.Task == null || (Scope.CanView(db, ctx, model.Task) && WorkItems.CanUpdate(db, ctx, model.Task))
+elements:
+  - type: PageHeader
+    title:
+      text: Task summary
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Edit
+  - type: Field
+    property: Body
+    label:
+      text: Summary
+    height: 320px
+modalWindowSize: Medium

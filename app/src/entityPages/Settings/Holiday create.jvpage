@@ -1,0 +1,20 @@
+entity: Holiday
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New holiday
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+          - - type: Field
+              property: Date
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

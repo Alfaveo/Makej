@@ -1,0 +1,19 @@
+title:
+  text: New project from ERP order
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var application = model.Entity;
+      var created = ErpCases.CreateFromOrders(db, application, "");
+      return new CommandResult(true, created.Count == 0 ? "No new project: every project line of the open orders has one." : created.Count + " project(s) created: " + string.Join(", ", created.Select(p => p.Name)));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Product

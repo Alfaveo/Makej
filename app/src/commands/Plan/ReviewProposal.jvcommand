@@ -1,0 +1,106 @@
+title:
+  text: Accept
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && Scope.CanView(db, ctx, model.Proposal) && ProposalWindow.CanDecide(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+      MorningOverview.Forget(ctx);
+      return new CommandResult(true, ProposalEdit.SaveAndAccept(db, ctx, model));
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+    - type: DateTime
+      name: Start
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Start
+    - type: DateTime
+      name: Due
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Due date
+    - type: Decimal
+      name: Hours
+      nullable: true
+      defaultLabel:
+        text: Estimate (hours)
+    - type: String
+      name: DependsOn
+      defaultLabel:
+        text: Depends on (task keys, separated by commas)
+    - type: String
+      name: Mitigation
+      stringKind: Multiline
+      defaultLabel:
+        text: Mitigation
+    - type: String
+      name: Sponsor
+      defaultLabel:
+        text: Sponsor
+    - type: String
+      name: Goal
+      stringKind: Multiline
+      defaultLabel:
+        text: Goal
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Why reopen it
+    - type: String
+      name: From
+      defaultLabel:
+        text: Opened from
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: Proposal
+    - type: DirectNullable
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: Codebook
+      name: Kind
+      defaultLabel:
+        text: Kind
+      codebook: ProposalKind
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: DirectNullable
+      name: Milestone
+      defaultLabel:
+        text: Milestone
+      entity: Milestone
+    - type: DirectNullable
+      name: Owner
+      defaultLabel:
+        text: Assignee
+      entity: Employee
+    - type: DirectNullable
+      name: Discipline
+      defaultLabel:
+        text: Discipline
+      entity: Discipline
+    - type: Codebook
+      name: TaskState
+      defaultLabel:
+        text: New state of the task
+      codebook: WorkItemState
+    - type: Codebook
+      name: Level
+      defaultLabel:
+        text: Level
+      codebook: RiskLevel

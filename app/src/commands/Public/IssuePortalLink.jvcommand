@@ -1,0 +1,28 @@
+title:
+  text: Issue support page link
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !WorkItemInbox.IsDesk(db, ctx)) throw new BusinessException("Support or Manager only.");
+      if (!Scope.CanView(db, ctx, model.Application)) throw new BusinessException("Not your application.");
+      var link = PublicPortal.IssueLink(db, model.Application, (int)model.DaysValid, model.Name);
+      return new CommandResult(true, $"Support page of {model.Application.Name} (shown only now, valid until {Lang.Date(false, link.Row.ValidUntil)}): {link.Url}");
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: DaysValid
+      defaultLabel:
+        text: Valid (days, 0 = 90)
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: Application
+      defaultLabel:
+        text: Product
+      entity: Product

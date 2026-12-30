@@ -1,0 +1,67 @@
+title:
+  text: Shift due date
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && WorkItems.CanUpdate(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var w = model.Task;
+      var reason = ShiftReasons.Compose(model.ReasonSupplier, model.ReasonCapacity, model.ReasonScope, model.ReasonDependency, model.Reason);
+      if (string.IsNullOrWhiteSpace(reason)) throw new BusinessException(ShiftReasons.Missing);
+      if (model.ReasonOther && string.IsNullOrWhiteSpace(model.Reason)) throw new BusinessException("Write the reason.");
+      if (model.NewDate == null && model.Weeks == 0) throw new BusinessException(ShiftReasons.NoTarget);
+
+      var shift = model.NewDate == null && model.Weeks != 0 ? WorkItems.ShiftWeeks(db, w, (int)model.Weeks, reason)
+          : WorkItems.Shift(db, w, model.NewDate, reason);
+      if (shift == null) return PersonalTasks.Back(model.Back, "The due date did not change.");
+
+      return PersonalTasks.Back(model.Back, $"{w.Code} {w.Name}: {Lang.Date(shift.FromDate)} → {Lang.Date(shift.ToDate)} {(shift.ToDate.HasValue ? $" ({Lang.Week(shift.ToDate.Value)})" : "")}.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+    - type: Long
+      name: Weeks
+      defaultLabel:
+        text: By weeks
+    - type: DateTime
+      name: NewDate
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Or a new due date
+    - type: Bool
+      name: ReasonSupplier
+      defaultLabel:
+        text: Waiting for a supplier or another party
+    - type: Bool
+      name: ReasonCapacity
+      defaultLabel:
+        text: Not enough people or time
+    - type: Bool
+      name: ReasonScope
+      defaultLabel:
+        text: The assignment or scope changed
+    - type: Bool
+      name: ReasonDependency
+      defaultLabel:
+        text: Waits for another task
+    - type: Bool
+      name: ReasonOther
+      defaultLabel:
+        text: Other
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Own reason
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

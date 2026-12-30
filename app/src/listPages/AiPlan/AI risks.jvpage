@@ -1,0 +1,47 @@
+address: ai-risks
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: risks"
+  - type: DataGrid
+    pageSize: 50
+    entity: Risk
+    clientEvaluation: true
+    dataSource: |-
+      (model, db, ctx) =>
+      {
+          var ids = AiPlanCommands.Projects(db, ctx).Select(c => c.Id).ToList();
+          return db.RiskSet.Where(r => ids.Contains(r.Case.Id)).ToList().AsQueryable();
+      }
+    columns:
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: (row, model, db, ctx) => row.Case.Name
+      - type: Text
+        name: Title
+        label:
+          text: Risk
+        value: (row, model, db, ctx) => row.Title
+      - type: Text
+        name: Level
+        label:
+          text: Level
+        value: (row, model, db, ctx) => row.Level.Name + " (" + row.Level.Code + ")"
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, model, db, ctx) => row.State.Name + " (" + row.State.Code + ")"
+      - type: Text
+        name: Mitigation
+        label:
+          text: Mitigation
+        value: (row, model, db, ctx) => row.Mitigation
+      - type: Text
+        name: Owner
+        label:
+          text: Owner
+        value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'

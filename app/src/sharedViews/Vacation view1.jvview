@@ -1,0 +1,47 @@
+entity: Vacation
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    margin:
+      top: Md
+    elements:
+      - type: PageView
+        elements:
+          - type: SectionHeader
+            title:
+              text: Away at the same time
+          - type: DataGrid
+            pageSize: 15
+            dataSource: (vacation, db, ctx) => Scope.Vacations(db, ctx, db.VacationSet).Where(x => x.Id != vacation.Id && x.DateFrom <= vacation.DateTo && x.DateTo >= vacation.DateFrom)
+            entity: Vacation
+            columns:
+              - type: Text
+                name: Employee
+                label:
+                  text: Employee
+                value: (vacation, model, db, ctx) => vacation.Employee.Name
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: '(vacation, model, db, ctx) => vacation.Kind == null ? "" : vacation.Kind.Name'
+              - type: Text
+                name: DateFrom
+                label:
+                  text: Date from
+                value: (vacation, model, db, ctx) => vacation.DateFrom.ToShortDateString()
+                customSort: (vacation, model, db, ctx) => vacation.DateFrom
+              - type: Text
+                name: DateTo
+                label:
+                  text: Date to
+                value: (vacation, model, db, ctx) => vacation.DateTo.ToShortDateString()
+                customSort: (vacation, model, db, ctx) => vacation.DateTo
+            filtersView:
+              elements:
+                - type: Stack
+            density: Comfortable
+            editMode: FocusToEdit

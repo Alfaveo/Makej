@@ -1,0 +1,17 @@
+title:
+  text: Accept
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && Scope.CanView(db, ctx, model.Proposal) && ProposalWindow.CanDecide(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+      MorningOverview.Forget(ctx);
+      return new CommandResult(true, Proposals.Accept(db, ctx, model.Proposal));
+  }
+model:
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: Proposal

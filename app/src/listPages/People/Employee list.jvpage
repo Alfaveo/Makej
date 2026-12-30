@@ -1,0 +1,409 @@
+address: employee-list
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From (empty = this week)
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+elements:
+  - type: PageHeader
+    title:
+      text: People
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Employee create
+        openTarget: Modal
+        label:
+          text: New person
+        icon: Create
+  - type: Stack
+    visible: (m, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: People
+            icon: UserCircle
+            elements:
+              - type: DataGrid
+                dataSource: (_, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+                entity: Employee
+                defaultSortColumn: Employee
+                columns:
+                  - type: Entity
+                    name: Employee
+                    label:
+                      text: Person
+                    value: "(item, model, db, ctx) => Access.IsManager(db, ctx) || item.Account == ctx.User ? item : null!"
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Employee detail
+                  - type: Text
+                    name: Status
+                    label:
+                      text: Status
+                    value: (employee, model, db, ctx) => employee.Status.Name
+                  - type: Text
+                    name: PrivateEmail
+                    label:
+                      text: Private e-mail
+                    value: (employee, model, db, ctx) => employee.PrivateEmail
+                  - type: Text
+                    name: ICO
+                    label:
+                      text: Company ID
+                    value: (employee, model, db, ctx) => employee.ICO
+                  - type: Text
+                    name: Account
+                    label:
+                      text: User account
+                    value: (employee, model, db, ctx) => employee.Account.Name
+                  - type: Text
+                    name: EmployeeType
+                    label:
+                      text: Employee Type
+                    value: (employee, model, db, ctx) => employee.EmployeeType.Name
+                  - type: Text
+                    name: ShortName
+                    label:
+                      text: Short name
+                    value: (employee, model, db, ctx) => employee.ShortName
+                highlights:
+                  - name:
+                      text: Employee is active
+                    shading: Success
+                    columns:
+                      - Status
+                    when: (employee, model, db, ctx) => employee.Status == EmployeeStatus.ACTIVE
+                  - name:
+                      text: Employee is disabled
+                    shading: Warning
+                    columns:
+                      - Status
+                    when: (employee, model, db, ctx) => employee.Status == EmployeeStatus.DISABLED
+                filtersView:
+                  elements:
+                    - type: Stack
+                editMode: FocusToEdit
+                pageSize: 50
+                pageModel: true
+          - label:
+              text: Vacations
+            icon: IslandTropical
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Vacation create
+                    openTarget: Modal
+                    label:
+                      text: New vacation
+                    icon: Create
+                    visible: (m, db, ctx) => Access.CanWrite(db, ctx)
+              - type: DataGrid
+                dataSource: (m, db, ctx) => Scope.Vacations(db, ctx, db.VacationSet)
+                entity: Vacation
+                defaultSortColumn: DateFrom
+                defaultSortDirection: Desc
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: Vacation
+                    label:
+                      text: Vacation
+                    value: (vacation, m, db, ctx) => vacation
+                    display: (vacation, m, db, ctx) => vacation.Name
+                    detailPage: Vacation detail
+                    openTarget: Modal
+                  - type: Entity
+                    name: Employee
+                    label:
+                      text: Person
+                    value: "(vacation, m, db, ctx) => Access.IsManager(db, ctx) || vacation.Employee.Account == ctx.User ? vacation.Employee : null!"
+                    display: (vacation, m, db, ctx) => vacation.Employee.Name
+                    customSort: (vacation, m, db, ctx) => vacation.Employee.Name
+                    detailPage: Employee detail
+                  - type: Text
+                    name: Kind
+                    label:
+                      text: Kind
+                    value: '(vacation, m, db, ctx) => vacation.Kind == null ? "" : vacation.Kind.Name'
+                  - type: Text
+                    name: DateFrom
+                    label:
+                      text: Date from
+                    value: (vacation, m, db, ctx) => vacation.DateFrom.ToShortDateString()
+                    customSort: (vacation, m, db, ctx) => vacation.DateFrom
+                  - type: Text
+                    name: DateTo
+                    label:
+                      text: Date to
+                    value: (vacation, m, db, ctx) => vacation.DateTo.ToShortDateString()
+                    customSort: (vacation, m, db, ctx) => vacation.DateTo
+                  - type: Decimal
+                    name: Days
+                    label:
+                      text: Days
+                    value: (vacation, m, db, ctx) => vacation.Days
+                  - type: Decimal
+                    name: Hours
+                    label:
+                      text: Hours
+                    value: (vacation, m, db, ctx) => vacation.Hours
+                filters:
+                  - name: VacationPerson
+                    label:
+                      text: Person
+                    constraint: AnyOf
+                    value: (vacation) => vacation.Employee
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: VacationPerson
+                            options: (filterModel, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+                        - - null
+          - label:
+              text: Team activities
+            icon: AlarmClock
+            visible: (m, db, ctx) => MyDayTeam.ShowActivities(db, ctx)
+            elements:
+              - type: DataGrid
+                label:
+                  text: Summary
+                entity: Employee
+                clientEvaluation: true
+                dataSource: (m, db, ctx) => MyDayTeam.Load(db, ctx).People.ToList().AsQueryable()
+                defaultSortColumn: Employee
+                pageSize: 50
+                columns:
+                  - type: Entity
+                    name: Employee
+                    label:
+                      text: Person
+                    value: "(item, m, db, ctx) => Access.IsManager(db, ctx) || item.Account == ctx.User ? item : null!"
+                    display: (item, m, db, ctx) => item.Name
+                    customSort: (item, m, db, ctx) => item.Name
+                    detailPage: Employee detail
+                  - type: Decimal
+                    name: Today
+                    label:
+                      text: Today
+                    value: (item, m, db, ctx) => MyDayTeam.Of(db, ctx, item).Today
+                    display: (item, m, db, ctx) => MyDayTeam.H(MyDayTeam.Of(db, ctx, item).Today)
+                    summaryType: Sum
+                    summaryDisplay: (value) => MyDayTeam.H(value)
+                  - type: Decimal
+                    name: Week
+                    label:
+                      text: This week
+                    value: (item, m, db, ctx) => MyDayTeam.Of(db, ctx, item).Week
+                    display: (item, m, db, ctx) => MyDayTeam.H(MyDayTeam.Of(db, ctx, item).Week)
+                    summaryType: Sum
+                    summaryDisplay: (value) => MyDayTeam.H(value)
+                  - type: Decimal
+                    name: Month
+                    label:
+                      text: This month
+                    value: (item, m, db, ctx) => MyDayTeam.Of(db, ctx, item).Month
+                    display: (item, m, db, ctx) => MyDayTeam.H(MyDayTeam.Of(db, ctx, item).Month)
+                    summaryType: Sum
+                    summaryDisplay: (value) => MyDayTeam.H(value)
+                  - type: Text
+                    name: Projects
+                    label:
+                      text: Projects today
+                    value: (item, m, db, ctx) => MyDayTeam.ProjectsToday(db, ctx, item)
+                    sortable: false
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: From
+                  - - type: Field
+                      property: To
+              - type: DataGrid
+                label:
+                  text: Time logs
+                entity: Activity
+                dataSource: (m, db, ctx) => MyDayTeam.Logs(db, ctx, m.From, m.To)
+                defaultSortColumn: When
+                defaultSortDirection: Desc
+                pageSize: 50
+                pageModel: true
+                columns:
+                  - type: Entity
+                    name: Activity
+                    label:
+                      text: Description
+                    value: (activity, m, db, ctx) => activity
+                    display: '(activity, m, db, ctx) => activity.Name == null || activity.Name.Trim() == "" || activity.Name == "NA" ? "(no description)" : activity.Name'
+                    customSort: (activity, m, db, ctx) => activity.Name
+                    detailPage: Activity detail
+                    openTarget: Modal
+                  - type: Text
+                    name: When
+                    label:
+                      text: When
+                    value: (activity, m, db, ctx) => activity.DateStart.ToString("d. M. yyyy H:mm")
+                    customSort: (activity, m, db, ctx) => activity.DateStart
+                  - type: Entity
+                    name: Who
+                    label:
+                      text: Who
+                    value: "(activity, m, db, ctx) => Access.IsManager(db, ctx) || activity.Employee.Account == ctx.User ? activity.Employee : null!"
+                    display: (activity, m, db, ctx) => activity.Employee.Name
+                    customSort: (activity, m, db, ctx) => activity.Employee.Name
+                    detailPage: Employee detail
+                  - type: Entity
+                    name: ProjectColumn
+                    label:
+                      text: Project
+                    value: (activity, m, db, ctx) => activity.Case
+                    display: (activity, m, db, ctx) => activity.Case.Name
+                    detailPage: Case detail
+                  - type: Text
+                    name: Task
+                    label:
+                      text: Task
+                    value: '(activity, m, db, ctx) => activity.WorkItem == null ? "" : activity.WorkItem.Code + " " + activity.WorkItem.Name'
+                  - type: Decimal
+                    name: Hours
+                    label:
+                      text: Hours
+                    value: (activity, m, db, ctx) => activity.Hours
+                    summaryType: Sum
+                highlights:
+                  - name:
+                      text: Running
+                    shading: Warning
+                    columns:
+                      - When
+                    when: (activity, m, db, ctx) => activity.ActivityStatus == ActivityStatus.START
+                filters:
+                  - name: Who
+                    label:
+                      text: Who
+                    constraint: AnyOf
+                    value: (activity) => activity.Employee
+                  - name: Project
+                    label:
+                      text: Project
+                    constraint: AnyOf
+                    value: (activity) => activity.Case
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: Who
+                            options: (filterModel, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+                        - - type: Field
+                            property: Project
+                            options: (filterModel, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+  - type: DataGrid
+    visible: (_, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && !TenantModules.AssistantOnlyOnCurrent(db, ctx)
+    dataSource: (_, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+    entity: Employee
+    defaultSortColumn: Employee
+    columns:
+      - type: Entity
+        name: Employee
+        label:
+          text: Person
+        value: "(item, model, db, ctx) => Access.IsManager(db, ctx) || item.Account == ctx.User ? item : null!"
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Employee detail
+      - type: Text
+        name: Status
+        label:
+          text: Status
+        value: (employee, model, db, ctx) => employee.Status.Name
+      - type: Text
+        name: Account
+        label:
+          text: User account
+        value: (employee, model, db, ctx) => employee.Account.Name
+      - type: Text
+        name: EmployeeType
+        label:
+          text: Employee Type
+        value: (employee, model, db, ctx) => employee.EmployeeType.Name
+      - type: Text
+        name: ShortName
+        label:
+          text: Short name
+        value: (employee, model, db, ctx) => employee.ShortName
+    highlights:
+      - name:
+          text: Employee is active
+        shading: Success
+        columns:
+          - Status
+        when: (employee, model, db, ctx) => employee.Status == EmployeeStatus.ACTIVE
+      - name:
+          text: Employee is disabled
+        shading: Warning
+        columns:
+          - Status
+        when: (employee, model, db, ctx) => employee.Status == EmployeeStatus.DISABLED
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+  - type: DataGrid
+    visible: (_, db, ctx) => TenantModules.AssistantOnlyOnCurrent(db, ctx)
+    dataSource: (_, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet).ToList().OrderBy(e => e.Name).AsQueryable()
+    entity: Employee
+    clientEvaluation: true
+    columns:
+      - type: Entity
+        name: Employee
+        label:
+          text: Person
+        value: "(item, model, db, ctx) => Access.IsManager(db, ctx) || item.Account == ctx.User ? item : null!"
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Employee detail
+      - type: Text
+        name: Role
+        label:
+          text: Area
+        value: (employee, model, db, ctx) => AssistantMemory.PersonRoleText(employee)
+        sortable: false
+      - type: Text
+        name: Projects
+        label:
+          text: Shared projects
+        value: (employee, model, db, ctx) => AssistantMemory.PersonProjectCountText(db, ctx, employee)
+        sortable: false
+      - type: Text
+        name: OpenPoints
+        label:
+          text: Open points
+        value: (employee, model, db, ctx) => AssistantMemory.PersonOpenPointsCountText(db, ctx, employee)
+        sortable: false
+      - type: Text
+        name: NextMeeting
+        label:
+          text: Next meeting
+        value: (employee, model, db, ctx) => AssistantMemory.PersonNextMeetingText(db, ctx, employee)
+        sortable: false
+    pageSize: 50
+accessCondition: (_, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || Access.Can(ctx, db, Permission.TenantManage)
+modalWindowSize: Medium

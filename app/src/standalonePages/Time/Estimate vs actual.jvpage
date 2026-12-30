@@ -1,0 +1,786 @@
+address: estimate-vs-actual
+wide: true
+accessCondition: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) && Access.Can(ctx, db, Permission.ReportsView)
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From (empty = 8 weeks, by month 6 months back)
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To (empty = today)
+    - type: Bool
+      name: OnlyOpen
+      defaultLabel:
+        text: Only open projects
+    - type: Bool
+      name: ByMonth
+      defaultLabel:
+        text: Time axis by month (else by week)
+  references:
+    - type: DirectNullable
+      name: Customer
+      entity: Company
+      options: (model, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+      defaultLabel:
+        text: Customer
+    - type: DirectNullable
+      name: Owner
+      entity: Employee
+      options: (model, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet).OrderBy(e => e.Name)
+      defaultLabel:
+        text: Project owner
+    - type: DirectNullable
+      name: Process
+      entity: CaseProcess
+      options: (model, db, ctx) => ProjectSettings.Processes(db, ctx, null, model.Process)
+      defaultLabel:
+        text: Process
+    - type: Codebook
+      name: Status
+      codebook: CaseStatus
+      defaultLabel:
+        text: Project state
+elements:
+  - type: PageHeader
+    title:
+      text: Estimate vs actual
+    subtitle: (model, db, ctx) => EstimateReport.PeriodText(EstimateReport.FromOf(model.From, model.ByMonth), model.To)
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+            - type: Field
+              property: To
+          - - type: Field
+              property: Customer
+            - type: Field
+              property: Owner
+          - - type: Field
+              property: Process
+            - type: Field
+              property: Status
+          - - type: Field
+              property: OnlyOpen
+            - type: Field
+              property: ByMonth
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Estimate vs actual
+            icon: ChartBar
+            elements:
+              - type: Text
+                style: Important
+                content: |-
+                  (model, db, ctx) => EstimateReport.Summary(
+                      EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, true),
+                      EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, false))
+              - type: Text
+                content:
+                  text: "Actual = all time logged on the project so far; percent = actual / estimate. The table lists open projects and those with time logged in the period, worst overrun first. Red: over the estimate; amber: open and over 80 %."
+              - type: PageView
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Projects with an estimate
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Case
+                    clientEvaluation: true
+                    dataSource: (model, db, ctx) => EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, true).ToList().AsQueryable()
+                    defaultSortColumn: Percent
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Project
+                        label:
+                          text: Project
+                        value: (row, model, db, ctx) => row
+                        display: (row, model, db, ctx) => row.Name
+                        detailPage: Case detail
+                      - type: Text
+                        name: Customer
+                        label:
+                          text: Customer
+                        value: (row, model, db, ctx) => row.Company.Name
+                      - type: Text
+                        name: Owner
+                        label:
+                          text: Owner
+                        value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+                      - type: Text
+                        name: ProcessName
+                        label:
+                          text: Process
+                        value: (row, model, db, ctx) => EstimateReport.ProcessName(row)
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, model, db, ctx) => row.Status.Name
+                      - type: Decimal
+                        name: Estimate
+                        label:
+                          text: Estimate (h)
+                        value: (row, model, db, ctx) => EstimateReport.Estimate(row)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Estimate(row))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+                      - type: Decimal
+                        name: Actual
+                        label:
+                          text: Actual (h)
+                        value: (row, model, db, ctx) => EstimateReport.Actual(row)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Actual(row))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+                      - type: Decimal
+                        name: Difference
+                        label:
+                          text: Difference (h)
+                        value: (row, model, db, ctx) => EstimateReport.Difference(row)
+                        display: (row, model, db, ctx) => EstimateReport.SignedH(EstimateReport.Difference(row))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.SignedH(value)
+                      - type: Decimal
+                        name: Percent
+                        label:
+                          text: "% of estimate"
+                        value: (row, model, db, ctx) => EstimateReport.Percent(row)
+                        display: (row, model, db, ctx) => EstimateReport.Pct(EstimateReport.Percent(row))
+                      - type: Decimal
+                        name: Remaining
+                        label:
+                          text: Remaining (h)
+                        value: (row, model, db, ctx) => EstimateReport.Remaining(row)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Remaining(row))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+                      - type: Decimal
+                        name: InPeriod
+                        label:
+                          text: In the period (h)
+                        value: (row, model, db, ctx) => EstimateReport.Hours(db, ctx, row, EstimateReport.FromOf(model.From, model.ByMonth), model.To)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Hours(db, ctx, row, EstimateReport.FromOf(model.From, model.ByMonth), model.To))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+                    highlights:
+                      - name:
+                          text: Over the estimate
+                        shading: Danger
+                        when: (row, model, db, ctx) => EstimateReport.Over(row)
+                      - name:
+                          text: Open and over 80 %
+                        shading: Warning
+                        when: (row, model, db, ctx) => EstimateReport.Near(row)
+              - type: PageView
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Estimate and actual – the 10 worst
+                  - type: BarGraph
+                    typeCustomSettings:
+                      labelsSource: |-
+                        (model, _, db, ctx) => EstimateReport.Worst(EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, true), 10)
+                            .Select(c => new BarGraph.Label(c.Name, c.Id))
+                      series:
+                        - seriesTitle:
+                            text: Estimate (h)
+                          lineColor: "#5c6bc0"
+                          fillColor: "#9fa8da"
+                          seriesSource: |-
+                            (model, _, db, ctx) => EstimateReport.Worst(EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, true), 10)
+                                .Select(c => new BarGraph.Point(c.Id, EstimateReport.Estimate(c))).ToList()
+                        - seriesTitle:
+                            text: Actual (h)
+                          lineColor: "#e53935"
+                          fillColor: "#ef9a9a"
+                          seriesSource: |-
+                            (model, _, db, ctx) => EstimateReport.Worst(EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, true), 10)
+                                .Select(c => new BarGraph.Point(c.Id, EstimateReport.Actual(c))).ToList()
+              - type: PageView
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Without an estimate and containers (not in the totals)
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Case
+                    clientEvaluation: true
+                    dataSource: (model, db, ctx) => EstimateReport.Projects(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen, false).ToList().AsQueryable()
+                    defaultSortColumn: Actual
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Project
+                        label:
+                          text: Project
+                        value: (row, model, db, ctx) => row
+                        display: (row, model, db, ctx) => row.Name
+                        detailPage: Case detail
+                      - type: Text
+                        name: Customer
+                        label:
+                          text: Customer
+                        value: (row, model, db, ctx) => row.Company.Name
+                      - type: Text
+                        name: Owner
+                        label:
+                          text: Owner
+                        value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, model, db, ctx) => row.Status.Name
+                      - type: Text
+                        name: Why
+                        label:
+                          text: Why apart
+                        value: '(row, model, db, ctx) => row.ExcludeFromPlanning ? "container" : "no estimate"'
+                      - type: Decimal
+                        name: Estimate
+                        label:
+                          text: Estimate (h)
+                        value: (row, model, db, ctx) => EstimateReport.Estimate(row)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Estimate(row))
+                      - type: Decimal
+                        name: Actual
+                        label:
+                          text: Actual (h)
+                        value: (row, model, db, ctx) => EstimateReport.Actual(row)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Actual(row))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+                      - type: Decimal
+                        name: InPeriod
+                        label:
+                          text: In the period (h)
+                        value: (row, model, db, ctx) => EstimateReport.Hours(db, ctx, row, EstimateReport.FromOf(model.From, model.ByMonth), model.To)
+                        display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Hours(db, ctx, row, EstimateReport.FromOf(model.From, model.ByMonth), model.To))
+                        summaryType: Sum
+                        summaryDisplay: (value) => EstimateReport.H(value)
+              - type: TabContainer
+                margin:
+                  top: Xl
+                tabs:
+                  - label:
+                      text: By product
+                    elements:
+                      - type: Text
+                        content:
+                          text: The projects of the tables above, by their product. Estimate, actual and percent over the projects with an estimate (as the totals); in the period = time logged in the period on all the product's projects.
+                      - type: PageView
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Estimate vs actual by product
+                          - type: DataGrid
+                            pageSize: 15
+                            entity: Product
+                            clientEvaluation: true
+                            dataSource: (model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).ProductRows.ToList().AsQueryable()
+                            defaultSortColumn: Actual
+                            defaultSortDirection: Desc
+                            columns:
+                              - type: Entity
+                                name: Application
+                                label:
+                                  text: Product
+                                value: (row, model, db, ctx) => row
+                                display: (row, model, db, ctx) => row.Name
+                                detailPage: Product detail
+                              - type: Text
+                                name: Customer
+                                label:
+                                  text: Customer
+                                value: '(row, model, db, ctx) => row.Company == null ? "" : row.Company.Name'
+                              - type: Long
+                                name: Projects
+                                label:
+                                  text: Projects with an estimate
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Projects
+                                summaryType: Sum
+                              - type: Decimal
+                                name: Estimate
+                                label:
+                                  text: Estimate (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Estimate
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Estimate)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                              - type: Decimal
+                                name: Actual
+                                label:
+                                  text: Actual (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Actual
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Actual)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                              - type: Decimal
+                                name: Difference
+                                label:
+                                  text: Difference (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Difference
+                                display: (row, model, db, ctx) => EstimateReport.SignedH(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Difference)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.SignedH(value)
+                              - type: Decimal
+                                name: Percent
+                                label:
+                                  text: "% of estimate"
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Percent
+                                display: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).PctText
+                              - type: Long
+                                name: OverCount
+                                label:
+                                  text: Over the estimate (projects)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OverCount
+                                summaryType: Sum
+                              - type: Decimal
+                                name: InPeriod
+                                label:
+                                  text: In the period (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).InPeriod
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).InPeriod)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                            highlights:
+                              - name:
+                                  text: Over the estimate
+                                shading: Danger
+                                when: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Over
+                      - type: PageView
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Estimate and actual by product – the 10 largest
+                          - type: BarGraph
+                            typeCustomSettings:
+                              labelsSource: |-
+                                (model, _, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Top(10)
+                                    .Select(p => new BarGraph.Label(p.Name, p.Id))
+                              series:
+                                - seriesTitle:
+                                    text: Estimate (h)
+                                  lineColor: "#5c6bc0"
+                                  fillColor: "#9fa8da"
+                                  seriesSource: |-
+                                    (model, _, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Top(10)
+                                        .Select(p => new BarGraph.Point(p.Id, EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(p).Estimate)).ToList()
+                                - seriesTitle:
+                                    text: Actual (h)
+                                  lineColor: "#e53935"
+                                  fillColor: "#ef9a9a"
+                                  seriesSource: |-
+                                    (model, _, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Top(10)
+                                        .Select(p => new BarGraph.Point(p.Id, EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(p).Actual)).ToList()
+                  - label:
+                      text: By person
+                    elements:
+                      - type: Text
+                        content:
+                          text: "Time each person logged in the period on the projects of the tables above. An estimate belongs to a project, not to a person: the columns say how much of the time went to projects with an estimate and to those over it. Part of the actual = all the person's time on the projects with an estimate (it adds up to their Actual)."
+                      - type: PageView
+                        elements:
+                          - type: SectionHeader
+                            title:
+                              text: Logged time by person
+                          - type: DataGrid
+                            pageSize: 15
+                            entity: Employee
+                            clientEvaluation: true
+                            dataSource: (model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).PeopleRows.ToList().AsQueryable()
+                            defaultSortColumn: InPeriod
+                            defaultSortDirection: Desc
+                            columns:
+                              - type: Entity
+                                name: Person
+                                label:
+                                  text: Person
+                                value: (row, model, db, ctx) => row
+                                display: (row, model, db, ctx) => row.Name
+                                detailPage: Employee detail
+                              - type: Text
+                                name: Discipline
+                                label:
+                                  text: Discipline
+                                value: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Name'
+                              - type: Long
+                                name: Projects
+                                label:
+                                  text: Projects in the period
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).Projects
+                              - type: Decimal
+                                name: InPeriod
+                                label:
+                                  text: In the period (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).InPeriod
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).InPeriod)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                              - type: Decimal
+                                name: OnEstimated
+                                label:
+                                  text: On projects with an estimate (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OnEstimated
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OnEstimated)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                              - type: Decimal
+                                name: OnOver
+                                label:
+                                  text: On projects over the estimate (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OnOver
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OnOver)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+                              - type: Decimal
+                                name: OverShare
+                                label:
+                                  text: Over the estimate (%)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OverShare
+                                display: (row, model, db, ctx) => EstimateReport.Pct(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).OverShare)
+                              - type: Decimal
+                                name: ActualPart
+                                label:
+                                  text: Part of the actual (h)
+                                value: (row, model, db, ctx) => EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).ActualPart
+                                display: (row, model, db, ctx) => EstimateReport.H(EstimateReport.Split(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process, model.Status, model.OnlyOpen).Of(row).ActualPart)
+                                summaryType: Sum
+                                summaryDisplay: (value) => EstimateReport.H(value)
+          - label:
+              text: Where time goes
+            icon: AlarmClock
+            elements:
+              - type: Text
+                style: Important
+                content: (model, db, ctx) => EstimateReport.TimeSummary(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), EstimateReport.FromOf(model.From, model.ByMonth), model.To)
+              - type: ColumnLayout
+                columns:
+                  - - type: PageView
+                      elements:
+                        - type: SectionHeader
+                          title:
+                            text: Hours per week by billing
+                        - type: BarGraph
+                          visible: (model, db, ctx) => !model.ByMonth
+                          typeCustomSettings:
+                            labelsSource: (model, _, db, ctx) => EstimateReport.Weeks(EstimateReport.FromOf(model.From, model.ByMonth), model.To).Select(w => new BarGraph.Label(w.Label, w.X))
+                            series: |-
+                              (model, db, ctx) => ProjectBilling.AllEntries.Select(b => new GraphSeries
+                              {
+                                  Title = b.Name,
+                                  StackName = "billing",
+                                  FillColor = b == ProjectBilling.ESTIMATE ? "#43a047" : b == ProjectBilling.ERP_ORDER ? "#1e88e5" : b == ProjectBilling.SLA ? "#fb8c00" : b == ProjectBilling.FLAT_RATE ? "#fdd835" : "#90a4ae",
+                                  Points = EstimateReport.PerWeek(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), EstimateReport.Weeks(EstimateReport.FromOf(model.From, model.ByMonth), model.To), b)
+                                      .Select(x => (GraphPoint)new BarGraph.Point(x.Count, x.Hours)).ToList()
+                              }).ToList()
+                    - type: PageView
+                      elements:
+                        - type: SectionHeader
+                          title:
+                            text: Hours per month by billing
+                        - type: BarGraph
+                          visible: (model, db, ctx) => model.ByMonth
+                          typeCustomSettings:
+                            labelsSource: (model, _, db, ctx) => EstimateReport.Axis(EstimateReport.FromOf(model.From, model.ByMonth), model.To, true).Select(w => new BarGraph.Label(w.Label, w.X))
+                            series: |-
+                              (model, db, ctx) => ProjectBilling.AllEntries.Select(b => new GraphSeries
+                              {
+                                  Title = b.Name,
+                                  StackName = "billing",
+                                  FillColor = b == ProjectBilling.ESTIMATE ? "#43a047" : b == ProjectBilling.ERP_ORDER ? "#1e88e5" : b == ProjectBilling.SLA ? "#fb8c00" : b == ProjectBilling.FLAT_RATE ? "#fdd835" : "#90a4ae",
+                                  Points = EstimateReport.PerWeek(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), EstimateReport.Axis(EstimateReport.FromOf(model.From, model.ByMonth), model.To, true), b)
+                                      .Select(x => (GraphPoint)new BarGraph.Point(x.Count, x.Hours)).ToList()
+                              }).ToList()
+                  - - type: PageView
+                      elements:
+                        - type: SectionHeader
+                          title:
+                            text: Hours by customer
+                        - type: PieGraph
+                          visualType: Doughnut
+                          slices: |-
+                            (model, _, db, ctx) => EstimateReport.ByCustomer(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process))
+                                .Select(b => new PieGraph.Slice(b.Label + " (" + EstimateReport.H(b.Hours) + " h)", b.Hours))
+              - type: ColumnLayout
+                columns:
+                  - - type: PageView
+                      elements:
+                        - type: SectionHeader
+                          title:
+                            text: Hours by kind of work (discipline of the task, else of the person)
+                        - type: BarGraph
+                          typeCustomSettings:
+                            labelsSource: |-
+                              (model, _, db, ctx) => EstimateReport.ByKind(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process))
+                                  .Select(b => new BarGraph.Label(b.Label, b.Label))
+                            series:
+                              - seriesTitle:
+                                  text: Hours
+                                seriesSource: |-
+                                  (model, _, db, ctx) => EstimateReport.ByKind(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process))
+                                      .Select(b => new BarGraph.Point(b.Label, b.Hours)).ToList()
+                  - - type: PageView
+                      elements:
+                        - type: SectionHeader
+                          title:
+                            text: Hours by process
+                        - type: BarGraph
+                          typeCustomSettings:
+                            labelsSource: |-
+                              (model, _, db, ctx) => EstimateReport.ByProcess(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process))
+                                  .Select(b => new BarGraph.Label(b.Label, b.Label))
+                            series:
+                              - seriesTitle:
+                                  text: Hours
+                                seriesSource: |-
+                                  (model, _, db, ctx) => EstimateReport.ByProcess(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process))
+                                      .Select(b => new BarGraph.Point(b.Label, b.Hours)).ToList()
+              - type: TabContainer
+                margin:
+                  top: Xl
+                tabs:
+                  - label:
+                      text: Customers
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Company
+                        clientEvaluation: true
+                        dataSource: (model, db, ctx) => EstimateReport.Customers(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)).ToList().AsQueryable()
+                        defaultSortColumn: Hours
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Customer
+                            label:
+                              text: Customer
+                            value: (row, model, db, ctx) => row
+                            display: (row, model, db, ctx) => row.Name
+                            detailPage: Company detail
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (row, model, db, ctx) => EstimateReport.Sum(EstimateReport.OfCustomer(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Billable
+                            label:
+                              text: Billable (h)
+                            value: (row, model, db, ctx) => EstimateReport.Billable(EstimateReport.OfCustomer(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Share
+                            label:
+                              text: Share (%)
+                            value: |-
+                              (row, model, db, ctx) => EstimateReport.Share(
+                                  EstimateReport.Sum(EstimateReport.OfCustomer(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row)),
+                                  EstimateReport.Sum(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)))
+                          - type: Long
+                            name: NoDescription
+                            label:
+                              text: Without a description
+                            value: (row, model, db, ctx) => EstimateReport.NaCount(EstimateReport.OfCustomer(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                  - label:
+                      text: Products
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Product
+                        clientEvaluation: true
+                        dataSource: (model, db, ctx) => EstimateReport.ProductsOf(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)).ToList().AsQueryable()
+                        defaultSortColumn: Hours
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (row, model, db, ctx) => row
+                            display: (row, model, db, ctx) => row.Name
+                            detailPage: Product detail
+                          - type: Text
+                            name: Customer
+                            label:
+                              text: Customer
+                            value: '(row, model, db, ctx) => row.Company == null ? "" : row.Company.Name'
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (row, model, db, ctx) => EstimateReport.Sum(EstimateReport.OfProduct(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Billable
+                            label:
+                              text: Billable (h)
+                            value: (row, model, db, ctx) => EstimateReport.Billable(EstimateReport.OfProduct(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Share
+                            label:
+                              text: Share (%)
+                            value: |-
+                              (row, model, db, ctx) => EstimateReport.Share(
+                                  EstimateReport.Sum(EstimateReport.OfProduct(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row)),
+                                  EstimateReport.Sum(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)))
+                          - type: Long
+                            name: NoDescription
+                            label:
+                              text: Without a description
+                            value: (row, model, db, ctx) => EstimateReport.NaCount(EstimateReport.OfProduct(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                  - label:
+                      text: Projects
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Case
+                        clientEvaluation: true
+                        dataSource: (model, db, ctx) => EstimateReport.ProjectsOf(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)).ToList().AsQueryable()
+                        defaultSortColumn: Hours
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (row, model, db, ctx) => row
+                            display: (row, model, db, ctx) => row.Name
+                            detailPage: Case detail
+                          - type: Text
+                            name: Customer
+                            label:
+                              text: Customer
+                            value: (row, model, db, ctx) => row.Company.Name
+                          - type: Text
+                            name: ProcessName
+                            label:
+                              text: Process
+                            value: (row, model, db, ctx) => EstimateReport.ProcessName(row)
+                          - type: Text
+                            name: Billing
+                            label:
+                              text: Billing
+                            value: (row, model, db, ctx) => row.ProjectBilling.Name
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (row, model, db, ctx) => EstimateReport.Sum(EstimateReport.OfProject(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Share
+                            label:
+                              text: Share (%)
+                            value: |-
+                              (row, model, db, ctx) => EstimateReport.Share(
+                                  EstimateReport.Sum(EstimateReport.OfProject(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row)),
+                                  EstimateReport.Sum(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)))
+                          - type: Long
+                            name: NoDescription
+                            label:
+                              text: Without a description
+                            value: (row, model, db, ctx) => EstimateReport.NaCount(EstimateReport.OfProject(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                  - label:
+                      text: People
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Employee
+                        clientEvaluation: true
+                        dataSource: (model, db, ctx) => EstimateReport.People(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)).ToList().AsQueryable()
+                        defaultSortColumn: Hours
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Person
+                            label:
+                              text: Person
+                            value: (row, model, db, ctx) => row
+                            display: (row, model, db, ctx) => row.Name
+                            detailPage: Employee detail
+                          - type: Text
+                            name: Discipline
+                            label:
+                              text: Discipline
+                            value: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Name'
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (row, model, db, ctx) => EstimateReport.Sum(EstimateReport.OfPerson(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: Billable
+                            label:
+                              text: Billable (h)
+                            value: (row, model, db, ctx) => EstimateReport.Billable(EstimateReport.OfPerson(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                            summaryType: Sum
+                          - type: Decimal
+                            name: BillableShare
+                            label:
+                              text: Billable share (%)
+                            value: |-
+                              (row, model, db, ctx) => EstimateReport.Share(
+                                  EstimateReport.Billable(EstimateReport.OfPerson(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row)),
+                                  EstimateReport.Sum(EstimateReport.OfPerson(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row)))
+                          - type: Long
+                            name: NoDescription
+                            label:
+                              text: Without a description
+                            value: (row, model, db, ctx) => EstimateReport.NaCount(EstimateReport.OfPerson(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process), row))
+                  - label:
+                      text: Without a description
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Activity
+                        clientEvaluation: true
+                        dataSource: (model, db, ctx) => EstimateReport.WithoutDescription(EstimateReport.InPeriod(db, ctx, EstimateReport.FromOf(model.From, model.ByMonth), model.To, model.Customer, model.Owner, model.Process)).ToList().AsQueryable()
+                        defaultSortColumn: Date
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Text
+                            name: Date
+                            label:
+                              text: Date
+                            value: (row, model, db, ctx) => Lang.Date(row.DateStart)
+                            customSort: (row, model, db, ctx) => row.DateStart
+                          - type: Entity
+                            name: Person
+                            label:
+                              text: Person
+                            value: (row, model, db, ctx) => row.Employee
+                            display: (row, model, db, ctx) => row.Employee.Name
+                            detailPage: Employee detail
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (row, model, db, ctx) => row.Case
+                            display: (row, model, db, ctx) => row.Case.Name
+                            detailPage: Case detail
+                          - type: Text
+                            name: Description
+                            label:
+                              text: Description
+                            value: (row, model, db, ctx) => row.Name ?? ""
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (row, model, db, ctx) => row.Hours
+                            summaryType: Sum

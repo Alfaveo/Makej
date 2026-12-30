@@ -1,0 +1,31 @@
+id: 402b70ec-88be-4790-852b-380ddc0949d0
+displayName: Attached to
+displayNamePlural: Attached to
+display: (item) => item.Name
+attributes:
+  - id: d83fedc1-c2e4-44bb-9319-0459daf21244
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 3027de42-9ccb-46ec-8b19-386b582aaefb
+    code: PROJECT
+    Name:
+      text: Project
+  - id: 28352358-16e0-4497-a00a-51fad035d8c6
+    code: TASK
+    Name:
+      text: Task
+  - id: 5d094c93-92a9-458b-98e1-bb0738603beb
+    code: MEETING
+    Name:
+      text: Meeting
+  - id: 97dbc798-f577-4dae-8e9c-946a770a3ea5
+    code: MILESTONE
+    Name:
+      text: Milestone
+  - id: c9f80598-dcb8-49db-acd0-9c04ea020c0e
+    code: OTHER
+    Name:
+      text: Other (company, product, mail)

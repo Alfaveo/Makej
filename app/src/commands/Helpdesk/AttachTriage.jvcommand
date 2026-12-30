@@ -1,0 +1,17 @@
+title:
+  text: Attach to the related case
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && HelpdeskTriage.CanAttach(model.Proposal) && WorkItemInbox.IsDesk(db, ctx) && Scope.InCurrentTenant(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, HelpdeskTriage.Attach(db, ctx, model.Proposal));
+  }
+model:
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: TriageProposal

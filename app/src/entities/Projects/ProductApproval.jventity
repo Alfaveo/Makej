@@ -1,0 +1,90 @@
+id: fc0d407e-a04b-4989-94d8-9968d4962566
+displayName:
+  text: Product approval
+displayNamePlural:
+  text: Product approvals
+display: '(item) => item.Case == null ? "" : item.Case.Name'
+icon: BadgeCheck
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: eda7eb0c-e0ed-45ea-be1e-b1edd153df13
+    type: String
+    name: Recipient
+    defaultLabel:
+      text: Recipient
+  - id: 02ee9145-7f93-4bf4-858b-24e3fbcc2260
+    type: String
+    name: Email
+    defaultLabel:
+      text: E-mail
+  - id: 836fbdc1-ae79-41ef-b44f-c681b68d172e
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: Text
+  - id: a02d63f8-0a14-4081-824f-14cb07cbda74
+    type: DateTime
+    name: SentAt
+    nullable: true
+    defaultLabel:
+      text: Sent
+  - id: f1d0fcf0-c320-44e1-b697-70facd2dfc66
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason
+  - id: 3dbd518f-ce8f-4f83-83a6-e1a74b5ecd0f
+    type: DateTime
+    name: AnsweredAt
+    nullable: true
+    defaultLabel:
+      text: Answered
+  - id: 8d7ac66a-e870-42ec-ac44-833621b70e55
+    type: String
+    name: AnsweredBy
+    defaultLabel:
+      text: Answered by
+references:
+  - id: d55eb4be-3756-4bd3-a01d-b1b41da6556b
+    type: Direct
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - id: 85e66ba4-ce8e-461a-a144-8e36cd92c39f
+    type: DirectNullable
+    name: Contact
+    entity: Contact
+    defaultLabel:
+      text: Contact
+  - id: db7a43a5-c475-43c7-9491-50d9f815d8e8
+    type: DirectNullable
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Our person
+  - id: 8b21a716-6ae7-4fa8-b88b-cd9faef1b409
+    type: DirectNullable
+    name: SentBy
+    entity: Employee
+    defaultLabel:
+      text: Sent by
+  - id: 135d420e-0154-4893-b041-340561ae609f
+    type: Codebook
+    name: State
+    codebook: ProductApprovalState
+    defaultCodebookEntry: SENT
+    defaultLabel:
+      text: State
+  - id: acd03f2e-d869-4c6a-bc61-7857fee19874
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company

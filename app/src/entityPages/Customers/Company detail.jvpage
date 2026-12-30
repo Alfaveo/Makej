@@ -1,0 +1,841 @@
+entity: Company
+entityPage: Detail
+address: company-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (company, db, ctx) => string.Join(" · ", new[] { PeopleUi.CompanySubtitle(company), Requests.CompanyOverview(db, ctx, company) }.Where(x => !string.IsNullOrWhiteSpace(x)))
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company list
+        label:
+          text: List
+        visible: (customer, db, ctx) => Access.IsManager(db, ctx) && (!TenantModules.SimpleOnCurrent(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Details
+            icon: AddressCard
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: PageView
+                      visible: (company, db, ctx) => Scope.CanView(db, ctx, company)
+                      enabled: (company, db, ctx) => Access.IsManager(db, ctx)
+                      elements:
+                        - type: Box
+                          surface: Surface
+                          border: true
+                          radius: Md
+                          padding: Lg
+                          gap: Md
+                          elements:
+                            - type: Field
+                              property: Name
+                              validators:
+                                - message:
+                                    text: Can't be empty
+                                  severity: Error
+                                  when: (company, db, ctx) => !String.IsNullOrEmpty(company.Name)
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Country
+                                - - type: Field
+                                    property: Language
+                            - type: Field
+                              property: Relations
+                              visible: (company, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+                            - type: SectionHeader
+                              margin:
+                                top: Lg
+                              title:
+                                text: Address
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Street
+                                - - type: Field
+                                    property: HomeNumber
+                                - - type: Field
+                                    property: ReferenceNumber
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: City
+                                - - type: Field
+                                    property: ZIP
+                                - - type: Field
+                                    property: MunicipalDistrict
+                            - type: Field
+                              property: Adress
+                              visible: (company, db, ctx) => string.IsNullOrEmpty(company.Street) && !string.IsNullOrEmpty(company.Adress)
+                            - type: SectionHeader
+                              margin:
+                                top: Lg
+                              title:
+                                text: Billing details
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: ICO
+                                - - type: Field
+                                    property: VAT
+                                - - type: Field
+                                    property: PayVAT
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: BillingEmail
+                                - - type: Field
+                                    property: CourtMark
+                  - - type: Box
+                      surface: Surface
+                      border: true
+                      radius: Md
+                      padding: Lg
+                      elements:
+                        - type: Field
+                          property: InternalNote
+                    - type: PageView
+                      visible: (company, db, ctx) => Access.IsManager(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+                      enabled: (company, db, ctx) => Access.IsManager(db, ctx)
+                      elements:
+                        - type: Box
+                          surface: Surface
+                          border: true
+                          radius: Md
+                          padding: Lg
+                          margin:
+                            top: Md
+                          elements:
+                            - type: SectionHeader
+                              title:
+                                text: Integrations and helpdesk
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: ServiceProvider
+                                  - type: Field
+                                    property: APIURL
+                                    visible: (company, db, ctx) => company.ServiceProvider
+                                  - type: Field
+                                    property: Domain
+                                  - type: Field
+                                    property: FlowErpId
+                                - - type: Field
+                                    label:
+                                      text: Approval
+                                    property: ApprovalMode
+                                    options: (company, db, ctx) => ApprovalMode.AllEntries.Where(x => x.Code != "INHERIT")
+                                  - type: Field
+                                    label:
+                                      text: Approver
+                                    property: Approver
+                                    visible: (company, db, ctx) => Approval.IsInternal(company.ApprovalMode)
+                                    options: (company, db, ctx) => db.ContactSet.Where(x => x.Company == company && (x.Email != "" || x == company.Approver))
+                                    validators:
+                                      - message:
+                                          text: Internal approval needs an approver
+                                        severity: Error
+                                        when: (company, db, ctx) => !Approval.IsInternal(company.ApprovalMode) || company.Approver != null
+                                  - type: Field
+                                    property: Logo
+              - type: PageView
+                visible: (company, db, ctx) => ProjectSettings.Shown(db, ctx)
+                elements:
+                  - type: Box
+                    surface: Surface
+                    border: true
+                    radius: Md
+                    padding: Lg
+                    margin:
+                      top: Md
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Processes of the customer's projects
+                        actions:
+                          - type: Button
+                            action: OpenPage
+                            style: Link
+                            page: CompanyProcess create
+                            openTarget: Modal
+                            label:
+                              text: Add
+                            icon: Create
+                            visible: (company, db, ctx) => Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeCompanyDetails(db, ctx, company)
+                            parameters:
+                              Company: (company, db, ctx) => company
+                      - type: DataGrid
+                        entity: CompanyProcess
+                        displayMode: Compact
+                        pageSize: 20
+                        dataSource: (company, db, ctx) => db.CompanyProcessSet.Where(x => x.Company.Id == company.Id)
+                        defaultSortColumn: Process
+                        columns:
+                          - type: Text
+                            name: Process
+                            label:
+                              text: Process
+                            value: '(row, model, db, ctx) => row.Process != null ? row.Process.Name : ""'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                label:
+                                  text: Remove
+                                icon: Delete
+                                confirmationQuestion: ""
+              - type: Box
+                direction: Horizontal
+                gap: Sm
+                align: Center
+                wrap: true
+                margin:
+                  top: Md
+                visible: (company, db, ctx) => Access.Can(ctx, db, Permission.SecretsView) && Access.IsManager(db, ctx) && company.ServiceProvider && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+                elements:
+                  - type: Text
+                    content: (company, db, ctx) => SecretFields.KeyState(SecretFields.CompanyKeySet(db, company.Id))
+                  - type: Button
+                    action: OpenPage
+                    style: Link
+                    page: ChangeSecret
+                    openTarget: Modal
+                    label:
+                      text: Change API key
+                    visible: (company, db, ctx) => SecretFields.CanChange(db, ctx, company)
+                    parameters:
+                      Company: (company, db, ctx) => company
+          - label:
+              text: Contacts
+            icon: AddressCard
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Contacts create
+                    openTarget: Modal
+                    label:
+                      text: Contact
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        dataSource: (company, db, ctx) => Scope.CompanyContacts(db, ctx, db.ContactSet, company)
+                        visible: (company, db, ctx) => (Scope.CompanyContacts(db, ctx, db.ContactSet, company)).Any()
+                        entity: Contact
+                        columns:
+                          - type: Entity
+                            name: Name2
+                            label:
+                              text: Name
+                            value: (contact, model, db, ctx) => contact
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Contacts detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Name
+                            label:
+                              text: Name
+                            value: (contact, model, db, ctx) => contact.Name
+                          - type: Text
+                            name: Email
+                            label:
+                              text: Email
+                            value: (contact, model, db, ctx) => contact.Email
+                          - type: Text
+                            name: Phone
+                            label:
+                              text: Phone
+                            value: (contact, model, db, ctx) => contact.Phone
+                          - type: Text
+                            name: ContactRole
+                            label:
+                              text: Contact role
+                            value: (contact, model, db, ctx) => contact.ContactRole.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 50
+          - label:
+              text: Projects
+            icon: ChartBar
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                visible: (company, db, ctx) => Access.IsManager(db, ctx) || (!TenantModules.SimpleOnCurrent(db, ctx) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx))
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Case create
+                    openTarget: SameTab
+                    label:
+                      text: New project
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: DataGrid
+                visible: (company, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+                entity: Case
+                pageSize: 25
+                dataSource: (company, db, ctx) => Scope.Projects(db, ctx, db.CaseSet).Where(c => c.Company == company || c.Product.Company == company)
+                filters:
+                  - name: ProjectName
+                    label:
+                      text: Project
+                    constraint: Contains
+                    value: (project) => project.Name
+                  - name: ProjectStatus
+                    label:
+                      text: State
+                    constraint: AnyOf
+                    value: (project) => project.Status
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: ProjectName
+                        - - type: Field
+                            property: ProjectStatus
+                defaultSortColumn: Project
+                columns:
+                  - type: Entity
+                    name: Project
+                    label:
+                      text: Project
+                    value: (project, company, db, ctx) => project
+                    display: (project, company, db, ctx) => project.Name
+                    detailPage: Case detail
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+                    value: '(project, company, db, ctx) => project.Owner == null ? "" : project.Owner.Name'
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+                    value: (project, company, db, ctx) => project.Status.Name
+                  - type: Text
+                    name: ProcessName
+                    label:
+                      text: Process
+                    value: '(project, company, db, ctx) => project.Process == null ? "" : project.Process.Name'
+                  - type: Decimal
+                    name: Hours
+                    label:
+                      text: Hours
+                    value: (project, company, db, ctx) => db.ActivitySet.Where(a => a.Case.Id == project.Id).Sum(a => a.Hours)
+                    summaryType: Sum
+                highlights:
+                  - name:
+                      text: In progress
+                    shading: Info
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.OPEN
+                  - name:
+                      text: Done
+                    shading: Success
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.RESOLVED
+                  - name:
+                      text: Cancelled
+                    shading: Secondary
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.CANCELED
+              - type: DataGrid
+                visible: (company, db, ctx) => !TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+                entity: Case
+                pageSize: 25
+                dataSource: (company, db, ctx) => Scope.Projects(db, ctx, db.CaseSet).Where(c => c.Company == company || c.Product.Company == company)
+                filters:
+                  - name: ProjectName
+                    label:
+                      text: Project
+                    constraint: Contains
+                    value: (project) => project.Name
+                  - name: ProjectStatus
+                    label:
+                      text: State
+                    constraint: AnyOf
+                    value: (project) => project.Status
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: ProjectName
+                        - - type: Field
+                            property: ProjectStatus
+                defaultSortColumn: Project
+                columns:
+                  - type: Entity
+                    name: Project
+                    label:
+                      text: Project
+                    value: (project, company, db, ctx) => project
+                    display: (project, company, db, ctx) => project.Name
+                    detailPage: Case detail
+                  - type: Text
+                    name: Owner
+                    label:
+                      text: Owner
+                    value: '(project, company, db, ctx) => project.Owner == null ? "" : project.Owner.Name'
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+                    value: (project, company, db, ctx) => project.Status.Name
+                highlights:
+                  - name:
+                      text: In progress
+                    shading: Info
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.OPEN
+                  - name:
+                      text: Done
+                    shading: Success
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.RESOLVED
+                  - name:
+                      text: Cancelled
+                    shading: Secondary
+                    columns:
+                      - State
+                    when: (project, company, db, ctx) => project.Status == CaseStatus.CANCELED
+          - label: (company, db, ctx) => "Backlog" + " (" + Requests.InBacklog(db, ctx, company).Count() + ")"
+            icon: InboxIn
+            visible: (company, db, ctx) => Requests.ShowBacklog(db, ctx)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                visible: (company, db, ctx) => Requests.CanCreate(db, ctx, company, null, null)
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    page: NewRequest
+                    openTarget: Modal
+                    style: Primary
+                    label:
+                      text: New request
+                    icon: Create
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Text
+                style: Quoted
+                visible: (company, db, ctx) => !Requests.InBacklog(db, ctx, company).Any()
+                content:
+                  text: No new request waits.
+              - type: DataGrid
+                visible: (company, db, ctx) => Requests.InBacklog(db, ctx, company).Any()
+                entity: Request
+                clientEvaluation: true
+                pageSize: 50
+                dataSource: (company, db, ctx) => Requests.InBacklog(db, ctx, company).ToList().AsQueryable()
+                defaultSortColumn: Order
+                columns:
+                  - type: Entity
+                    name: Request
+                    label:
+                      text: Request
+                    value: (row, company, db, ctx) => row
+                    display: (row, company, db, ctx) => Requests.Label(row)
+                    detailPage: Request detail
+                    openTarget: Modal
+                  - type: Long
+                    name: Order
+                    label:
+                      text: Rank
+                    value: (row, company, db, ctx) => Backlog.SortKey(row)
+                    display: '(row, company, db, ctx) => row.BacklogRank > 0 ? row.BacklogRank.ToString() : "–"'
+                  - type: Entity
+                    name: Application
+                    label:
+                      text: Application
+                    value: (row, company, db, ctx) => Requests.SeenApplication(db, ctx, row)
+                    display: '(row, company, db, ctx) => row.Product == null ? "" : row.Product.Name'
+                    detailPage: Product detail
+                    customSort: '(row, company, db, ctx) => row.Product == null ? "" : row.Product.Name'
+                  - type: Text
+                    name: Source
+                    label:
+                      text: Source
+                    value: "(row, company, db, ctx) => row.ProjectSource != null ? row.ProjectSource.Name : Requests.Origin(row)"
+                  - type: Text
+                    name: CustomerPriority
+                    label:
+                      text: Customer's priority
+                    value: '(row, company, db, ctx) => (row.CustomerPriority == null ? "" : row.CustomerPriority.Name) + (row.CustomerRank.HasValue ? " (" + row.CustomerRank.Value + ".)" : "")'
+                    customSort: "(row, company, db, ctx) => row.CustomerRank.HasValue ? row.CustomerRank.Value : long.MaxValue"
+                  - type: Text
+                    name: Received
+                    label:
+                      text: Received
+                    value: (row, company, db, ctx) => Lang.Stamp(row.ReceivedAt)
+                    customSort: (row, company, db, ctx) => row.ReceivedAt
+                  - type: Text
+                    name: Deferred
+                    label:
+                      text: Deferred
+                    value: (row, company, db, ctx) => Requests.DeferredText(row)
+                    customSort: (row, company, db, ctx) => row.DeferredAt
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: ExecuteCommand
+                        command: RequestBacklogMove
+                        icon: ArrowUp
+                        iconOnly: true
+                        label:
+                          text: Up
+                        visible: (row, company, db, ctx) => Requests.CanDecide(db, ctx, row)
+                        parameters:
+                          Request: (row, company, db, ctx) => row
+                          Step: -1
+                      - actionType: ExecuteCommand
+                        command: RequestBacklogMove
+                        icon: ArrowDown
+                        iconOnly: true
+                        label:
+                          text: Down
+                        visible: (row, company, db, ctx) => Requests.CanDecide(db, ctx, row)
+                        parameters:
+                          Request: (row, company, db, ctx) => row
+                          Step: 1
+                highlights:
+                  - name:
+                      text: Deferred (not on My day)
+                    shading: Secondary
+                    when: (row, company, db, ctx) => row.DeferredAt != null
+          - label:
+              text: Products
+            icon: Browser
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Product create
+                    openTarget: Modal
+                    label:
+                      text: Product
+                    icon: Create
+                    enabled: (company, db, ctx) => DbHelper.CanAddApplications(db, ctx, company)
+                    parameters:
+                      Company: (item, db, ctx) => item
+              - type: PageView
+                entity: Company
+                sharedView: Customer view1
+          - label:
+              text: Tasks
+            icon: TasksAlt
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                visible: (company, db, ctx) => WorkItems.CanCreateAny(db, ctx)
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Primary
+                    page: Work item create
+                    openTarget: Modal
+                    label:
+                      text: New task
+                    icon: Create
+                    parameters:
+                      Case: (company, db, ctx) => WorkItems.OnlyProjectOf(db, ctx, company)
+                      Priority: (company, db, ctx) => Priority.MID
+              - type: DataGrid
+                entity: WorkItem
+                pageSize: 50
+                clientEvaluation: true
+                dataSource: (company, db, ctx) => WorkItems.Visible(db, ctx, db.WorkItemSet).Where(w => w.Kind == WorkItemKind.WORK && w.Case != null && (w.Case.Company == company || w.Case.Product.Company == company)).ToList().AsQueryable()
+                defaultSortColumn: Due
+                defaultSortDirection: Asc
+                filters:
+                  - name: State
+                    label:
+                      text: State
+                    constraint: AnyOf
+                    value: (w) => w.State
+                  - name: Project
+                    label:
+                      text: Project
+                    constraint: AnyOf
+                    value: (w) => w.Case
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: State
+                            options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                            value: (filterModel, db, ctx) => TasksPage.OpenStates()
+                        - - type: Field
+                            property: Project
+                columns:
+                  - type: Entity
+                    name: Task
+                    label:
+                      text: Task
+                    value: (row, company, db, ctx) => row
+                    display: (row, company, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+                    detailPage: Work item detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Project
+                    label:
+                      text: Project
+                    value: '(row, company, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due date
+                    value: (row, company, db, ctx) => TasksPage.Date(row.DueDate)
+                    customSort: (row, company, db, ctx) => row.DueDate
+                  - type: Text
+                    name: Assignee
+                    label:
+                      text: Assignee
+                    value: '(row, company, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+                    value: (row, company, db, ctx) => SimpleStates.Text(row)
+                highlights:
+                  - name:
+                      text: Past the due date
+                    shading: Danger
+                    columns:
+                      - Due
+                    when: (row, company, db, ctx) => TasksPage.Overdue(row, DateTime.Today)
+                  - name:
+                      text: New
+                    shading: Primary
+                    columns:
+                      - State
+                    when: (row, company, db, ctx) => SimpleStates.Of(row) == SimpleStates.New
+                  - name:
+                      text: In progress
+                    shading: Warning
+                    columns:
+                      - State
+                    when: (row, company, db, ctx) => SimpleStates.Of(row) == SimpleStates.Running
+                  - name:
+                      text: Done
+                    shading: Success
+                    columns:
+                      - State
+                    when: (row, company, db, ctx) => SimpleStates.Of(row) == SimpleStates.Done
+                  - name:
+                      text: Cancelled
+                    shading: Danger
+                    columns:
+                      - State
+                    when: (row, company, db, ctx) => SimpleStates.Of(row) == SimpleStates.Cancelled
+          - label:
+              text: Attachments
+            icon: BlankFile
+            visible: (company, db, ctx) => Access.IsManager(db, ctx) || !TenantModules.SimpleOnCurrent(db, ctx)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Attachment create
+                    openTarget: Modal
+                    label:
+                      text: Attachment
+                    icon: Create
+                    visible: (company, db, ctx) => Access.IsManager(db, ctx)
+                    parameters:
+                      Company: (company, db, ctx) => company
+              - type: Text
+                style: Quoted
+                visible: (company, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && !Attachments.OfCompany(db, ctx, company, db.AttachmentSet).Any()
+                content:
+                  text: No file yet.
+              - type: DataGrid
+                visible: (company, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && Attachments.OfCompany(db, ctx, company, db.AttachmentSet).Any()
+                entity: Attachment
+                dataSource: (company, db, ctx) => Attachments.OfCompany(db, ctx, company, db.AttachmentSet).ToList().AsQueryable()
+                clientEvaluation: true
+                pageSize: 50
+                defaultSortColumn: When
+                defaultSortDirection: Desc
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                filters:
+                  - name: AttachmentText
+                    label:
+                      text: Text
+                    constraint: FullText
+                    value: (a) => Attachments.FileName(a) + " " + a.Note + " " + Attachments.CompanyTargetText(a)
+                  - name: AttachedTo
+                    label:
+                      text: Attached to
+                    dataType: Codebook
+                    codebook: AttachmentTarget
+                    constraint: AnyOf
+                    value: (a) => Attachments.Target(a)
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: AttachmentText
+                        - - type: Field
+                            property: AttachedTo
+                columns:
+                  - type: Document
+                    name: File
+                    label:
+                      text: File
+                    value: (row, company, db, ctx) => row.File
+                    display: '(rev) => rev == null ? "" : rev.FileName'
+                  - type: Entity
+                    name: AttachedTo
+                    label:
+                      text: Attached to
+                    value: (row, company, db, ctx) => Attachments.SeenProject(db, ctx, row)
+                    display: (row, company, db, ctx) => Attachments.CompanyTargetText(row)
+                    detailPage: Case detail
+                    customSort: (row, company, db, ctx) => Attachments.CompanyTargetText(row)
+                  - type: Text
+                    name: Kind
+                    label:
+                      text: Kind
+                    value: '(row, company, db, ctx) => row.Kind == null ? "" : row.Kind.Name'
+                  - type: Text
+                    name: Note
+                    label:
+                      text: Note
+                    value: (row, company, db, ctx) => row.Note
+                  - type: Text
+                    name: UploadedBy
+                    label:
+                      text: Uploaded by
+                    value: '(row, company, db, ctx) => row.CreatedBy == null ? "" : row.CreatedBy.Name'
+                  - type: Text
+                    name: When
+                    label:
+                      text: Uploaded
+                    value: (row, company, db, ctx) => Lang.Stamp(row.CreatedDate)
+                    customSort: (row, company, db, ctx) => row.CreatedDate
+                  - type: Action
+                    name: Actions
+                    label:
+                      text: Actions
+                    actions:
+                      - actionType: EntityDelete
+                        label:
+                          text: Remove
+                        icon: Delete
+                        visible: (row, company, db, ctx) => Attachments.CanEdit(db, ctx, row)
+                        confirmationQuestion:
+                          text: Remove the attachment?
+              - type: Stack
+                visible: (company, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        dataSource: (customer, db, ctx) => db.AttachmentSet.Where(x => x.Company == customer)
+                        visible: (customer, db, ctx) => (db.AttachmentSet.Where(x => x.Company == customer)).Any()
+                        entity: Attachment
+                        columns:
+                          - type: Entity
+                            name: Attachment
+                            label:
+                              text: Attachment
+                            value: (item, model, db, ctx) => item
+                            display: '(item, model, db, ctx) => string.IsNullOrEmpty(item.Name)? "Detail" : item.Name'
+                            detailPage: Attachment detail
+                            openTarget: Modal
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (attachment, model, db, ctx) => attachment.Product
+                            display: (attachment, model, db, ctx) => attachment.Product.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (attachment, model, db, ctx) => attachment.Case
+                            display: (attachment, model, db, ctx) => attachment.Case.Name
+                            detailPage: Case detail
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+              - type: Stack
+                visible: (company, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx)
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DocumentList
+                        itemEntity: Attachment
+                        documentAttribute: File
+                        createdByAttribute: CreatedBy
+                        createdOnAttribute: CreatedDate
+                        parentEntityReference: Company
+          - label:
+              text: History
+            icon: History
+            elements:
+              - type: EntityAuditTimeline
+                title:
+                  text: Changes of the company
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

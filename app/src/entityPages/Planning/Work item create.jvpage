@@ -1,0 +1,101 @@
+entity: WorkItem
+entityPage: Create
+elements:
+  - type: PageHeader
+    title:
+      text: New task
+    subtitle: (item, db, ctx) => ProjectsUi.ProjectOf(FormsUi.Seen(db, ctx, item.Case))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Work item detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Case
+        visible: (item, db, ctx) => item.Case == null
+        options: "(item, db, ctx) => WorkItems.CanCreateAny(db, ctx) ? WorkItems.CreatableProjects(db, ctx) : Scope.Projects(db, ctx, db.CaseSet)"
+        validators:
+          - message:
+              text: Pick the project
+            severity: Error
+            when: (item, db, ctx) => item.Case != null
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Assignee
+              options: (item, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              value: "(item, db, ctx) => item.Case != null && item.Case.Owner != null && item.Case.Owner.Account == ctx.User ? item.Case.Owner : item.Assignee"
+          - - type: Field
+              property: CoOwnerPeople
+              label:
+                text: Team
+              options: (item, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: StartDate
+          - - type: Field
+              property: OriginalDueDate
+              label:
+                text: Due date
+      - type: PageView
+        visible: (item, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Milestone
+                  options: (item, db, ctx) => db.MilestoneSet.Where(m => item.Case != null && m.Case.Id == item.Case.Id && m.CancelledAt == null)
+                  visible: (item, db, ctx) => item.Case != null && db.MilestoneSet.Any(m => m.Case.Id == item.Case.Id && m.CancelledAt == null)
+              - - type: Field
+                  property: Discipline
+                  options: (item, db, ctx) => TasksPage.Disciplines(db, ctx)
+                  visible: (item, db, ctx) => TasksPage.Disciplines(db, ctx).Any()
+          - type: PageView
+            visible: (item, db, ctx) => WorkItemEstimate.Any(item.Case)
+            elements:
+              - type: SectionHeader
+                margin:
+                  top: Md
+                title:
+                  text: Estimate
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: EstimatedHours
+                      visible: (item, db, ctx) => WorkItemEstimate.Hours(item.Case)
+                      label:
+                        text: Hours
+                      rightAddon: h
+                  - - type: Field
+                      property: EstimateDays
+                      visible: (item, db, ctx) => WorkItemEstimate.Days(item.Case)
+                      label:
+                        text: Working days
+                      rightAddon: d
+                  - - type: Field
+                      property: EstimateSize
+                      visible: (item, db, ctx) => WorkItemEstimate.Size(item.Case)
+                      label:
+                        text: Size (S/M/L)
+      - type: Field
+        property: Body
+        label:
+          text: Summary
+        height: 200px
+      - type: Field
+        property: Code
+        visible: false
+        value: (item, db, ctx) => WorkItems.NextCode(db, item.Case, "U")
+      - type: Field
+        property: Priority
+        visible: false
+      - type: Field
+        property: DueDate
+        visible: false
+        value: (item, db, ctx) => item.OriginalDueDate
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

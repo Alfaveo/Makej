@@ -1,0 +1,53 @@
+id: 711451c6-3ef7-4867-8f80-4342de62d9d0
+displayName:
+  text: Project history
+displayNamePlural:
+  text: Project history
+display: (item) => item.Kind.Name + " " + item.From + " → " + item.To
+createCondition: false
+updateCondition: false
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - id: cf0aed5d-8959-402a-88e9-4d2ccb19102e
+    type: String
+    name: From
+    defaultLabel:
+      text: From
+  - id: 5bce5d00-4ef4-4e47-a4ec-69679ea55807
+    type: String
+    name: To
+    defaultLabel:
+      text: To
+  - id: 4e483125-53a6-45f4-a1b4-a9c7022e254f
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason
+  - id: 649b6a44-05c6-4294-b97b-57c0c13d6d48
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+references:
+  - id: f6a34060-d438-44b9-bdf6-307be610c43d
+    type: Direct
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: b5e17d06-2c6e-4724-b942-39fd832b3c3c
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 5a5f479b-4153-4851-89a0-3daa5d0479b2
+    type: Codebook
+    name: Kind
+    defaultLabel:
+      text: Kind
+    codebook: CaseEventKind
+    defaultCodebookEntry: STATE

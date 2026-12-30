@@ -1,0 +1,22 @@
+command: ManagementReject
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Project != null && ManagementApproval.CanDecide(db, ctx, model.Project)
+elements:
+  - type: PageHeader
+    title:
+      text: Reject the project?
+    subtitle: '(model, db, ctx) => model.Project == null ? "" : WorkItemInbox.ProjectLabel(model.Project)'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Reject
+        icon: Delete
+  - type: Field
+    property: Reason
+    validators:
+      - message:
+          text: Say why.
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)

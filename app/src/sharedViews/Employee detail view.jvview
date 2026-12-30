@@ -1,0 +1,97 @@
+entity: Employee
+elements:
+  - type: Stack
+    elements:
+      - type: Text
+        content: (employee, db, ctx) => DeveloperRate.Describe(db, employee)
+        visible: (employee, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) && (Access.Can(ctx, db, Permission.CostsView) || (employee.Account != null && employee.Account == ctx.User))
+        style: Quoted
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: SectionHeader
+                  title:
+                    text: Who
+                - type: Field
+                  property: Name
+                - type: Field
+                  property: ShortName
+                  enabled: (employee, db, ctx) => Access.IsManager(db, ctx)
+                - type: Field
+                  property: Color
+                - type: Field
+                  property: Discipline
+                  options: (employee, db, ctx) => TasksPage.Disciplines(db, ctx)
+                - type: Field
+                  property: EmployeeType
+                  enabled: (employee, db, ctx) => Access.IsManager(db, ctx)
+              - - type: SectionHeader
+                  title:
+                    text: Capacity
+                - type: Field
+                  property: WeeklyHours
+                  rightAddon: h
+                - type: Field
+                  property: DailyProjectHours
+                  rightAddon: h
+                - type: Field
+                  property: StartDate
+                - type: Field
+                  property: EndDate
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        margin:
+          top: Md
+        elements:
+          - type: SectionHeader
+            title:
+              text: Settings
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: PrivateEmail
+                - type: Field
+                  property: Account
+                  enabled: (employee, db, ctx) => Access.IsManager(db, ctx)
+              - - type: Field
+                  property: Notifications
+                - type: Field
+                  property: DailySummaryOff
+                  enabled: (employee, db, ctx) => Access.IsManager(db, ctx) || (employee.Account != null && employee.Account == ctx.User)
+      - type: PageView
+        visible: (employee, db, ctx) => employee.EmployeeType == EmployeeType.CONTRACTOR
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            margin:
+              top: Md
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Contractor
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: ICO
+                    - type: Field
+                      property: PayVAT
+                    - type: Field
+                      property: VAT
+                      visible: (employee, db, ctx) => employee.PayVAT
+                  - - type: Field
+                      property: InvoicingApp
+                      visible: (employee, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+                    - type: Field
+                      property: APIURL
+                      visible: (employee, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)

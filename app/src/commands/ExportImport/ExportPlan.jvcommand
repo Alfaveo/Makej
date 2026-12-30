@@ -1,0 +1,12 @@
+title:
+  text: Export project management
+resultType: DocumentResult
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!Access.Can(ctx, db, Permission.PortfolioView))
+          throw new BusinessException("You may not export project management (Portfolio permission).");
+      var yaml = PlanExport.Run(db, ctx);
+      return new DocumentResult(YamlIo.FileName("makej-pm", DateTime.Now), YamlIo.Bytes(yaml));
+  }

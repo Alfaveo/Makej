@@ -1,0 +1,59 @@
+id: 3fb5e926-b1b7-4f79-9568-325651e6e03d
+displayName:
+  text: Process rule
+displayNamePlural:
+  text: Process rules
+display: '(item) => item.Order + ": " + (item.Template == null ? "" : item.Template.Name)'
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) && Scope.CanView(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - id: 9ec926d5-10f5-4a8c-a9d7-b5f88e0e816b
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: 13767910-e83d-414e-8a36-e16620cd30f6
+    type: String
+    name: WorkKind
+    defaultLabel:
+      text: Billing type (code, empty = any)
+  - id: d5743a6b-e5e6-4672-ac17-429cad427538
+    type: String
+    name: CaseType
+    defaultLabel:
+      text: Case type (code, empty = any)
+  - id: 19f67000-96a4-4a10-b2ef-2d5884e25fa2
+    type: String
+    name: Source
+    defaultLabel:
+      text: Where the request came from (empty = any)
+references:
+  - id: 2194d256-0e3b-42cb-ba14-3a2cd65a2fe7
+    type: Codebook
+    name: OwnCompany
+    codebook: AnyYesNo
+    defaultCodebookEntry: ANY
+    defaultLabel:
+      text: Own company
+  - id: d72d4c53-a60b-4e46-ae00-c4ba9133ef22
+    type: Codebook
+    name: FromErp
+    codebook: AnyYesNo
+    defaultCodebookEntry: ANY
+    defaultLabel:
+      text: From FlowERP
+  - id: e24a5e5d-dd86-4391-ba4a-7e4dfa4cb127
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: be5d0e45-d156-445d-9097-82735f0638ad
+    type: Direct
+    name: Template
+    entity: CaseProcess
+    defaultLabel:
+      text: Template

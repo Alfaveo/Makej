@@ -1,0 +1,45 @@
+title:
+  text: Helpdesk agent
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var inbox = WorkItemInbox.RefreshAll(db, DateTime.Now);
+
+      var reminders = CustomerComms.Hourly(db, DateTime.Now);
+
+      var timeLogs = TimeLogWatch.RunAll(db, DateTime.Now);
+
+      timeLogs += " | " + MonthClose.RunAll(db, DateTime.Now);
+      App.Log.Info("[Helpdesk agent] " + inbox + " | customer reminders " + reminders + " | " + timeLogs);
+      return new CommandResult(true, inbox + " | customer reminders " + reminders + " | " + timeLogs);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - 00:05
+      - 01:05
+      - 02:05
+      - 03:05
+      - 04:05
+      - 05:05
+      - 06:05
+      - 07:05
+      - 08:05
+      - 09:05
+      - 10:05
+      - 11:05
+      - 12:05
+      - 13:05
+      - 14:05
+      - 15:05
+      - 16:05
+      - 17:05
+      - 18:05
+      - 19:05
+      - 20:05
+      - 21:05
+      - 22:05
+      - 23:05

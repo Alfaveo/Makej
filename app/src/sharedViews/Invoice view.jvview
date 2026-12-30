@@ -1,0 +1,66 @@
+entity: Invoice
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: SectionHeader
+              title:
+                text: Parties
+            - type: Field
+              property: CompanyPay
+              options: (invoice, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+            - type: Field
+              property: EmployeeGet
+              options: (invoice, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet)
+            - type: Field
+              property: PersonaType
+            - type: Field
+              property: InvoiceType
+            - type: Field
+              property: PurchaseOrder
+            - type: Field
+              property: Currency
+            - type: Field
+              property: TaxCategory
+          - - type: SectionHeader
+              title:
+                text: Dates
+            - type: Field
+              property: DateOfIssue
+            - type: Field
+              property: DateOfSupply
+            - type: Field
+              property: PaymentDueDate
+            - type: Field
+              property: DateOfPayment
+            - type: Field
+              property: Name
+      - type: Box
+        direction: Horizontal
+        gap: Xl
+        wrap: true
+        margin:
+          vertical: Md
+        elements:
+          - type: Statistic
+            label:
+              text: Without VAT
+            value: (invoice, db, ctx) => invoice.TotalAmountWithoutVAT
+            display: (invoice, db, ctx) => PeopleUi.Money(invoice.TotalAmountWithoutVAT, invoice.Currency)
+          - type: Statistic
+            label:
+              text: VAT
+            value: (invoice, db, ctx) => invoice.TotalVAT
+            display: (invoice, db, ctx) => PeopleUi.Money(invoice.TotalVAT, invoice.Currency)
+          - type: Statistic
+            label:
+              text: Total
+            value: (invoice, db, ctx) => invoice.TotalAmountWithVAT
+            display: (invoice, db, ctx) => PeopleUi.Money(invoice.TotalAmountWithVAT, invoice.Currency)
+      - type: Field
+        property: File

@@ -1,0 +1,52 @@
+id: 472f89c2-fefd-4fcb-a30a-a33a835b8c4e
+displayName:
+  text: Document template
+displayNamePlural:
+  text: Document templates
+display: (item) => item.Name
+icon: BlankFile
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+attributes:
+  - id: f75da348-942a-487b-9874-9049cbbecd42
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 15966f57-9ab0-41eb-8ef8-5797c4b2c71a
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 376d9fa3-9c4c-4f62-b0e7-355df527e312
+    type: String
+    name: Kind
+    defaultLabel:
+      text: Kind
+  - id: 49a5cc52-8830-4bfc-a18e-e2251e5f10f8
+    type: String
+    name: NumberPrefix
+    defaultLabel:
+      text: Number prefix
+  - id: 0336c9f0-30ca-4a2b-a298-b4e56696bc18
+    type: String
+    name: Body
+    stringKind: Multiline
+    defaultLabel:
+      text: Body (HTML with {{tokens}} and AI sections)
+references:
+  - id: d8517596-4d49-4462-bcc5-a2345ec38e71
+    type: DirectNullable
+    name: Process
+    defaultLabel:
+      text: Process
+    entity: CaseProcess
+  - id: 8238dd16-1071-4b96-839f-77ab859dcba0
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

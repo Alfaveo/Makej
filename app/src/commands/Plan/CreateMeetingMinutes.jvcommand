@@ -1,0 +1,19 @@
+title:
+  text: Create meeting minutes
+resultType: Any
+executeCondition: (model, db, ctx) => model.Meeting != null && Scope.CanView(db, ctx, model.Meeting) && MeetingMinutes.Allowed(db, ctx, model.Meeting)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var d = MeetingMinutes.Create(db, ctx, model.Meeting);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.CaseDocument_detail.Generate(d), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting

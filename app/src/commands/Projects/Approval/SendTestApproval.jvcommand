@@ -1,0 +1,18 @@
+title:
+  text: Send for test approval
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var project = model.Entity;
+
+      CustomerComms.Notify(db, project, CustomerComms.Testing, true);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

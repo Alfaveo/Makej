@@ -1,0 +1,115 @@
+id: 8d352f64-aadf-4471-9fe7-a75dcd24ec44
+displayName:
+  text: My task settings
+displayNamePlural:
+  text: My task settings
+display: '(item) => item.WorkItem == null ? "" : item.WorkItem.Name'
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => PersonalTasks.IsMineRow(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: 200a3d3b-f37b-4b45-a064-a04431beecd5
+    type: Bool
+    name: Star
+    defaultLabel:
+      text: Star
+  - id: 6dd6e517-cf99-4e5a-b3de-a8356e5b4dc6
+    type: DateTime
+    name: MyDueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: My due date
+  - id: 680d6764-b2d7-40a3-a27f-aed04bfb1ac5
+    type: String
+    name: MyNote
+    stringKind: Multiline
+    defaultLabel:
+      text: My note
+  - id: 50197ea5-4b57-4bf8-814e-3bb3d6435078
+    type: Bool
+    name: Watch
+    defaultLabel:
+      text: Watching
+  - id: 92e90fc2-62fb-47f2-a745-28682d3c720b
+    type: DateTime
+    name: DueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Due date
+  - id: 579e9eb5-8ece-4afa-83b6-3b05297a0d60
+    type: Long
+    name: Progress
+    defaultLabel:
+      text: "% done"
+references:
+  - id: 9619dcf7-6d7e-49c5-9e0e-866615c62f08
+    type: DirectNullable
+    name: WorkItem
+    entity: WorkItem
+    defaultLabel:
+      text: Task
+  - id: 2d33edb2-87a0-4507-93d5-86697dfa9daf
+    type: DirectNullable
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Person
+  - id: 2ea89db9-256f-4c67-ae08-81449881a3db
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company
+  - id: 5c4a3439-bfb3-4b24-8c1a-4eaf3d7c7f10
+    type: EntityManyToMany
+    name: Tags
+    entity: PersonalTag
+    defaultLabel:
+      text: My tags
+    options: (item, db, ctx) => PersonalTasks.MyTags(db, ctx)
+    optionsLabel: (tag) => tag.Name
+  - id: b9c155c5-e3c7-4a1e-bf87-b0c55462f0e1
+    type: DirectNullable
+    name: Assignee
+    entity: Employee
+    defaultLabel:
+      text: Assignee
+    options: (item, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+  - id: a24397c0-bdc3-480a-a849-135a939cec14
+    type: Codebook
+    name: State
+    codebook: WorkItemState
+    defaultCodebookEntry: OPEN
+    defaultLabel:
+      text: State
+  - id: 05508808-cb4a-45d3-a3f2-72c15be88f9e
+    type: Codebook
+    name: Priority
+    codebook: Priority
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: Priority
+indexes:
+  - members:
+      - Employee
+      - WorkItem
+businessEvents:
+  - command: OnTaskPersonalEdited
+    triggers:
+      - type: EntityPropertyUpdated
+        property: State
+      - type: EntityPropertyUpdated
+        property: Progress
+      - type: EntityPropertyUpdated
+        property: DueDate
+      - type: EntityPropertyUpdated
+        property: Assignee
+      - type: EntityPropertyUpdated
+        property: Priority
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

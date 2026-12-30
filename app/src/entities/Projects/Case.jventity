@@ -1,0 +1,960 @@
+id: 76fbb7db-47c5-43f7-9302-22f5a57a8cc3
+displayName:
+  text: Project
+displayNamePlural:
+  text: Projects
+display: (item) => item.Name
+icon: ChartBar
+createCondition: (item, db, ctx) => CaseRules.MayCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeLead(db, ctx, item) && CaseRules.MaySaveSummary(db, ctx, item)
+deleteCondition: (item, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx) && Scope.CanView(db, ctx, item) && MonthClose.MayDeleteProject(db, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 32b5a3dd-e5b1-4598-b681-6d81e2cf81a4
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: 9a8a65b4-75bc-4ed5-9d53-7a16c55a123c
+    name: ActualHours
+    defaultLabel:
+      text: Actual Hours
+  - type: Decimal
+    id: 6648785b-4060-4e81-be4d-416784753cc1
+    name: EstimatedHours
+    defaultLabel:
+      text: Estimated Hours
+  - type: DateTime
+    id: 6d82b2f6-300c-48ea-bb90-750f2e775bb3
+    name: ActualStart
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Actual Start
+  - type: DateTime
+    id: a334ab88-5bc8-475c-be7b-f9ed4fa37207
+    name: ActualFinish
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Actual Finish
+  - type: DateTime
+    id: b263360b-8cda-4cfb-96de-d3d3f202996d
+    name: EstimatedStart
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Start
+  - type: DateTime
+    id: be894606-7c60-4700-a912-2631c95f2d76
+    name: EstimatedFinish
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: End
+  - type: DateTime
+    id: 647e01d6-0fed-4e13-a3c6-907222843e34
+    name: ClosedDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Project Closed Date
+  - type: Decimal
+    id: fb0a6ac8-a887-4283-8d16-eab8ed818a61
+    name: ActualCost
+    defaultLabel:
+      text: Actual Cost
+  - type: DateTime
+    id: 205ed356-1c39-4882-9ebc-fefba29bed45
+    name: ApprovedDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Approval date
+  - type: DateTime
+    id: 7e19c65f-4d64-4011-9492-6e63a818f2a1
+    name: RejectedDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Rejected Date
+  - type: String
+    id: 6b3fc1db-c7ac-4a55-8523-da8758823df8
+    name: ReasonRejected
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Reason rejected
+  - type: DateTime
+    id: cd987be7-b0da-43c0-82a3-979f6f085154
+    name: TestingDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Testing Date
+  - type: String
+    id: 14f0f971-8b60-48b3-97fc-18493a3cf971
+    name: AcceptanceCriteria
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Acceptance criteria
+  - type: Decimal
+    id: d92c142d-0110-4191-a70e-483504eb3358
+    name: InvoicedHours
+    defaultLabel:
+      text: Invoiced hours
+  - type: String
+    id: 43596fd5-9c4e-432e-9f96-945de91fa779
+    name: OriginalRequest
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Original request
+  - type: String
+    id: f38ac3b6-9d0a-4557-935b-7317adf1ec92
+    name: Summary
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Summary
+  - type: Decimal
+    id: 081f7209-52b5-40d7-9037-40f82cf2f9ce
+    name: EstimatedHoursAnalysis
+    defaultLabel:
+      text: Estimated Hours Analysis
+  - type: Decimal
+    id: a883a2db-0deb-4753-9fdc-3e4b64f91b13
+    name: EstimatedHoursDevelopment
+    defaultLabel:
+      text: Estimated Hours Development
+  - type: Decimal
+    id: ab7d0dab-c793-4ca8-8bf0-115f84cc0573
+    name: EstimatedHoursTesting
+    defaultLabel:
+      text: Estimated Hours Testing
+  - type: Decimal
+    id: 79e7e417-177f-4f08-9790-7485b05b7949
+    name: EstimatedHoursCommunication
+    defaultLabel:
+      text: Estimated Hours Communication
+  - type: Decimal
+    id: d02a1c66-6dfa-4060-83de-5ee40f4f296c
+    name: EstimatedHoursBugFixing
+    defaultLabel:
+      text: Estimated Hours Bug fixing
+  - type: String
+    id: c4b4d2ee-4d5a-4a2e-ae8a-d66f7ae79337
+    name: DeveloperNotes
+    stringKind: RichTextHtml
+    defaultLabel:
+      text: Developer notes
+  - type: DateTime
+    id: 859f6e1b-007e-4b3a-912c-f0411d684398
+    name: BilledDate
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Billed date
+  - type: String
+    id: 31a92393-f6de-45ce-afd9-bd145d69572c
+    name: FlowERPOrderID
+    stringKind: Plain
+    defaultLabel:
+      text: FlowERP order ID
+  - type: String
+    id: edc715ba-cd68-48a6-a2b5-903e8e31d764
+    name: FlowERPOfferID
+    stringKind: Plain
+    defaultLabel:
+      text: FlowERP offer ID
+  - type: String
+    id: a4e4513c-fd0e-440d-8017-e1c6fa04cff0
+    name: ReasonCanceled
+    defaultLabel:
+      text: Reason canceled
+    stringKind: RichTextMarkdown
+  - type: String
+    id: ba987f39-59ad-47be-a0e1-0cd7abf06ae1
+    name: ErpInvoiceNumber
+    stringKind: Plain
+    defaultLabel:
+      text: ERP invoice number
+  - type: String
+    id: 25fa94db-b770-4b04-bd60-1931ac3871c2
+    name: ErpInvoiceStatus
+    stringKind: Plain
+    defaultLabel:
+      text: ERP invoice status
+  - type: String
+    id: 03f7a84e-a7eb-4abc-be51-d8d39d2cef52
+    name: ErpLineId
+    stringKind: Plain
+    defaultLabel:
+      text: ERP line ID
+  - type: String
+    id: 4c7c5b78-9c48-4bb5-a2bf-1e0b3158ed83
+    name: Number
+    defaultLabel:
+      text: Number
+    stringKind: Plain
+  - type: DateTime
+    id: 60986281-4f33-4dda-b672-be9df0457f63
+    name: ResponseDue
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Response due
+  - type: DateTime
+    id: 7693500b-3281-453d-a402-2d6bb8a34a55
+    name: ResolutionDue
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Resolution due
+  - type: DateTime
+    id: 14f41fdd-777f-4894-80a4-014f6b7d5701
+    name: FirstResponseAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: First response at
+  - type: String
+    id: 54a0c205-9cfc-4d06-9fe7-7d4eaf7e3289
+    name: RequestSource
+    stringKind: Plain
+    defaultLabel:
+      text: Request source
+  - type: String
+    id: d19f8228-a046-4981-8b6d-e22d599ca3a7
+    name: ExternalRef
+    stringKind: Plain
+    defaultLabel:
+      text: External reference
+  - type: String
+    id: 3ad709cf-55ee-42f7-af84-b0737f92c26a
+    name: DemoUrl
+    stringKind: Plain
+    defaultLabel:
+      text: Demo URL
+  - type: String
+    id: 7e925a45-9b7d-43ec-a757-caf6f08df1f6
+    name: BusinessSummary
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Business summary
+  - type: DateTime
+    id: 7daba411-3e0f-4061-b0ef-37da6dd597bc
+    name: WaitingForCustomerSince
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Waiting for the customer since
+  - type: Decimal
+    id: 1d109f46-cf15-4807-8a08-82d2e56e95d6
+    name: CustomerRating
+    defaultLabel:
+      text: Customer rating
+  - type: String
+    id: e279db3a-c49c-430e-b709-9f5b86b5d5a8
+    name: CustomerRatingNote
+    stringKind: Plain
+    defaultLabel:
+      text: Customer rating note
+  - type: Long
+    id: db937282-67a1-4020-9ee3-7e88bdec0943
+    name: BacklogRank
+    defaultLabel:
+      text: Backlog rank
+  - id: 7460688f-d630-4750-8e48-cfd5fb2fde70
+    type: DateTime
+    name: PromisedDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Promised date
+  - id: eafa42df-780b-4901-9ccf-34dd38549f48
+    type: String
+    name: Goal
+    stringKind: Multiline
+    defaultLabel:
+      text: Goal
+  - id: 343df70e-566b-4696-9592-5c602d27cd37
+    type: String
+    name: Sponsor
+    defaultLabel:
+      text: Sponsor
+  - id: e6e2dcd9-3a18-4b64-9c73-41854d4ca065
+    type: Bool
+    name: ExcludeFromPlanning
+    defaultLabel:
+      text: Exclude from planning
+  - id: 2f63fbdb-c1b5-48e9-a95e-d88792158a03
+    type: DateTime
+    name: PlanRecalculatedAt
+    nullable: true
+    defaultLabel:
+      text: Plan recalculated
+  - id: 541657ef-38e3-4fa3-b5c0-db17b4cc92bc
+    type: Bool
+    name: CustomerVisible
+    default: true
+    defaultLabel:
+      text: Visible to the customer
+  - id: 0c9cd198-ab66-415b-bb1e-ed4b15f243a2
+    type: String
+    name: WaitingReason
+    default: ""
+    stringKind: Multiline
+    defaultLabel:
+      text: Why it waits
+references:
+  - type: Codebook
+    id: 0115d4a4-cdc7-4bcb-8a90-95947027a75e
+    name: Status
+    codebook: CaseStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Project Status
+  - type: Direct
+    id: d2789934-f288-4ac5-88ec-f513d7c9c134
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: EntityComposition
+    id: 0d40030a-afa9-4762-bdfe-6f8abc503dad
+    name: Activities
+    entity: Activity
+    defaultLabel:
+      text: Activities
+    complementary: Case
+  - type: EntityAggregation
+    id: 94d4ac70-a619-4370-ab4f-8a9d89c36878
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+    complementary: Case
+  - type: Direct
+    id: a6321e3c-696d-40fa-bd2d-2559f1e7412f
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: Direct
+    id: 8c15adc4-a790-4cbb-90cd-107a4acda2f1
+    name: Owner
+    entity: Employee
+    defaultLabel:
+      text: Owner
+  - id: 3d7710bf-a94a-4279-9215-e7eebc7483b6
+    type: DirectNullable
+    name: Deputy
+    entity: Employee
+    defaultLabel:
+      text: Deputy project leader
+  - type: EntityManyToMany
+    id: dbdaa8dd-4ed1-49d1-b2e2-564585142fb1
+    name: Team
+    entity: Employee
+    defaultLabel:
+      text: Team
+  - type: EntityAggregation
+    id: 514c37e5-fb99-44d6-9317-541cffe9dbe5
+    name: InvoiceItems
+    entity: InvoiceItem
+    defaultLabel:
+      text: Invoice items
+    complementary: Case
+  - type: DirectNullable
+    id: 739fb60c-541a-4a43-a864-ef0fc0745080
+    name: ApprovalContact
+    entity: Contact
+    defaultLabel:
+      text: Approval Contact
+  - type: DirectNullable
+    id: 21b5f2b8-fa63-494c-86b6-24e470076fe8
+    name: TestingContact
+    entity: Contact
+    defaultLabel:
+      text: Testing Contact
+  - type: EntityAggregation
+    id: a4015806-4672-4999-a8d4-afcbc9192489
+    name: Messages
+    defaultLabel:
+      text: Messages
+    entity: CaseMessage
+    complementary: Case
+  - id: f43bfa0c-c322-4d74-b899-ad468a2304ce
+    type: EntityAggregation
+    name: TriageProposals
+    defaultLabel:
+      text: AI triage proposals
+    entity: TriageProposal
+    complementary: Case
+  - type: Codebook
+    id: a8c4b6ec-7b12-4e52-9355-3c0e77a923e3
+    name: Priority
+    defaultLabel:
+      text: Priority
+    codebook: Priority
+    defaultCodebookEntry: MID
+  - type: Codebook
+    id: db43097f-5d5c-4d0d-9796-cea747bcb085
+    name: Type
+    defaultLabel:
+      text: Type
+    codebook: CaseType
+    defaultCodebookEntry: FEATURE
+  - type: Codebook
+    id: 09ce2650-0d71-447b-9b1a-337ce84a70d7
+    name: BillingType
+    codebook: BillingType
+    defaultCodebookEntry: BILLABLE
+    defaultLabel:
+      text: Project billing type
+  - type: Direct
+    id: a0f0b001-b848-4d8e-b073-baae01eab2ff
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: DirectNullable
+    id: 03c9d8f2-2200-4d8e-8a48-85afb41d0970
+    name: ChangeRequestOf
+    entity: Case
+    defaultLabel:
+      text: Change request of
+  - type: Codebook
+    id: a1929290-3a30-4b00-b2e7-948a640aa5d1
+    name: SlaLevel
+    codebook: SlaLevel
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: SLA level
+  - type: Codebook
+    id: 1a363854-a65c-47d5-9d8f-5dc69166f7b9
+    name: Kind
+    defaultLabel:
+      text: Kind
+    codebook: RequestKind
+    defaultCodebookEntry: CHANGE
+  - type: Codebook
+    id: 6c01ba2d-265b-4a3a-ab67-102e08abee02
+    name: BacklogBand
+    codebook: BacklogBand
+    defaultCodebookEntry: LATER
+    defaultLabel:
+      text: Backlog band
+  - id: a3e8dc28-851b-429a-9c36-c1dd23cd0377
+    type: DirectNullable
+    name: Process
+    entity: CaseProcess
+    defaultLabel:
+      text: Process
+  - id: e548b3e2-35d0-4db4-83f8-bbd6afcdc605
+    type: DirectNullable
+    name: ProjectSource
+    options: (e, db, ctx) => ProjectSettings.Sources(db, ctx, e.ProjectSource)
+    entity: ProjectSource
+    defaultLabel:
+      text: Source
+  - id: 4c1172d3-20c7-4583-88c0-d85f4c3fba72
+    type: Codebook
+    name: ProjectBilling
+    codebook: ProjectBilling
+    defaultCodebookEntry: ESTIMATE
+    defaultLabel:
+      text: Billing
+  - id: 592b84f3-4b4b-4d39-81f0-4e0fb1de8c0a
+    type: Codebook
+    name: FinancialApproval
+    codebook: FinancialApproval
+    defaultCodebookEntry: CUSTOMER
+    defaultLabel:
+      text: Approval
+workflow:
+  stateReference: Status
+  transitionDisplay: (state, project, db, ctx) => state.Action
+  states:
+    - state: RESOLVED
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+            project.ClosedDate = DateTime.Now;
+            project.ActualFinish = DateTime.Now;
+
+            Requests.OnProjectState(db, project);
+
+            if (FlowErpDispatcher.IsEnabled)
+            {
+                try
+                {
+                    FlowErpDispatcher.SendProjectStatusUpdate(project);
+                }
+                catch (Exception ex)
+                {
+                    App.Log.Debug("Project status dispatch to flowERP failed: ", ex);
+                }
+            }
+
+            CloseveoCases.ReportClosed(db, project);
+
+            project.WaitingForCustomerSince = null;
+
+            CustomerComms.Notify(db, project, CustomerComms.Resolved);
+        }
+    - state: CANCELED
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+            project.ClosedDate = DateTime.Now;
+
+            CloseveoCases.ReportClosed(db, project);
+
+            project.WaitingForCustomerSince = null;
+            CustomerComms.Notify(db, project, CustomerComms.Canceled);
+
+            Requests.OnProjectState(db, project);
+        }
+    - state: OPEN
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+            project.ClosedDate = null;
+
+            Sla.MarkResponded(project, DateTime.Now);
+
+            if (!project.ActualStart.HasValue) project.ActualStart = DateTime.Today;
+            project.WaitingForCustomerSince = null;
+        }
+      enterConditions:
+        - message:
+            text: Must have summary
+          severity: Error
+          when: (project, db, ctx) => !string.IsNullOrEmpty(project.Summary)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Active product
+          severity: Error
+          when: (project, db, ctx) => project.Product.AppStatus == AppStatus.ACTIVE
+          applicable: (project, db, ctx) => !StateImport.Has(project)
+        - message:
+            text: Must have time estimation
+          severity: Error
+          when: (project, db, ctx) => project.EstimatedHours > 0
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !CaseProcesses.ProjectManagement(project) && ProjectSettings.EstimateRequired(db, project)
+        - message:
+            text: Must have a deadline (the process requires it)
+          severity: Error
+          when: (project, db, ctx) => project.PromisedDate.HasValue || project.EstimatedFinish.HasValue
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.DeadlineRequired(project)
+    - state: TESTING
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+            project.TestingDate = DateTime.Now;
+
+            if (project.TestingContact == null) project.TestingContact = Approval.DefaultTester(project);
+
+            CustomerComms.Notify(db, project, CustomerComms.Testing);
+        }
+      enterConditions:
+        - message:
+            text: Must have acceptance criteria
+          severity: Error
+          when: (project, db, ctx) => !string.IsNullOrEmpty(project.AcceptanceCriteria)
+          applicable: (project, db, ctx) => !StateImport.Has(project)
+        - message:
+            text: Must have a testing contact
+          severity: Error
+          when: (project, db, ctx) => project.TestingContact != null || Approval.DefaultTester(project) != null
+          applicable: (project, db, ctx) => !StateImport.Has(project)
+    - state: NEW
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+        }
+    - state: SENT
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+        }
+    - state: REJECTED
+      onEnter: |-
+        (project, db, ctx, previousState) =>
+        {
+
+            if (StateImport.Has(project)) return;
+            CaseEvents.State(db, project, previousState);
+        }
+  transitions:
+    - originalState: NEW
+      style: Normal
+      destinationState: OPEN
+      conditions:
+        - message:
+            text: Customer approval in FlowERP
+          severity: Error
+          when: (project, db, ctx) => Approval.CanDecideInMakej(project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && TenantModules.On(project.Tenant, TenantModule.Billing) && !MyDayFocus.Full(db, ctx)
+        - message:
+            text: Only who approves estimates starts the project (in the full Makej its owner or a manager)
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.CanStart(db, ctx, project) || CaseTransitions.LeadsManaged(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+      visible: (project, database, ctx) => CaseTransitions.ShowsStart(database, ctx, project)
+    - originalState: NEW
+      style: Normal
+      destinationState: TESTING
+      applicable: (project, db, ctx) => StateImport.Has(project)
+      visible: false
+    - originalState: NEW
+      destinationState: RESOLVED
+      style: Success
+      applicable: (project, db, ctx) => StateImport.Has(project)
+      visible: false
+    - originalState: NEW
+      destinationState: REJECTED
+      style: Danger
+      applicable: (project, db, ctx) => StateImport.Has(project)
+      visible: false
+    - originalState: CANCELED
+      destinationState: NEW
+      style: Normal
+      applicable: "(project, db, ctx) =>  Access.IsManager(db, ctx) "
+      visible: (project, database, ctx) => Access.CanChangeProjectState(database, ctx, project, true)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+    - originalState: NEW
+      destinationState: CANCELED
+      style: Normal
+      applicable: (project, db, ctx) => Access.IsManager(db, ctx) || project.Owner.Account == ctx.User || StateImport.Has(project)
+      visible: (project, database, ctx) => Access.WorkflowButton(database, ctx, project, true)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+    - originalState: NEW
+      style: Normal
+      destinationState: SENT
+      applicable: (project, db, ctx) => StateImport.Has(project) || TenantModules.On(project.Tenant, TenantModule.Billing) || ProductApprovals.Sending(project)
+      visible: (project, database, ctx) => CaseTransitions.CanSend(database, ctx, project)
+      onTransition: |-
+        (project, db, ctx) =>
+        {
+
+            if (StateImport.Has(project)) return;
+
+            if (ProductApprovals.Sending(project)) return;
+
+            Approval.Send(db, project, false);
+        }
+      conditions:
+        - message:
+            text: Send emails
+        - message:
+            text: Must have time estimation
+          severity: Error
+          when: (project, db, ctx) => project.EstimatedHours > 0
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project) && ProjectSettings.EstimateRequired(db, project)
+        - message:
+            text: Active product
+          severity: Error
+          when: (project, db, ctx) => project.Product.AppStatus == AppStatus.ACTIVE
+          applicable: (project, db, ctx) => !StateImport.Has(project)
+        - message:
+            text: "Approval set up: FlowERP for the customer"
+          severity: Error
+          when: (project, db, ctx) => Approval.CanSend(project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project)
+        - message:
+            text: Must have summary
+          severity: Error
+          when: (project, db, ctx) => !string.IsNullOrEmpty(project.Summary)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project)
+        - message:
+            text: Must have business summary
+          severity: Error
+          when: (project, db, ctx) => !string.IsNullOrWhiteSpace(project.BusinessSummary)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project) && !Approval.IsInternal(Approval.ModeOf(project))
+        - message:
+            text: Must have an approval contact
+          severity: Error
+          when: (project, db, ctx) => project.ApprovalContact != null
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project) && Approval.IsInternal(Approval.ModeOf(project)) && !Approval.NotNeeded(project)
+        - message:
+            text: The approval contact must have an e-mail
+          severity: Error
+          when: (project, db, ctx) => Approval.HasContact(project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project) && Approval.IsInternal(Approval.ModeOf(project)) && !Approval.NotNeeded(project) && project.ApprovalContact != null
+        - message:
+            text: The approval contact of an internal approval must be one of our people
+          severity: Error
+          when: (project, db, ctx) => Approval.IsOwnContact(db, project, project.ApprovalContact)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ProductApprovals.Sending(project) && Approval.InternalApproval(project) && project.ApprovalContact != null
+        - message:
+            text: Only a project with the approval Internal or By the customer goes for approval
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.CanSend(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+    - originalState: SENT
+      destinationState: REJECTED
+      style: Danger
+      visible: (project, database, ctx) => CaseTransitions.CanReject(database, ctx, project)
+      conditions:
+        - message:
+            text: The estimate or the product approval is rejected only through the approval link or in FlowERP
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.CanReject(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+    - originalState: SENT
+      style: Normal
+      destinationState: OPEN
+      onTransition: |-
+        (project, db, ctx) =>
+        {
+
+            if (StateImport.Has(project)) return;
+
+            if (ProductApprovals.Answering(project)) return;
+
+            Approval.OnStartFromSent(db, ctx, project);
+        }
+      conditions:
+        - message:
+            text: Customer approval in FlowERP
+          severity: Error
+          when: (project, db, ctx) => Approval.CanDecideInMakej(project) || Approval.CanStartBeforeApproval(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && !ctx.User.HasClaim(App.Security.Claims.Manager) && !ProductApprovals.Answering(project)
+        - message:
+            text: Only who approves estimates starts a project sent for approval
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.CanApprove(db, ctx, project) || CaseTransitions.LeadsManaged(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+      visible: (project, database, ctx) => CaseTransitions.CanApprove(database, ctx, project)
+    - originalState: OPEN
+      style: Normal
+      destinationState: TESTING
+      applicable: (project, db, ctx) => CaseProcesses.Testing(project)
+      visible: (project, database, ctx) => CaseTransitions.CanTest(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: The full Makej does not test; a managed project goes to testing by its leader, deputy or a manager
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.CanTest(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+    - originalState: REJECTED
+      destinationState: CANCELED
+      style: Normal
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: OPEN
+      destinationState: RESOLVED
+      style: Success
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: SENT
+      destinationState: CANCELED
+      style: Normal
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: TESTING
+      destinationState: CANCELED
+      style: Normal
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: OPEN
+      destinationState: CANCELED
+      style: Normal
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: TESTING
+      destinationState: RESOLVED
+      style: Success
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: RESOLVED
+      style: Normal
+      destinationState: OPEN
+      visible: (project, database, ctx) => CaseTransitions.ShowsClose(database, ctx, project)
+      conditions:
+        - message:
+            text: Only the project's leader, its deputy or a manager of the company changes the state of the project
+          severity: Error
+          when: (project, db, ctx) => Access.LeadsProject(db, ctx, project)
+          applicable: (project, db, ctx) => !StateImport.Has(project) && CaseProcesses.ProjectManagement(project)
+        - message:
+            text: Only who may close projects, the project's owner or its team resolves, cancels or reopens it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayClose(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx) && !CaseProcesses.ProjectManagement(project)
+    - originalState: APPROVED_x
+      destinationState: RESOLVED
+      style: Success
+      visible: (project, database, ctx) => CaseTransitions.MayCloseOld(database, ctx, project)
+      conditions:
+        - message:
+            text: Only who may close projects or the project's owner resolves it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayCloseOld(db, ctx, project) || CaseTransitions.LeadsManaged(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+    - originalState: ACCEPTED_x
+      destinationState: RESOLVED
+      style: Success
+      visible: (project, database, ctx) => CaseTransitions.MayCloseOld(database, ctx, project)
+      conditions:
+        - message:
+            text: Only who may close projects or the project's owner resolves it
+          severity: Error
+          when: (project, db, ctx) => CaseTransitions.MayCloseOld(db, ctx, project) || CaseTransitions.LeadsManaged(db, ctx, project)
+          applicable: (project, db, ctx) => StateChange.ByPerson(project, ctx)
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Name
+    - EstimatedHours
+    - PromisedDate
+    - EstimatedStart
+    - EstimatedFinish
+    - ExcludeFromPlanning
+  trackedReferences:
+    - Status
+    - Owner
+    - Deputy
+    - Priority
+    - Process
+    - BillingType
+  access: (db, ctx) => db is AppDatabase appDb && Access.SeesHistory(appDb, ctx)
+businessEvents:
+  - command: OnCaseDeleted
+    triggers:
+      - type: EntityDeleted
+    executionMode: Queued
+    parameters:
+      ProjectNumber: (changes, db, ctx) => changes.Entity.Number ?? ""
+  - command: OnCaseCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnCaseApprovalChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: FinancialApproval
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: ProductChange
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Product
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: SplitEstimate
+    triggers:
+      - type: EntityPropertyUpdated
+        property: EstimatedHours
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: Projects
+    entity: Case
+    detailPage: Case found
+    title: '(c, db, ctx) => string.IsNullOrEmpty(c.Number) ? c.Name : c.Number + " " + c.Name'
+    description: '(c, db, ctx) => c.Company == null ? "" : c.Company.Name'
+    attributes:
+      - Number
+      - Name
+indexes:
+  - members:
+      - Tenant
+      - Status

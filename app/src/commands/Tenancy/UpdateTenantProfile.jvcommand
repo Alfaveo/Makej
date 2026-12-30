@@ -1,0 +1,80 @@
+title:
+  text: Edit tenant
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant;
+      if (tenant == null) throw new BusinessException("Choose a tenant.");
+      Access.Require(ctx, db, Permission.TenantManage);
+      if (!Scope.CanManage(db, ctx, tenant)) throw new BusinessException("You do not manage this tenant.");
+      if (string.IsNullOrWhiteSpace(model.Name)) throw new BusinessException("The tenant needs a name.");
+      tenant.Name = model.Name.Trim();
+      tenant.IdentificationNumber = (model.IdentificationNumber ?? "").Trim();
+      tenant.VatIdentificationNumber = (model.VatIdentificationNumber ?? "").Trim();
+      tenant.Street = (model.Street ?? "").Trim();
+      tenant.City = (model.City ?? "").Trim();
+      tenant.PostalCode = (model.PostalCode ?? "").Trim();
+      tenant.Country = (model.Country ?? "").Trim();
+
+      tenant.DefaultLanguage = "en";
+
+      if (Access.SeesSecretsOf(ctx, db, tenant) && TenantModules.On(tenant, TenantModule.Billing)) tenant.BankAccount = (model.BankAccount ?? "").Trim();
+      App.Log.Info($"Tenant {tenant.Code}: profile updated by {ctx.User.Name}.");
+      return new CommandResult(true, $"{tenant.Name} ({tenant.Code}) saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+    - type: String
+      name: IdentificationNumber
+      stringKind: Plain
+      defaultLabel:
+        text: Identification Number
+    - type: String
+      name: VatIdentificationNumber
+      stringKind: Plain
+      defaultLabel:
+        text: VAT Identification Number
+    - type: String
+      name: Street
+      stringKind: Plain
+      defaultLabel:
+        text: Street
+    - type: String
+      name: City
+      stringKind: Plain
+      defaultLabel:
+        text: City
+    - type: String
+      name: PostalCode
+      stringKind: Plain
+      defaultLabel:
+        text: Postal Code
+    - type: String
+      name: Country
+      stringKind: Plain
+      defaultLabel:
+        text: Country
+    - type: String
+      name: BankAccount
+      stringKind: Plain
+      defaultLabel:
+        text: Bank Account
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant
+    - type: Codebook
+      name: Language
+      codebook: Language
+      defaultCodebookEntry: ENGLISH
+      defaultLabel:
+        text: Company language

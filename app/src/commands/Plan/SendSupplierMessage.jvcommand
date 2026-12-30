@@ -1,0 +1,43 @@
+title:
+  text: Message to supplier
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Scope.CanView(db, ctx, model.Case) && (model.Task == null || (model.Task.Case != null && model.Task.Case.Id == model.Case.Id)) && (model.To == null || Scope.CanViewContact(db, ctx, model.To))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var m = SupplierMessages.Send(db, ctx, model.Case, model.To, model.Task, model.Subject, model.Body);
+      return new CommandResult(true, m.MailedAt.HasValue ? "Sent." : "Saved (the mail did not go out – check the sending).");
+  }
+model:
+  attributes:
+    - type: String
+      name: Subject
+      defaultLabel:
+        text: Subject
+    - type: String
+      name: Body
+      stringKind: Multiline
+      defaultLabel:
+        text: Message
+    - type: Bool
+      name: FromTask
+      defaultLabel:
+        text: Opened from the task
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: Direct
+      name: To
+      entity: Contact
+      options: (model, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet).Where(c => c.Email != null && c.Email != "")
+      defaultLabel:
+        text: To
+    - type: DirectNullable
+      name: Task
+      entity: WorkItem
+      defaultLabel:
+        text: Task

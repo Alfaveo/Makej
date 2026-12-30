@@ -1,0 +1,66 @@
+address: attachment-list
+elements:
+  - type: PageHeader
+    title:
+      text: Attachments
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Attachment create
+        openTarget: Modal
+        label:
+          text: New attachment
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => db.AttachmentSet
+    entity: Attachment
+    columns:
+      - type: Entity
+        name: Attachment
+        label:
+          text: Attachment
+        value: (item, model, db, ctx) => item
+        display: "(item, model, db, ctx) => String.IsNullOrEmpty(item.Name) ? item.File.GetLatestRevision().FileName : item.Name"
+        detailPage: Attachment detail
+        openTarget: Modal
+      - type: Document
+        name: File
+        label:
+          text: File
+        value: (attachment, model, db, ctx) => attachment.File
+        display: '(document) => document == null ? "" : document.FileName'
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (attachment, model, db, ctx) => attachment.Case
+        display: (attachment, model, db, ctx) => attachment.Case.Name
+        detailPage: Case detail
+      - type: Entity
+        name: Application
+        label:
+          text: Product
+        value: (attachment, model, db, ctx) => attachment.Product
+        display: (attachment, model, db, ctx) => attachment.Product.Name
+        detailPage: Product detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (attachment, model, db, ctx) => attachment.Company
+        display: (attachment, model, db, ctx) => attachment.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: CreatedBy
+        label:
+          text: Created By
+        value: (attachment, model, db, ctx) => attachment.CreatedBy.Name
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

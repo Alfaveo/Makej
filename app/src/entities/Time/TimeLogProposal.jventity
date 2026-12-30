@@ -1,0 +1,62 @@
+id: 3222818e-f5d0-403a-ad9b-9ef1d553460a
+displayName:
+  text: Proposed time log description
+displayNamePlural:
+  text: Proposed time log descriptions
+display: (item) => item.Text
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => TimeLogDescriptions.CanEdit(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: d1bb23c2-5e35-4d7e-a029-a676e34b9099
+    type: String
+    name: Text
+    stringKind: Plain
+    defaultLabel:
+      text: Proposed description
+  - id: dbc54886-1a1e-4c3a-bf2b-e24962072e5c
+    type: String
+    name: Ref
+    defaultLabel:
+      text: Reference sent to the AI
+  - id: c1128b3e-9a83-4068-a67f-91ee7dc079e1
+    type: String
+    name: State
+    defaultLabel:
+      text: State
+  - id: a6294bc5-937c-4194-958a-24d585eeae28
+    type: String
+    name: AiText
+    defaultLabel:
+      text: Proposed by the AI
+references:
+  - id: fce0bb8d-2c41-49a2-b922-dac327b008d8
+    type: Direct
+    name: Activity
+    defaultLabel:
+      text: Time log
+    entity: Activity
+  - id: 0308f70c-8eb0-425c-9b0a-5b31cfe66c1d
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Person
+    entity: Employee
+  - id: 33f6cb97-2532-4b12-ae07-42ae4009e6ea
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: a9e25749-25b8-48bb-9923-9745b493f9e2
+    type: DirectNullable
+    name: Run
+    defaultLabel:
+      text: Run
+    entity: TimeDescribeRun
+indexes:
+  - members:
+      - Employee
+      - State

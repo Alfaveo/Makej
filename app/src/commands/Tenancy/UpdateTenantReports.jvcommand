@@ -1,0 +1,32 @@
+title:
+  text: Edit automatic reports
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant;
+      if (tenant == null) throw new BusinessException("Choose a tenant.");
+      Access.Require(ctx, db, Permission.TenantManage);
+      if (!Scope.CanManage(db, ctx, tenant)) throw new BusinessException("You do not manage this tenant.");
+      tenant.ReportDailyActivity = model.DailyActivity;
+      tenant.ReportOpenProjects = model.OpenProjects;
+      App.Log.Info($"Tenant {tenant.Code}: automatic reports set by {ctx.User.Name} (daily {model.DailyActivity}, open projects {model.OpenProjects}).");
+      return new CommandResult(true, App.Translations.ReportsSaved);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: DailyActivity
+      defaultLabel:
+        text: Daily time summary for the management (every day at 22:30)
+    - type: Bool
+      name: OpenProjects
+      defaultLabel:
+        text: Open projects report to project owners (Monday and Friday at 8:30)
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

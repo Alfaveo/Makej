@@ -1,0 +1,48 @@
+address: customer-projects
+accessCondition: (m, db, ctx) => CustomerAccess.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Projects
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !CustomerAccess.Projects(db, ctx, db.CaseSet).Any()
+    content:
+      text: No project yet.
+  - type: DataGrid
+    visible: (m, db, ctx) => CustomerAccess.Projects(db, ctx, db.CaseSet).Any()
+    entity: Case
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => CustomerAccess.MyProjects(db, ctx, db.CaseSet).ToList().AsQueryable()
+    columns:
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (row, m, db, ctx) => row
+        display: (row, m, db, ctx) => row.Name
+        detailPage: Case detail
+        customSort: (row, m, db, ctx) => row.Name
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, m, db, ctx) => CustomerAccess.State(db, ctx, row)
+      - type: Text
+        name: NextMilestone
+        label:
+          text: Next milestone
+        value: (row, m, db, ctx) => CustomerAccess.NextMilestoneText(db, ctx, row)
+        sortable: false
+      - type: Text
+        name: Deadline
+        label:
+          text: Deadline
+        value: (row, m, db, ctx) => CustomerAccess.DeadlineText(row)
+        customSort: (row, m, db, ctx) => CustomerAccess.Deadline(row)
+      - type: Text
+        name: Application
+        label:
+          text: Application
+        value: '(row, m, db, ctx) => row.Product == null ? "" : row.Product.Name'

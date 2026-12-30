@@ -1,0 +1,4 @@
+entity: ApiToken
+elements:
+  - type: Field
+    property: Name

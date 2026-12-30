@@ -1,0 +1,61 @@
+command: ChangeCaseProcess
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Edit process" : "Change process"'
+    subtitle: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) ? (FormsUi.Seen(db, ctx, model.Case) == null ? "" : FormsUi.Seen(db, ctx, model.Case).Name) : FormsUi.ProcessSubtitle(FormsUi.Seen(db, ctx, model.Case))'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Save" : "Change"'
+        icon: Random
+  - type: Field
+    property: Process
+    options: (model, db, ctx) => CaseProcesses.ChangeChoices(db, ctx, model.Case)
+    value: "(model, db, ctx) => ProjectSettings.Shown(db, ctx) && model.Case != null ? ProjectSettings.TemplateOf(model.Case.Process) : null!"
+  - type: ColumnLayout
+    visible: (model, db, ctx) => ProjectSettings.Shown(db, ctx) && model.Case != null && TenantModules.On(db, model.Case, TenantModule.Billing)
+    columns:
+      - - type: Field
+          property: Billing
+          options: (model, db, ctx) => ProjectSettings.EditBillingChoices(model.Case, model.Billing)
+          value: (model, db, ctx) => ProjectSettings.EditBilling(model.Case, model.Process)
+      - - type: Field
+          property: Approval
+          options: "(model, db, ctx) => ProjectSettings.ApprovalChoices(model.Billing ?? (model.Case == null ? null : model.Case.ProjectBilling))"
+          value: (model, db, ctx) => ProjectSettings.EditApproval(model.Case, model.Process, model.Billing)
+  - type: Text
+    style: Important
+    visible: (model, db, ctx) => ProjectSettings.Shown(db, ctx) && model.Case != null && TenantModules.On(db, model.Case, TenantModule.Billing) && ProjectSettings.EditBillingNote(model.Case, model.Process, model.Billing) != ""
+    content: (model, db, ctx) => ProjectSettings.EditBillingNote(model.Case, model.Process, model.Billing)
+  - type: ColumnLayout
+    visible: (model, db, ctx) => ProjectSettings.Shown(db, ctx)
+    columns:
+      - - type: Field
+          property: Visible
+          value: (model, db, ctx) => ProjectSettings.EditVisible(model.Case, model.Process)
+      - - type: Field
+          property: Estimate
+          visible: (model, db, ctx) => model.Case != null && ProjectSettings.EditShowsEstimate(model.Process ?? model.Case.Process, model.Approval ?? model.Case.FinancialApproval)
+          value: "(model, db, ctx) => model.Case == null ? (decimal?)null : model.Case.EstimatedHours"
+          rightAddon: h
+  - type: Text
+    style: Important
+    visible: (model, db, ctx) => !ProjectSettings.Shown(db, ctx) && ProjectSettings.ChangePreview(db, ctx, model.Case, model.Process) != ""
+    content: (model, db, ctx) => ProjectSettings.ChangePreview(db, ctx, model.Case, model.Process)
+  - type: Box
+    visible: (model, db, ctx) => ProjectSettings.Shown(db, ctx) && ProjectSettings.EditPreview(db, ctx, model.Case, model.Process, model.Billing, model.Approval, model.Visible, model.Estimate) != ""
+    surface: Info
+    border: true
+    radius: Md
+    padding: Md
+    margin:
+      vertical: Md
+    elements:
+      - type: Text
+        content: (model, db, ctx) => ProjectSettings.EditPreview(db, ctx, model.Case, model.Process, model.Billing, model.Approval, model.Visible, model.Estimate)
+  - type: Field
+    property: Reason
+    label: '(model, db, ctx) => ProjectSettings.Shown(db, ctx) && model.Case != null && model.Case.Status == CaseStatus.NEW ? "Reason (optional)" : "Reason"'
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,299 @@
+tokens:
+  link.color:
+    light: "#594436"
+    dark: "#f3d9c4"
+  link.hoverColor:
+    light: $.color.primary.dark
+    dark: $.color.primary.dark
+  component.appshelllayout.pagePaddingTop:
+    light: 1rem
+  component.appshelllayout.pageMaxWidth:
+    light: 1600px
+  component.pageheader.paddingTop:
+    light: 0px
+  component.pageheader.paddingBottom:
+    light: 0.75rem
+  component.appmenu.item.active.background:
+    light: $.navigation.activeBackground
+    dark: $.navigation.activeBackground
+  component.appmenu.item.active.fontWeight:
+    light: "600"
+  component.appmenu.item.active.indicatorWidth:
+    light: 0px
+  font.body:
+    light: Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+  boxShadow.sm:
+    light: 0 1px 2px 0 rgb(28 25 23 / 0.04)
+  boxShadow.md:
+    light: 0 4px 12px -2px rgb(28 25 23 / 0.08)
+  borderRadius.sm:
+    light: 0.375rem
+  borderRadius.md:
+    light: 0.5rem
+  borderRadius.lg:
+    light: 0.75rem
+  color.secondary.main:
+    light: "#f5f3ef"
+    dark: "#2e2925"
+  color.secondary.light:
+    light: "#eeeae4"
+    dark: "#3a3530"
+  color.secondary.dark:
+    light: "#e0dbd3"
+    dark: "#4a443d"
+  color.secondary.contrastText:
+    light: $.surface.primary.primaryText
+    dark: $.surface.primary.primaryText
+  color.secondary.darkest:
+    light: $.palette.gray600
+  color.info.darkest:
+    light: $.palette.blue700
+  color.success.main:
+    light: "#2fa35a"
+    dark: "#4ade80"
+  color.success.dark:
+    light: "#278a4c"
+    dark: "#86efac"
+  color.success.contrastText:
+    light: "#0b1f12"
+    dark: "#0b1f12"
+  color.success.darkest:
+    light: $.palette.green700
+  color.warning.darkest:
+    light: $.palette.orange800
+  color.danger.main:
+    light: "#e5484d"
+  color.danger.darkest:
+    light: $.palette.red700
+  surface.primary.primaryText:
+    light: "#1c1917"
+    dark: "#faf8f4"
+  surface.primary.secondaryText:
+    light: "#57534e"
+    dark: "#b6aea5"
+  surface.secondary.main:
+    light: "#ffffff"
+    dark: "#282421"
+  surface.secondary.primaryText:
+    light: $.surface.primary.primaryText
+    dark: $.surface.primary.primaryText
+  surface.secondary.secondaryText:
+    light: $.surface.primary.secondaryText
+    dark: $.surface.primary.secondaryText
+  navigation.background:
+    light: "#ffffff"
+    dark: "#1c1917"
+  navigation.primaryText:
+    light: $.surface.primary.primaryText
+    dark: $.surface.primary.primaryText
+  navigation.secondaryText:
+    light: $.surface.primary.secondaryText
+    dark: $.surface.primary.secondaryText
+  navigation.iconColor:
+    light: $.navigation.secondaryText
+    dark: $.navigation.secondaryText
+  navigation.hoverBackground:
+    light: $.color.secondary.main
+    dark: $.color.secondary.main
+  navigation.activeBackground:
+    light: $.color.secondary.light
+    dark: $.color.secondary.light
+  navigation.hoverOverlay:
+    light: rgb(28 25 23 / 0.06)
+  component.sectionheader.background:
+    light: transparent
+  component.sectionheader.borderColor:
+    light: $.component.layout.borderColor
+    dark: $.component.layout.borderColor
+  component.sectionheader.borderRadius:
+    light: 0px
+  component.sectionheader.paddingVertical:
+    light: $.space.2
+  component.sectionheader.paddingHorizontal:
+    light: 0px
+  component.sectionheader.titleFontSize:
+    light: 1rem
+  component.sectionheader.titleFontWeight:
+    light: "600"
+  component.button.fontWeight:
+    light: "500"
+  component.button.borderRadius:
+    light: 999px
+  component.button.solidBoxShadow:
+    light: none
+  component.button.solidHoverBoxShadow:
+    light: none
+  component.datagrid.borderColor:
+    light: $.component.layout.borderColor
+    dark: $.component.layout.borderColor
+  component.datagrid.borderWidth:
+    light: 0px
+  component.datagrid.boxShadow:
+    light: 0 1px 2px 0 rgb(28 25 23 / 0.035)
+    dark: 0 1px 2px 0 rgb(0 0 0 / 0.2)
+  component.datagrid.header.background:
+    light: "#fcfaf6"
+    dark: "#282421"
+  component.datagrid.header.borderColor:
+    light: $.component.layout.borderColor
+    dark: $.component.layout.borderColor
+  component.datagrid.header.fontSize:
+    light: $.fontSize.xs
+  component.datagrid.row.borderColor:
+    light: "#efece6"
+    dark: "#332e2a"
+  component.tag.borderRadius:
+    light: 999px
+  component.input.borderRadius:
+    light: $.borderRadius.md
+  component.input.default.border:
+    light: "#d2ccc4"
+    dark: "#49433d"
+  component.input.disabled.background:
+    light: $.color.secondary.main
+    dark: $.color.secondary.main
+  component.input.label.color:
+    light: "#49433d"
+    dark: "#d6d1ca"
+  component.input.label.fontSize:
+    light: $.fontSize.sm
+  component.input.label.fontWeight:
+    light: "600"
+  component.appshelllayout.background:
+    light: "#f8f6f2"
+    dark: "#141210"
+  component.appshelllayout.sidebarPadding:
+    light: 0.75rem
+  component.appshelllayout.pagePadding:
+    light: 1.5rem
+  component.appshelllayout.tabletPagePadding:
+    light: 1rem
+  component.appshelllayout.mobilePagePadding:
+    light: 0.75rem
+  component.page.paddingHorizontal:
+    light: 0px
+  component.pageheader.background:
+    light: transparent
+  component.pageheader.borderWidth:
+    light: 0px
+  component.pageheader.marginTop:
+    light: 0.5rem
+  component.pageheader.marginBottom:
+    light: 0.5rem
+  component.pageheader.titleFontSize:
+    light: 1.5rem
+  component.pageheader.titleFontWeight:
+    light: "700"
+  component.layout.borderColor:
+    light: "#e6e1d9"
+    dark: "#3a3530"
+  component.layout.borderRadius:
+    light: $.borderRadius.lg
+  component.layout.surface.background:
+    light: $.surface.primary.main
+    dark: $.surface.primary.main
+  component.layout.borderWidth:
+    light: 0px
+  component.layout.surface.boxShadow:
+    light: 0 1px 2px 0 rgb(28 25 23 / 0.035)
+    dark: 0 1px 2px 0 rgb(0 0 0 / 0.2)
+  component.appmenu.item.active.color:
+    light: $.navigation.primaryText
+    dark: $.navigation.primaryText
+  component.appmenu.item.fontSize:
+    light: $.fontSize.md
+  component.appmenu.item.borderRadius:
+    light: $.borderRadius.md
+  component.appmenu.item.paddingVertical:
+    light: 0.5rem
+  component.appmenu.expandedItem.normal.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedItem.hover.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedSubmenu.background:
+    light: transparent
+  component.appmenu.expandedSubmenu.borderLeft:
+    light: 0px
+  component.appmenu.expandedSubitem.normal.color:
+    light: $.navigation.secondaryText
+  component.appmenu.expandedSubitem.normal.background:
+    light: transparent
+  component.appmenu.expandedSubitem.hover.color:
+    light: $.navigation.primaryText
+  component.appmenu.expandedSubitem.hover.background:
+    light: $.navigation.hoverBackground
+  component.appmenu.expandedSubitem.active.color:
+    light: $.navigation.primaryText
+    dark: $.navigation.primaryText
+  component.appmenu.section.color:
+    light: $.navigation.secondaryText
+  component.appmenu.section.fontSize:
+    light: $.fontSize.xs
+  component.card.borderColor:
+    light: $.component.layout.borderColor
+    dark: $.component.layout.borderColor
+  component.card.borderWidth:
+    light: 0px
+  component.card.padding:
+    light: 1.5rem
+  color.primary.lightest:
+    light: "#fff0e2"
+    dark: "#302219"
+  color.primary.light:
+    light: "#ffbb86"
+    dark: "#943c11"
+  color.primary.main:
+    light: "#c44004"
+    dark: "#ff802e"
+  color.primary.dark:
+    light: "#a93504"
+    dark: "#ff9a54"
+  color.primary.darkest:
+    light: "#752b0c"
+    dark: "#ffdab9"
+  color.primary.contrastText:
+    light: "#ffffff"
+    dark: "#1c1917"
+  component.datagrid.background:
+    light: $.surface.primary.main
+    dark: $.surface.primary.main
+  component.datagrid.borderRadius:
+    light: $.borderRadius.lg
+  component.datagrid.toolbar.borderRadius:
+    light: $.borderRadius.lg
+  component.datagrid.toolbar.background:
+    light: transparent
+  component.datagrid.toolbar.borderColor:
+    light: $.component.datagrid.row.borderColor
+    dark: $.component.datagrid.row.borderColor
+  component.datagrid.footer.background:
+    light: transparent
+  component.datagrid.footer.borderColor:
+    light: $.component.datagrid.row.borderColor
+    dark: $.component.datagrid.row.borderColor
+  component.datagrid.row.hoverBackground:
+    light: "#fcfaf6"
+    dark: "#2e2925"
+  component.datagrid.row.selectedBackground:
+    light: $.color.primary.lightest
+    dark: $.color.primary.lightest
+  component.datagrid.row.selectedMarkerColor:
+    light: $.color.primary.main
+  component.card.background:
+    light: $.surface.primary.main
+    dark: $.surface.primary.main
+  component.card.borderRadius:
+    light: $.borderRadius.lg
+  component.card.boxShadow:
+    light: 0 1px 2px 0 rgb(28 25 23 / 0.035)
+    dark: 0 1px 2px 0 rgb(0 0 0 / 0.2)
+  surface.primary.main:
+    light: "#ffffff"
+    dark: "#211e1b"
+  component.input.default.background:
+    light: "#ffffff"
+    dark: "#191613"
+  component.appshelllayout.panel.borderWidth:
+    light: 0px
+  component.appshelllayout.panel.boxShadow:
+    light: none

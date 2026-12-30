@@ -1,0 +1,18 @@
+title:
+  text: Discard
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && TimeLogDescriptions.CanEdit(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+      var text = TimeLogDescriptions.Discard(db, ctx, model.Proposal);
+      db.SaveChanges();
+      return new CommandResult(true, text);
+  }
+model:
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: TimeLogProposal

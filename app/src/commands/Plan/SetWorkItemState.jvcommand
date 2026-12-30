@@ -1,0 +1,75 @@
+title:
+  text: Change state
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && WorkItems.IsWork(model.Task) && (WorkItems.CanUpdate(db, ctx, model.Task) || (Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Task))) && (model.WaitingForItem == null || Scope.InCurrentTenant(db, ctx, model.WaitingForItem)) && (model.WaitingForCompany == null || Scope.InCurrentTenant(db, ctx, model.WaitingForCompany)) && (model.WaitingForEmployee == null || Scope.Employees(db, ctx, db.EmployeeSet).Any(e => e.Id == model.WaitingForEmployee.Id))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var w = model.Task;
+      WorkItems.SetState(db, ctx, w, model.State, model.Note);
+      if (model.State == WorkItemState.WAITING)
+      {
+          w.WaitingKind = model.WaitingKind;
+          w.WaitingUntil = model.WaitingUntil;
+          w.WaitingForEmployee = model.WaitingForEmployee;
+          w.WaitingForCompany = model.WaitingForCompany;
+          w.WaitingForItem = model.WaitingForItem;
+          if (!string.IsNullOrWhiteSpace(model.WaitingNote)) w.WaitingNote = model.WaitingNote.Trim();
+      }
+      return PersonalTasks.Back(model.Back, $"{w.Code} {w.Name}: {w.State.Name}.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+    - type: String
+      name: Note
+      stringKind: Multiline
+      defaultLabel:
+        text: Status note (required to cancel)
+    - type: DateTime
+      name: WaitingUntil
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Waiting until
+    - type: String
+      name: WaitingNote
+      defaultLabel:
+        text: Waiting for (text)
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: Codebook
+      name: State
+      defaultLabel:
+        text: State
+      codebook: WorkItemState
+      defaultCodebookEntry: IN_PROGRESS
+    - type: Codebook
+      name: WaitingKind
+      defaultLabel:
+        text: Waiting for
+      codebook: WaitingKind
+      defaultCodebookEntry: NONE
+    - type: DirectNullable
+      name: WaitingForEmployee
+      defaultLabel:
+        text: Waiting for (person)
+      entity: Employee
+    - type: DirectNullable
+      name: WaitingForCompany
+      defaultLabel:
+        text: Waiting for (company)
+      entity: Company
+    - type: DirectNullable
+      name: WaitingForItem
+      defaultLabel:
+        text: Waiting for (task)
+      entity: WorkItem

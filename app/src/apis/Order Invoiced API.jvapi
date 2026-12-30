@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Order Invoiced API
+    endpointName: order-invoiced-api
+    command: OrderInvoicedAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

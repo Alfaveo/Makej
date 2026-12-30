@@ -1,0 +1,40 @@
+id: a4e45b12-7be5-4235-b3f2-4e085192fa54
+displayName: Contact Role
+displayNamePlural: Contact Roles
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 44f654c4-54a4-4b45-9eb4-d7d055bcc215
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+entries:
+  - id: fef38f1e-7404-45f3-881b-7b1497fa19c8
+    code: BILLING
+    Name:
+      text: Billing
+  - id: 50d0b72c-0464-4fac-9f7c-96a85dad91be
+    code: SIGNATURE
+    Name:
+      text: Signature
+  - id: c080d9f3-e709-4e85-9a4a-0545ebc2c978
+    code: TECH
+    Name:
+      text: Technical
+  - id: 70825f8a-7405-42b6-b266-8311f913ef10
+    code: PRODUCT
+    Name:
+      text: Product Owner
+  - id: 47838a35-cff7-4252-8da3-4f18f29a06aa
+    code: SALES
+    Name:
+      text: Sales
+  - id: 79b48009-a95d-4bf4-a627-34c73f1a0127
+    code: DEFAULT
+    Name:
+      text: Default
+  - id: d319f7d8-a178-4f48-8101-cebca611dc17
+    code: TEST
+    Name:
+      text: Testing

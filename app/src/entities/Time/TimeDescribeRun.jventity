@@ -1,0 +1,83 @@
+id: 2c2e63d7-13f4-467a-82ac-2f5c1af984eb
+displayName:
+  text: Time log description run
+displayNamePlural:
+  text: Time log description runs
+display: (item) => item.State
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 4ae92667-2673-40a9-b376-2c44df7e9c81
+    type: String
+    name: State
+    defaultLabel:
+      text: State
+  - id: 7bbba107-8d6d-4429-863b-8b914f4a7222
+    type: String
+    name: Message
+    stringKind: Multiline
+    defaultLabel:
+      text: Message
+  - id: 941ccda5-372a-4565-ae6b-b0781382c34f
+    type: String
+    name: Facts
+    stringKind: Multiline
+    defaultLabel:
+      text: Facts sent to the AI
+  - id: 178b4179-20b0-4ef6-b767-a600f24c914e
+    type: String
+    name: Language
+    defaultLabel:
+      text: Language
+  - id: 9d3380c5-0847-450c-974f-33841985d0a8
+    type: DateTime
+    name: QueuedAt
+    nullable: true
+    defaultLabel:
+      text: Requested
+  - id: c6e3c967-3baf-449a-a5d4-4dce931bd37b
+    type: DateTime
+    name: GeneratedAt
+    nullable: true
+    defaultLabel:
+      text: Generated
+  - id: ccf1ebc3-dab1-4605-97c4-0d0eeee290d5
+    type: Long
+    name: Total
+    nullable: true
+    defaultLabel:
+      text: Logs in the run
+  - id: 243d61cf-51b1-4965-a4ec-a298fa2389c5
+    type: Long
+    name: Processed
+    nullable: true
+    defaultLabel:
+      text: Processed
+  - id: 3a2327e3-b747-41af-900b-6998d64b0afb
+    type: DateTime
+    name: ProgressAt
+    nullable: true
+    defaultLabel:
+      text: Last progress
+references:
+  - id: bbc8f331-87f8-4186-8eca-f1d8de842ef3
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Person
+    entity: Employee
+  - id: ae685ef8-afa6-4593-a61b-de847d04f6da
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 541618f0-1f67-4912-b2a1-21f2ef66f190
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog

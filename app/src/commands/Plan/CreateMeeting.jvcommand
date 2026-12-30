@@ -1,0 +1,56 @@
+title:
+  text: New meeting
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => MeetingsOverview.CanCreate(db, ctx)
+      && MeetingFlow.CanCreate(db, ctx, MeetingFlow.ProjectsOf(model.Projects, null))
+      && (model.Projects == null || model.Projects.All(c => Scope.CanView(db, ctx, c)))
+      && (model.Participants == null || model.Participants.All(p => Scope.Employees(db, ctx, db.EmployeeSet).Any(e => e.Id == p.Id)))
+      && (model.Case == null || Scope.CanView(db, ctx, model.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var r = MeetingFlow.Create(db, ctx, MeetingFlow.ProjectsOf(model.Projects, null), model.Name, model.Date, model.Participants, model.Transcript, model.Audio);
+      return new RedirectResult(App.Urls.Pages.Meeting_detail.Generate(r.Meeting), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+    - type: DateTime
+      name: Date
+      nullable: true
+      defaultLabel:
+        text: Date
+    - type: Document
+      name: Audio
+      defaultLabel:
+        text: Recording (audio)
+    - type: String
+      name: Transcript
+      stringKind: Multiline
+      defaultLabel:
+        text: Transcript or notes
+    - type: Bool
+      name: FromProject
+      defaultLabel:
+        text: Opened from the project
+  references:
+    - type: DirectNullable
+      name: Case
+      entity: Case
+      defaultLabel:
+        text: Project
+    - type: EntityManyToMany
+      name: Projects
+      entity: Case
+      defaultLabel:
+        text: Projects
+    - type: EntityManyToMany
+      name: Participants
+      entity: Employee
+      defaultLabel:
+        text: Participants

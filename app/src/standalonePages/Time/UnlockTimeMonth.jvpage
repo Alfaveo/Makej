@@ -1,0 +1,25 @@
+command: UnlockTimeMonth
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Unlock the month
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Unlock
+        icon: Edit
+  - type: Stack
+    elements:
+      - type: Text
+        content: (model, db, ctx) => MonthClose.UnlockText(db, ctx, model.Month)
+      - type: Field
+        property: Reason
+        validators:
+          - message:
+              text: Say why the month is unlocked.
+            severity: Error
+            when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

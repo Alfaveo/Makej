@@ -1,0 +1,104 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Your name
+    - type: String
+      name: Reason
+      stringKind: Plain
+      defaultLabel:
+        text: Why do you decline?
+  references:
+    - type: Direct
+      name: Project
+      entity: Case
+    - type: DirectNullable
+      name: Approval
+      entity: ProductApproval
+address: standalone/estimate-approval
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => model.Approval != null ? "Product approval" : "Estimate approval"'
+  - type: Stack
+    elements:
+      - type: Stack
+        visible: (model, db, ctx) => model.Approval == null
+        elements:
+          - type: HtmlBox
+            htmlContent: '(model, db, ctx) => model.Approval == null ? PublicPortal.ApprovalHtml(db, ctx, model.Project, model.Token) : ""'
+      - type: Stack
+        visible: (model, db, ctx) => model.Approval != null
+        elements:
+          - type: HtmlBox
+            htmlContent: '(model, db, ctx) => model.Approval == null ? "" : ProductApprovals.IsOf(model.Approval, model.Project) ? ProductApprovals.Html(db, model.Approval, model.Token) : PublicPortal.InvalidHtml()'
+  - type: PageView
+    visible: (model, db, ctx) => model.Approval == null && PublicPortal.CanApprove(db, ctx, model.Project, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              label: (model, db, ctx) => "Your name"
+              property: Name
+            - type: Button
+              action: ExecuteCommand
+              style: Primary
+              command: PortalApprove
+              label: (model, db, ctx) => "Approve"
+              parameters:
+                Project: (model, db, ctx) => model.Project
+                Token: (model, db, ctx) => model.Token
+                Name: (model, db, ctx) => model.Name
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              label: (model, db, ctx) => "Why do you decline? (only when declining)"
+              property: Reason
+            - type: Button
+              action: ExecuteCommand
+              style: Normal
+              command: PortalDecline
+              label: (model, db, ctx) => "Decline"
+              parameters:
+                Project: (model, db, ctx) => model.Project
+                Token: (model, db, ctx) => model.Token
+                Reason: (model, db, ctx) => model.Reason
+              invokeMode: ExecuteWithoutValidation
+  - type: PageView
+    visible: (model, db, ctx) => ProductApprovals.IsOf(model.Approval, model.Project) && ProductApprovals.CanAnswer(db, model.Approval, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              label: (model, db, ctx) => "Your name"
+              property: Name
+            - type: Button
+              action: ExecuteCommand
+              style: Primary
+              command: ProductApprovalAgree
+              label: (model, db, ctx) => "I agree"
+              parameters:
+                Approval: (model, db, ctx) => model.Approval
+                Token: (model, db, ctx) => model.Token
+                Name: (model, db, ctx) => model.Name
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              label: (model, db, ctx) => "Why do you reject it? (only when rejecting)"
+              property: Reason
+            - type: Button
+              action: ExecuteCommand
+              style: Normal
+              command: ProductApprovalReject
+              label: (model, db, ctx) => "I reject"
+              parameters:
+                Approval: (model, db, ctx) => model.Approval
+                Token: (model, db, ctx) => model.Token
+                Name: (model, db, ctx) => model.Name
+                Reason: (model, db, ctx) => model.Reason
+              invokeMode: ExecuteWithoutValidation
+publicAddress: approval
+publicAccessTechnicalUser: Public
+modalWindowSize: Medium

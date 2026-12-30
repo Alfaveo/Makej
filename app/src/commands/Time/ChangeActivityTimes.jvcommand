@@ -1,0 +1,45 @@
+title:
+  text: Change the times of a time log
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity) && ActivityRules.CanEdit(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+      var a = model.Entity;
+      var whyNot = ActivityRules.WhyNotEdit(db, ctx, a);
+      if (whyNot != null) throw new BusinessException(whyNot);
+      if (a.ActivityStatus == ActivityStatus.START)
+          throw new BusinessException("The time log is running: stop it first.");
+      var from = model.From ?? a.DateStart;
+      var to = model.To ?? a.DateStop;
+      if (to <= from)
+          throw new BusinessException("The end must be after the start.");
+      if (MonthClose.LockedAt(db, Scope.TenantOf(db, a), from, to))
+          throw new BusinessException("The month is closed; time cannot be moved into it.");
+      a.DateStart = from;
+      a.DateStop = to;
+      a.Hours = MonthClose.HoursBetween(from, to);
+      a.Week = Utils.GetWeekNumber(from);
+      if (a.Case != null) WorkItemInbox.RecomputeHours(db, a.Case);
+      return new CommandResult(true, $"Time log changed: {a.Hours:0.##} h.");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateAndTime
+      nullable: true
+      defaultLabel:
+        text: From
+    - type: DateTime
+      name: To
+      dateTimeKind: DateAndTime
+      nullable: true
+      defaultLabel:
+        text: To
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Time log
+      entity: Activity

@@ -1,0 +1,57 @@
+id: 968af67e-bf82-4d1d-bd42-564c3fc41c12
+displayName:
+  text: Readiness check
+displayNamePlural:
+  text: Readiness checks
+display: (item) => item.Item
+icon: CheckSquare
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: fb1a7a2e-5383-47d0-bbda-8e8a2a09d644
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: c016aa8c-908e-4d8b-b01c-58ef980327a8
+    type: String
+    name: Area
+    defaultLabel:
+      text: Area
+  - id: a6d25f02-d739-45a6-9b26-2014fa8df95f
+    type: String
+    name: Item
+    defaultLabel:
+      text: Check
+  - id: 67c9aff0-e2ce-451c-85e3-570fc9a6211b
+    type: String
+    name: State
+    defaultLabel:
+      text: State
+  - id: 3d76e4e0-fb20-41fd-9050-905bda5e19db
+    type: Bool
+    name: Blocking
+    defaultLabel:
+      text: Blocking
+  - id: ef62c61a-c6c3-4669-9cb4-ca05fb822d41
+    type: String
+    name: Detail
+    stringKind: Multiline
+    defaultLabel:
+      text: Explanation
+  - id: 94a78245-8bb1-4871-af3e-16e9a463fa28
+    type: String
+    name: Where
+    defaultLabel:
+      text: Where to fix
+  - id: b91b3bcf-05d1-453f-a54c-fbcb0336f24f
+    type: String
+    name: Fix
+    defaultLabel:
+      text: Fix action
+  - id: a310c34a-8f44-499e-b9dc-b4074bb90dab
+    type: String
+    name: Arg
+    defaultLabel:
+      text: Fix argument

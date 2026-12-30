@@ -1,0 +1,18 @@
+command: SavePersonNote
+elements:
+  - type: PageHeader
+    title:
+      text: My private notes
+    subtitle: '(model, db, ctx) => model.Person == null ? "" : model.Person.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Text
+    height: 320px
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Person == null || Scope.CanViewEmployee(db, ctx, model.Person)

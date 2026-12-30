@@ -1,0 +1,26 @@
+title:
+  text: Helpdesk mailbox check
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = MailboxReader.Poll(db, DateTime.Now);
+      return new CommandResult(true, result);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 0
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 30
+      - 35
+      - 40
+      - 45
+      - 50
+      - 55

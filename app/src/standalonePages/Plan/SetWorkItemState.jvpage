@@ -1,0 +1,56 @@
+command: SetWorkItemState
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Change state
+    subtitle: (model, db, ctx) => FormsUi.StateSubtitle(FormsUi.Seen(db, ctx, model.Task))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: State
+    label: ""
+    options: (model, db, ctx) => WorkItems.StatesInOrder()
+    value: "(model, db, ctx) => model.Task == null || model.Task.State == WorkItemState.WAITING || model.Task.State == WorkItemState.DONE || model.Task.State == WorkItemState.DISMISSED ? WorkItemState.IN_PROGRESS : model.Task.State"
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: WaitingKind
+          visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING
+      - - type: Field
+          property: WaitingUntil
+          visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING
+  - type: Field
+    property: WaitingForEmployee
+    visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING && model.WaitingKind == WaitingKind.PERSON
+    options: (model, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet).OrderBy(e => e.Name)
+  - type: Field
+    property: WaitingForCompany
+    visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING && (model.WaitingKind == WaitingKind.SUPPLIER || model.WaitingKind == WaitingKind.CUSTOMER)
+    options: (model, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+  - type: Field
+    property: WaitingForItem
+    visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING && model.WaitingKind == WaitingKind.TASK
+    options: |-
+      (model, db, ctx) => FormsUi.Seen(db, ctx, model.Task) == null || model.Task.Case == null ? db.WorkItemSet.Where(w => false)
+          : db.WorkItemSet.Where(w => w.Case.Id == model.Task.Case.Id && w.Kind == WorkItemKind.WORK && w.Id != model.Task.Id).OrderBy(w => w.Code)
+  - type: Field
+    property: WaitingNote
+    visible: (model, db, ctx) => string.IsNullOrEmpty(model.Back) && model.State == WorkItemState.WAITING
+  - type: Field
+    property: Note
+    label:
+      text: Note
+    defaultRows: 2
+    validators:
+      - message:
+          text: Write why the task is canceled
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Note)
+        applicable: (model, db, ctx) => model.State == WorkItemState.DISMISSED
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

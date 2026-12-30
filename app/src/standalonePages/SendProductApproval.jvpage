@@ -1,0 +1,39 @@
+command: SendProductApproval
+elements:
+  - type: PageHeader
+    title:
+      text: Send for product approval
+    subtitle: '(model, db, ctx) => model.Project == null ? "" : model.Project.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        enabled: (model, db, ctx) => ProductApprovals.CanSend(db, ctx, model.Project) && ProductApprovals.HasContent(model.Project)
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: Text
+    visible: (model, db, ctx) => model.Project != null && model.Project.Status != CaseStatus.NEW
+    style: Important
+    content:
+      text: The product approval can be sent only for a project in the state New.
+  - type: Text
+    visible: (model, db, ctx) => model.Project != null && !ProductApprovals.HasContent(model.Project)
+    style: Important
+    content:
+      text: The project has neither a Summary nor a Request - fill them in on the project first.
+  - type: Field
+    property: Contact
+    options: (model, db, ctx) => ProductApprovals.Recipients(db, ctx, model.Project)
+    value: (model, db, ctx) => ProductApprovals.DefaultContact(db, model.Project)
+  - type: Field
+    property: Text
+    label:
+      text: Note (optional)
+  - type: Field
+    property: Preview
+    visible: (model, db, ctx) => model.Project != null && ProductApprovals.HasContent(model.Project)
+    enabled: false
+    value: (model, db, ctx) => ProductApprovals.PreviewMarkdown(model.Project, model.Text)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Project == null || Scope.CanView(db, ctx, model.Project)

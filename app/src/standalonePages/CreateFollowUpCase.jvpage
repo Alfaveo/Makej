@@ -1,0 +1,20 @@
+command: CreateFollowUpCase
+elements:
+  - type: PageHeader
+    title:
+      text: Create follow-up project
+    subtitle: '(model, db, ctx) => FormsUi.Seen(db, ctx, model.Project) == null ? "" : FormsUi.Seen(db, ctx, model.Project).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+        icon: Create
+  - type: Field
+    property: Name
+  - type: Field
+    property: EstimatedHours
+    rightAddon: h
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

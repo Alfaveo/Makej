@@ -1,0 +1,24 @@
+title:
+  text: Apply to memory
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && Scope.CanView(db, ctx, model.Proposal) && ProposalWindow.CanDecide(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+      MorningOverview.Forget(ctx);
+      var msg = AssistantMemory.RouteProposal(db, ctx, model.Proposal, model.Target);
+      db.SaveChanges();
+      return new CommandResult(true, msg);
+  }
+model:
+  attributes:
+    - type: String
+      name: Target
+      defaultLabel:
+        text: Target
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: Proposal

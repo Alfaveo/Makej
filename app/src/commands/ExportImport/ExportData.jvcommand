@@ -1,0 +1,23 @@
+title:
+  text: Export data
+resultType: DocumentResult
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !Access.Can(ctx, db, Permission.ConfigImport)) throw new BusinessException("Manager only.");
+
+      var now = DateTime.Now;
+      var filter = new DataExportFilter { Projects = !model.WithoutProjects, ClosedProjects = model.ClosedProjects };
+      var yaml = DataExport.Yaml(db, ctx, filter, now, out var dto);
+      return new DocumentResult(YamlIo.FileName("makej-data", now), YamlIo.Bytes(yaml), "Exported: " + DataExport.Summary(dto) + ".");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: WithoutProjects
+      defaultLabel:
+        text: Without projects
+    - type: Bool
+      name: ClosedProjects
+      defaultLabel:
+        text: Closed projects too

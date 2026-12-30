@@ -1,0 +1,27 @@
+title:
+  text: Remove my tag
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && model.Tag != null && Scope.CanView(db, ctx, model.Task) && PersonalTasks.CanMark(db, ctx, model.Task) && PersonalTasks.IsMine(db, ctx, model.Tag)
+code: |-
+  (model, db, ctx) =>
+  {
+      PersonalTasks.RemoveTag(db, ctx, model.Task, model.Tag);
+      return PersonalTasks.Back(model.Back, "Tag removed.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: Direct
+      name: Tag
+      entity: PersonalTag
+      defaultLabel:
+        text: My tag

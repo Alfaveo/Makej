@@ -1,0 +1,13 @@
+title:
+  text: Daily activity report
+code: |-
+  (model, db, ctx) =>
+  {
+
+      CustomerReports.SendDailyActivity(db, null, DateTime.Today);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - 22:30

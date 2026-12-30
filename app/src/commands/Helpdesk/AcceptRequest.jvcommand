@@ -1,0 +1,18 @@
+title:
+  text: Accept
+resultType: Any
+executeCondition: (model, db, ctx) => model.Request != null && Scope.CanView(db, ctx, model.Request) && Requests.CanDecide(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Request.State != RequestState.NEW) throw new BusinessException("The request is decided already.");
+      var done = Requests.Accept(db, ctx, model.Request);
+      return new CommandResult(true, done);
+  }
+model:
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request

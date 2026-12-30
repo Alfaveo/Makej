@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Helpdesk Request API
+    endpointName: helpdesk-request
+    command: HelpdeskRequestAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

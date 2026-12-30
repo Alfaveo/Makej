@@ -1,0 +1,15 @@
+id: 143f61c0-cad7-412a-a301-1f27b1e8d719
+displayName: Language
+displayNamePlural: Languages
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 1f16557d-8b51-440c-9599-a4b3fa644899
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: eee15927-c390-4a12-a193-f22efd404dbe
+    code: ENGLISH
+    Name:
+      text: English

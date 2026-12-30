@@ -1,0 +1,90 @@
+@namespace AppTemplates
+@model CustomerReports.DailyModel
+
+@{
+    var m = Model;
+}
+
+<!DOCTYPE html>
+<html lang="@(m.Czech ? "en" : "en")">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@m.Title</title>
+    <style>
+        body {
+            background-color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            max-width: 19cm;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h1 { font-size: 24px; margin-bottom: 4px; }
+        h2 { font-size: 16px; font-weight: normal; margin-top: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 8px;
+            border: 1px solid #dddddd;
+            text-align: left;
+        }
+
+        th { background-color: #f2f2f2; }
+        td.num, th.num { text-align: right; white-space: nowrap; }
+        td.nodesc { color: #777777; font-style: italic; }
+        tfoot td { font-weight: bold; }
+        .footer { color: #777777; font-size: 9pt; }
+    </style>
+</head>
+<body>
+
+    <h1>@m.Title – @m.Customer</h1>
+    <h2>@m.DayText · @m.TotalLabel: @m.H(m.TotalHours) h</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>@m.ColActivity</th>
+                <th>@m.ColProject</th>
+                <th class="num">@m.ColHours</th>
+                <th>@m.ColEmployee</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in m.Rows)
+            {
+                <tr>
+                    @if (row.WithoutDescription)
+                    {
+                        <td class="nodesc">@m.NoDescriptionText</td>
+                    }
+                    else
+                    {
+                        <td>@row.Description</td>
+                    }
+                    <td>@row.Project</td>
+                    <td class="num">@m.H(row.Hours)</td>
+                    <td>@row.Employee</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="2">@m.TotalLabel</td>
+                <td class="num">@m.H(m.TotalHours)</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p class="footer">@m.Footer<br>@m.Sender</p>
+
+</body>
+</html>

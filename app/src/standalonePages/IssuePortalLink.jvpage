@@ -1,0 +1,25 @@
+command: IssuePortalLink
+elements:
+  - type: PageHeader
+    title:
+      text: Issue support page link
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Issue the link
+        icon: ExternalLink
+  - type: Stack
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Application
+              options: (model, db, ctx) => Scope.Applications(db, ctx, db.ProductSet)
+            - type: Field
+              property: Name
+          - - type: Field
+              property: DaysValid
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

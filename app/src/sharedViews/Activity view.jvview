@@ -1,0 +1,98 @@
+entity: Activity
+elements:
+  - type: Box
+    visible: (activity, db, ctx) => MyDayFocus.Full(db, ctx)
+    elements:
+      - type: Field
+        property: Name
+        label:
+          text: Description
+        validators:
+          - message:
+              text: Can't be empty
+            severity: Error
+            when: (activity, db, ctx) => !String.IsNullOrEmpty(activity.Name)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Case
+              options: (activity, db, ctx) => MyDayAlfa.LogProjects(db, ctx, activity)
+              enabled: (activity, db, ctx) => DbHelper.CanEditActivity(db, ctx, activity)
+          - - type: Field
+              property: WorkItem
+              options: (activity, db, ctx) => MyDayAlfa.LogTasks(db, ctx, activity)
+              optionLabel: (w) => ((w.Code ?? "") + " " + (w.Name ?? "")).Trim()
+              enabled: (activity, db, ctx) => DbHelper.CanEditActivity(db, ctx, activity)
+              value: (activity, db, ctx) => MyDayAlfa.LogTask(activity)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DateStart
+              label:
+                text: From
+          - - type: Field
+              property: DateStop
+              label:
+                text: To
+      - type: Field
+        property: Hours
+        visible: false
+        value: (activity, db, ctx) => MonthClose.HoursBetween(activity.DateStart, activity.DateStop)
+      - type: Field
+        property: Company
+        visible: false
+        options: (activity, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+        value: "(activity, db, ctx) => activity.Case != null && activity.Case.Company != null ? activity.Case.Company : activity.Company"
+      - type: Field
+        property: Product
+        visible: false
+        options: (activity, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, activity.Company)
+        value: "(activity, db, ctx) => activity.Case != null ? activity.Case.Product : activity.Product"
+  - type: Box
+    visible: (activity, db, ctx) => !MyDayFocus.Full(db, ctx)
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: Field
+        property: Name
+        validators:
+          - message:
+              text: Can't be empty
+            severity: Error
+            when: (activity, db, ctx) => !String.IsNullOrEmpty(activity.Name)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Company
+              options: (activity, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+              enabled: (activity, db, ctx) => Access.IsManager(db, ctx)
+            - type: Field
+              property: Product
+              options: (activity, db, ctx) =>Scope.CompanyApplications(db, ctx, db.ProductSet, activity.Company)
+              enabled: (activity, db, ctx) => DbHelper.CanEditActivity(db, ctx, activity)
+            - type: Field
+              property: Case
+              options: (activity, db, ctx) => Scope.ApplicationProjects(db, ctx, db.CaseSet, activity.Product)
+              enabled: (activity, db, ctx) => DbHelper.CanEditActivity(db, ctx, activity)
+            - type: Field
+              property: ProjectStatus
+              enabled: (activity, db, ctx) => Access.IsManager(db, ctx)
+          - - type: Field
+              property: DateStart
+            - type: Field
+              property: DateStop
+            - type: Field
+              property: Hours
+              enabled: false
+              rightAddon: h
+              value: (activity, db, ctx) => MonthClose.HoursBetween(activity.DateStart, activity.DateStop)
+            - type: Field
+              property: ActivityStatus
+              visible: (activity, db, ctx) =>  Access.IsManager(db, ctx)
+            - type: Field
+              property: Employee
+              options: (activity, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              visible: (activity, db, ctx) => Access.IsManager(db, ctx)
+              enabled: (activity, db, ctx) => Access.IsManager(db, ctx)

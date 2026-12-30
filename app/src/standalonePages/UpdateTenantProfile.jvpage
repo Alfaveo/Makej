@@ -1,0 +1,49 @@
+command: UpdateTenantProfile
+elements:
+  - type: PageHeader
+    title:
+      text: Edit tenant
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Name
+    value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.Name'
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: IdentificationNumber
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.IdentificationNumber'
+      - - type: Field
+          property: VatIdentificationNumber
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.VatIdentificationNumber'
+  - type: Field
+    property: BankAccount
+    visible: "(model, db, ctx) => (model.Tenant == null ? Access.Can(ctx, db, Permission.SecretsView) : Access.SeesSecretsOf(ctx, db, model.Tenant)) && TenantModules.OnCurrent(db, ctx, TenantModule.Billing)"
+    value: '(model, db, ctx) => model.Tenant == null || !Access.SeesSecretsOf(ctx, db, model.Tenant) ? "" : model.Tenant.BankAccount'
+  - type: SectionHeader
+    title:
+      text: Address
+  - type: Field
+    property: Street
+    value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.Street'
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: City
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.City'
+        - type: Field
+          property: Country
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.Country'
+      - - type: Field
+          property: PostalCode
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.PostalCode'
+        - type: Field
+          property: Language
+          value: (model, db, ctx) => TenantReadiness.LanguageOf(model.Tenant)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Tenant == null || Scope.CanManage(db, ctx, model.Tenant)

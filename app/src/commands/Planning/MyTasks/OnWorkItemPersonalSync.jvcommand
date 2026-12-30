@@ -1,0 +1,13 @@
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity == null) return;
+      PersonalTasks.TaskChanged(db, model.Entity);
+
+      Requests.OnTaskState(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem

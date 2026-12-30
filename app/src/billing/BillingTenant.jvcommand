@@ -1,0 +1,8 @@
+resultType: Any
+executeCondition: (m, db, ctx) => App.Features.SelfRegistration.IsEnabled && ctx.User.Id == App.Security.TechnicalUsers.Subscriptions.Id
+model:
+  attributes:
+    - name: Payload
+      type: String
+      stringKind: Multiline
+code: (m, db, ctx) => BillingTenantService.Execute(db, m.Payload)

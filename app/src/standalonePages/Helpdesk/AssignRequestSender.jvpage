@@ -1,0 +1,33 @@
+command: AssignRequestSender
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Request != null && Requests.CanDecide(db, ctx, model.Request)
+elements:
+  - type: PageHeader
+    title:
+      text: Assign to a customer
+    subtitle: (model, db, ctx) => Requests.From(model.Request)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Assign
+        icon: UserCircle
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Company
+          options: (model, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+          value: (model, db, ctx) => Requests.GuessedCompany(db, ctx, model.Request)
+          validators:
+            - message:
+                text: Choose the customer.
+              severity: Error
+              when: (model, db, ctx) => model.Company != null
+      - - type: Field
+          property: Product
+          options: (model, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, model.Company)
+          value: (model, db, ctx) => Requests.GuessedApplication(db, ctx, model.Request)
+  - type: Text
+    style: Quoted
+    content: '(model, db, ctx) => model.Request == null ? "" : ("The address " + model.Request.SenderEmail + " is saved as a contact of the customer.")'

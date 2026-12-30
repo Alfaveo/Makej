@@ -1,0 +1,21 @@
+title:
+  text: On task load changed
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = Load.RecomputeAfterChange(db, model.Entity, model.ChangedAt);
+      if (text != null) App.Log.Info("[Load] after a task change: " + text);
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: ChangedAt
+      defaultLabel:
+        text: Changed at
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

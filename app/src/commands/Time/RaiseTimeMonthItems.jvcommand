@@ -1,0 +1,19 @@
+title:
+  text: Raise the items now (test)
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MorningOverview.Forget(ctx);
+      return new CommandResult(true, MonthClose.RaiseNow(db, ctx, model.Month));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month

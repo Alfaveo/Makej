@@ -1,0 +1,22 @@
+title:
+  text: On absence saved
+code: |-
+  (model, db, ctx) =>
+  {
+      var v = model.Entity;
+      if (v == null) return;
+      if (!TenantContext.IsTechnical(ctx) && v.Employee != null && !Scope.CanViewEmployee(db, ctx, v.Employee)) return;
+      PeopleUi.ComputeAbsence(v, model.Created);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Created
+      defaultLabel:
+        text: Created
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Absence
+      entity: Vacation

@@ -1,0 +1,59 @@
+id: 52e7b782-0c68-4654-94e9-d2cce2ce92b6
+displayName: Tax Type
+displayNamePlural: Tax Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: e645c988-1c48-4bce-9084-1b9fa39737ed
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+  - type: String
+    id: f7a3ddb3-b80d-4dfa-9eed-e7e2fe4c4b22
+    name: CountryCode
+    stringKind: Plain
+    defaultLabel:
+      text: Country code
+  - type: Decimal
+    id: 1f1fa378-3b65-4a33-b8ea-5785e1e83222
+    name: Rate
+    defaultLabel:
+      text: Rate
+entries:
+  - id: c6dea596-d02f-4047-94a3-c7e34516d2c6
+    code: CZ_VAT_REDUCED
+    Name:
+      text: CZ reduced VAT rate 12%
+    CountryCode: CZ
+    Rate: "12.0"
+  - id: 9fc45617-bc04-4967-94f8-99201d0797df
+    code: CZ_VAT_STANDARD
+    Name:
+      text: CZ standard VAT rate 21%
+    CountryCode: CZ
+    Rate: "21.0"
+  - id: a44a7019-0ba2-4443-afb5-48fd1f682d26
+    code: DE_VAT_REDUCED
+    Name:
+      text: DE reduced VAT rate 7%
+    CountryCode: DE
+    Rate: "7.0"
+  - id: 51850f22-e07a-44e6-8bfb-8e71f7df4a04
+    code: DE_VAT_STANDARD
+    Name:
+      text: DE standard VAT rate 19%
+    CountryCode: DE
+    Rate: "19.0"
+  - id: 94a36489-a0bf-4dfe-ab9d-beb52fd8f1fb
+    code: NON_VAT
+    Name:
+      text: non-VAT 0%
+    CountryCode: ""
+    Rate: "0.0"
+  - id: 42ea51f0-b2d3-4a71-9fad-f5b4b7eaa075
+    code: UNKNOWN
+    Name:
+      text: Unknown
+    CountryCode: UNKNOWN
+    Rate: "0.0"

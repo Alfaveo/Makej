@@ -1,0 +1,34 @@
+entity: Company
+entityPage: Create
+address: company-create
+elements:
+  - type: PageHeader
+    title:
+      text: New company
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Company detail
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (customer, db, ctx) => !String.IsNullOrEmpty(customer.Name)
+            - type: Field
+              property: ICO
+            - type: Field
+              property: Relations
+              visible: (company, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+          - - type: Field
+              property: Country
+            - type: Field
+              property: BillingEmail
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

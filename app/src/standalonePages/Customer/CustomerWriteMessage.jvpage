@@ -1,0 +1,17 @@
+command: CustomerWriteMessage
+elements:
+  - type: PageHeader
+    title:
+      text: Write a message
+    subtitle: '(model, db, ctx) => model.Task != null ? CustomerAccess.TaskName(model.Task) : model.Project != null ? model.Project.Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: Field
+    property: Text
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => CustomerAccess.Is(db, ctx)

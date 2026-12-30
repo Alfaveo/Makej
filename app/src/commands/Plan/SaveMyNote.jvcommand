@@ -1,0 +1,25 @@
+title:
+  text: My notes
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Scope.CanView(db, ctx, model.Case) && PersonalNotes.CanWrite(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      PersonalNotes.Save(db, ctx, model.Case, model.Text);
+      db.SaveChanges();
+      return new CommandResult(true, "Notes saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: My notes (only you see them)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

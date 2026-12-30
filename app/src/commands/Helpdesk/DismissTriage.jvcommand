@@ -1,0 +1,16 @@
+title:
+  text: Dismiss
+resultType: Any
+executeCondition: (model, db, ctx) => model.Proposal != null && HelpdeskTriage.IsOpen(model.Proposal) && WorkItemInbox.IsDesk(db, ctx) && Scope.InCurrentTenant(db, ctx, model.Proposal)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, HelpdeskTriage.Dismiss(db, ctx, model.Proposal));
+  }
+model:
+  references:
+    - type: Direct
+      name: Proposal
+      defaultLabel:
+        text: Proposal
+      entity: TriageProposal

@@ -1,0 +1,39 @@
+entity: Case
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: EstimatedHoursDevelopment
+            - type: Field
+              property: EstimatedHoursAnalysis
+              value: (project, db, ctx) => project.EstimatedHoursDevelopment * 0.15m
+            - type: Field
+              property: EstimatedHoursCommunication
+              value: (project, db, ctx) => project.EstimatedHoursDevelopment * 0.1m
+          - - type: Field
+              property: EstimatedHoursTesting
+              value: (project, db, ctx) => project.EstimatedHoursDevelopment * 0.2m
+            - type: Field
+              property: EstimatedHoursBugFixing
+              value: (project, db, ctx) => project.EstimatedHoursDevelopment * 0.15m
+            - type: Field
+              label:
+                text: Total
+              property: EstimatedHours
+              value: "(project, db, ctx) => project.EstimatedHoursDevelopment + project.EstimatedHoursAnalysis + project.EstimatedHoursTesting + project.EstimatedHoursCommunication + project.EstimatedHoursBugFixing   "
+              validators:
+                - message:
+                    text: Can't be less or equal to zero
+                  severity: Warning
+                  when: (project, db, ctx) => project.EstimatedHours > 0.0m
+                - message:
+                    text: Project is too long, split it into more projects
+                  severity: Warning
+                  when: (project, db, ctx) => project.EstimatedHours < 100
+                  applicable: (project, db, ctx) => project.Status == CaseStatus.NEW

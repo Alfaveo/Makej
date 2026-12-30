@@ -1,0 +1,13 @@
+title:
+  text: Summarise the company (AI)
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx) && LeadBriefs.Show(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = LeadBriefs.Queue(db, ctx);
+      db.SaveChanges();
+      DayBriefs.Wake();
+      return new CommandResult(true, text);
+  }

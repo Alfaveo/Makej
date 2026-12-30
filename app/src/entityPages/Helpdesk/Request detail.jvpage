@@ -1,0 +1,339 @@
+entity: Request
+entityPage: Detail
+address: request
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Subject
+    subtitle: (item, db, ctx) => Requests.Subtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Task preview
+        openTarget: Modal
+        entity: (item, db, ctx) => item.Task
+        label:
+          text: Open the task
+        icon: TasksAlt
+        visible: (item, db, ctx) => item.Task != null
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Case detail
+        entity: (item, db, ctx) => item.Project
+        label:
+          text: Open the project
+        icon: ChartBar
+        visible: (item, db, ctx) => item.Project != null
+      - type: Button
+        action: OpenPage
+        style: Danger
+        page: RejectRequest
+        openTarget: Modal
+        label: '(item, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Cancel" : "Reject"'
+        icon: Delete
+        visible: (item, db, ctx) => item.State == RequestState.NEW && Requests.CanDecide(db, ctx, item)
+        parameters:
+          Request: (item, db, ctx) => item
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: DeferRequest
+        openTarget: Modal
+        label: '(item, db, ctx) => item.DeferredAt == null ? "Defer" : "Back to My day"'
+        icon: AlarmClock
+        visible: (item, db, ctx) => ProjectSettings.Shown(db, ctx) && item.State == RequestState.NEW && Requests.CanDecide(db, ctx, item)
+        parameters:
+          Request: (item, db, ctx) => item
+          Back: (item, db, ctx) => item.DeferredAt != null
+      - type: Button
+        action: ExecuteCommand
+        style: Success
+        command: AcceptRequest
+        invokeMode: ValidateAndSubmit
+        label:
+          text: Accept
+        icon: CheckCircle
+        visible: (item, db, ctx) => !ProjectSettings.Shown(db, ctx) && item.State == RequestState.NEW && Requests.CanDecide(db, ctx, item)
+        parameters:
+          Request: (item, db, ctx) => item
+      - type: Button
+        action: ExecuteCommand
+        style: Success
+        command: OpenConvertRequest
+        invokeMode: ValidateAndSubmit
+        label:
+          text: Convert
+        icon: CheckCircle
+        visible: (item, db, ctx) => ProjectSettings.Shown(db, ctx) && item.State == RequestState.NEW && Requests.CanDecide(db, ctx, item) && !Requests.IsUnknownSender(item)
+        parameters:
+          Request: (item, db, ctx) => item
+      - type: Button
+        action: Submit
+        style: Normal
+        label:
+          text: Save
+        icon: Save
+  - type: PageContent
+    elements:
+      - type: Text
+        style: Important
+        visible: (item, db, ctx) => Requests.Decision(item) != ""
+        content: (item, db, ctx) => Requests.Decision(item)
+      - type: Text
+        style: Important
+        visible: (item, db, ctx) => Requests.SalesNote(item) != ""
+        content: (item, db, ctx) => Requests.SalesNote(item)
+      - type: SectionHeader
+        title:
+          text: What the customer wrote
+      - type: Text
+        style: Quoted
+        content: '(item, db, ctx) => string.IsNullOrWhiteSpace(item.Text) ? "No text." : item.Text'
+      - type: PageView
+        visible: (item, db, ctx) => Requests.ShowsUnknownSender(db, ctx, item)
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Unknown sender
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: AssignRequestSender
+                openTarget: Modal
+                label:
+                  text: Assign to a customer
+                icon: UserCircle
+                visible: (item, db, ctx) => Requests.CanDecide(db, ctx, item)
+                parameters:
+                  Request: (item, db, ctx) => item
+              - type: Button
+                action: ExecuteCommand
+                style: Link
+                command: SendRequestToSales
+                invokeMode: ExecuteWithoutValidation
+                label:
+                  text: Send to sales (Closeveo)
+                icon: ArrowRight
+                confirmationQuestion:
+                  text: Cancel the request as handed over to sales? Makej sends no lead - you enter it in Closeveo.
+                visible: (item, db, ctx) => Requests.CanDecide(db, ctx, item)
+                parameters:
+                  Request: (item, db, ctx) => item
+          - type: Text
+            style: Important
+            content: (item, db, ctx) => Requests.UnknownSenderText(item)
+      - type: PageView
+        visible: (item, db, ctx) => ProjectSettings.Shown(db, ctx) && item.State == RequestState.NEW
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Proposal
+            actions:
+              - type: Button
+                action: ExecuteCommand
+                style: Link
+                command: RequestTriageAgain
+                invokeMode: ExecuteWithoutValidation
+                label:
+                  text: Propose again
+                icon: Random
+                visible: (item, db, ctx) => HelpdeskTriage.CanRequestAgain(db, ctx, item)
+                parameters:
+                  Request: (item, db, ctx) => item
+          - type: Text
+            visible: (item, db, ctx) => HelpdeskTriage.RequestLine(db, item) != ""
+            content: (item, db, ctx) => HelpdeskTriage.RequestLine(db, item)
+          - type: Text
+            style: Important
+            visible: (item, db, ctx) => !Requests.IsUnknownSender(item) && Requests.ProposalLine(db, item) != ""
+            content: (item, db, ctx) => Requests.ProposalLine(db, item)
+          - type: Field
+            property: Summary
+            height: 100px
+          - type: ColumnLayout
+            visible: (item, db, ctx) => !Requests.IsUnknownSender(item)
+            columns:
+              - - type: Field
+                  property: Company
+                  label:
+                    text: Customer
+                  options: (item, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+              - - type: Field
+                  property: Product
+                  label:
+                    text: Product
+                  options: (item, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, item.Company)
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ProjectSource
+                  options: (item, db, ctx) => ProjectSettings.Sources(db, ctx, item.ProjectSource)
+                  validators:
+                    - message:
+                        text: Choose where the request comes from.
+                      severity: Error
+                      when: (item, db, ctx) => item.ProjectSource != null || !ProjectSettings.Sources(db, ctx).Any()
+              - - type: Field
+                  property: CustomerPriority
+          - type: Field
+            property: CustomerVisible
+          - type: Text
+            visible: (item, db, ctx) => item.DeferredAt != null
+            content: '(item, db, ctx) => "Deferred " + Lang.Stamp(item.DeferredAt) + (item.DeferredBy == null ? "" : " (" + item.DeferredBy.Name + ")")'
+            style: Quoted
+          - type: Field
+            property: DraftReply
+            defaultRows: 3
+          - type: Field
+            property: SendDraft
+            label:
+              text: Send the draft reply on Convert
+            visible: (item, db, ctx) => !Requests.IsUnknownSender(item)
+      - type: PageView
+        visible: (item, db, ctx) => !ProjectSettings.Shown(db, ctx) && item.State == RequestState.NEW
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Proposal
+            actions:
+              - type: Button
+                action: ExecuteCommand
+                style: Link
+                command: RequestTriageAgain
+                invokeMode: ExecuteWithoutValidation
+                label:
+                  text: Propose again
+                icon: Random
+                visible: (item, db, ctx) => HelpdeskTriage.CanRequestAgain(db, ctx, item)
+                parameters:
+                  Request: (item, db, ctx) => item
+          - type: Text
+            visible: (item, db, ctx) => HelpdeskTriage.RequestLine(db, item) != ""
+            content: (item, db, ctx) => HelpdeskTriage.RequestLine(db, item)
+          - type: Field
+            property: Subject
+            label:
+              text: Name of the task
+          - type: Field
+            property: Summary
+            height: 100px
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Company
+                  label:
+                    text: Customer
+                  options: (item, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+              - - type: Field
+                  property: Product
+                  label:
+                    text: Product
+                  options: (item, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, item.Company)
+                  validators:
+                    - message:
+                        text: Choose the product - the new project is created in it.
+                      severity: Error
+                      when: (item, db, ctx) => ProjectSettings.Shown(db, ctx) || !item.Large || item.Product != null || (item.Case != null && item.Case.Product != null)
+              - - type: Field
+                  property: Case
+                  options: (item, db, ctx) => Requests.Projects(db, ctx, item)
+                  validators:
+                    - message:
+                        text: Choose the project of the task.
+                      severity: Error
+                      when: (item, db, ctx) => ProjectSettings.Shown(db, ctx) || item.Large || item.Case != null
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Assignee
+                  options: (item, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              - - type: Field
+                  property: Due
+              - - type: Field
+                  property: Kind
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Large
+              - - type: Field
+                  property: SendDraft
+          - type: Field
+            property: DraftReply
+            defaultRows: 3
+      - type: SectionHeader
+        margin:
+          top: Md
+        title:
+          text: Messages
+        actions:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ReplyToCustomer
+            openTarget: Modal
+            label:
+              text: New message
+            icon: Envelope
+            visible: (item, db, ctx) => Requests.CanDecide(db, ctx, item)
+            parameters:
+              Project: (item, db, ctx) => Requests.ProjectOf(item)
+              Request: (item, db, ctx) => item
+              Task: "(item, db, ctx) => Requests.ProjectOf(item) == null ? null : item.Task"
+              To: (item, db, ctx) => CustomerComms.DefaultRecipient(db, Requests.ProjectOf(item), item)
+              Subject: (item, db, ctx) => "[" + item.Number + "] " + item.Subject
+              Message: (item, db, ctx) => Requests.DraftHtml(item)
+      - type: Text
+        style: Quoted
+        visible: (item, db, ctx) => !Requests.Messages(db, item).Any()
+        content:
+          text: No messages yet.
+      - type: DataGrid
+        entity: CaseMessage
+        clientEvaluation: true
+        displayMode: Compact
+        pageSize: 50
+        visible: (item, db, ctx) => Requests.Messages(db, item).Any()
+        dataSource: (item, db, ctx) => Requests.Messages(db, item)
+        columns:
+          - type: Entity
+            name: When
+            label:
+              text: When
+            value: (row, item, db, ctx) => row
+            display: (row, item, db, ctx) => Lang.Stamp(row.CreatedAt)
+            detailPage: Case message detail
+            openTarget: Modal
+            customSort: (row, item, db, ctx) => row.CreatedAt
+          - type: Text
+            name: From
+            label:
+              text: From
+            value: (row, item, db, ctx) => TaskPreview.MessageFrom(row)
+            sortable: false
+          - type: Text
+            name: Kind
+            label:
+              text: Type
+            value: (row, item, db, ctx) => HelpdeskOverview.MessageKind(row)
+            sortable: false
+          - type: Text
+            name: Text
+            label:
+              text: Message
+            value: (row, item, db, ctx) => TaskPreview.MessageText(row)
+            sortable: false
+        highlights:
+          - name:
+              text: Shared note
+            shading: Warning
+            when: (row, item, db, ctx) => row.Type == MessageType.INTERNAL

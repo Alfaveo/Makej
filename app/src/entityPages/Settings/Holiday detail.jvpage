@@ -1,0 +1,30 @@
+entity: Holiday
+entityPage: Detail
+address: holiday-detail
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => item.Date.ToShortDateString()
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        icon: Delete
+        confirmationQuestion:
+          text: Delete this item?
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+          - - type: Field
+              property: Date
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)

@@ -1,0 +1,42 @@
+entity: Risk
+entityPage: Detail
+accessCondition: (r, db, ctx) => Scope.CanView(db, ctx, r.Case)
+address: risk
+elements:
+  - type: PageHeader
+    title: (r, db, ctx) => r.Title
+    subtitle: (r, db, ctx) => ProjectsUi.RiskSubtitle(r)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: Field
+            property: Title
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Level
+                - type: Field
+                  property: State
+                  enabled: (r, db, ctx) => RiskRules.CanChangeState(db, ctx, r)
+              - - type: Field
+                  property: Owner
+                  options: (r, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+          - type: Field
+            property: Reason
+            visible: (r, db, ctx) => !string.IsNullOrWhiteSpace(r.Reason)
+            enabled: false
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Description
+          - - type: Field
+              property: Mitigation

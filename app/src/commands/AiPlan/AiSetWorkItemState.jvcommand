@@ -1,0 +1,42 @@
+title:
+  text: "AI: task state"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && AiPlanCommands.CanUse(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var payload = AiPlanCommands.Json("task", model.Task, "state", model.State, "note", model.Note);
+      var p = Proposals.Propose(db, model.Case, ProposalKind.STATE_CHANGE, "State " + model.Task + ": " + model.State, model.Reason ?? "", model.Quote ?? "", "", payload, "AI");
+      return new CommandResult(true, p == null ? "The same proposal exists already." : "The proposal waits for approval: " + p.Title);
+  }
+model:
+  attributes:
+    - type: String
+      name: Task
+      defaultLabel:
+        text: Task (code)
+    - type: String
+      name: State
+      defaultLabel:
+        text: State (code)
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Status note
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote (source)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

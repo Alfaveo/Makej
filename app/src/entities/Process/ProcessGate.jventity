@@ -1,0 +1,36 @@
+id: 242e9358-7c46-4e09-83bb-b9ffd59bc097
+displayName:
+  text: Process gate
+displayNamePlural:
+  text: Process gates
+display: (item) => item.Code + " " + item.Name
+createCondition: (item, db, ctx) => item.Process != null && Scope.CanView(db, ctx, item.Process) && (Access.Can(ctx, db, Permission.ProcessManage) || Access.IsManager(db, ctx))
+attributes:
+  - id: 9b9b9e69-1b30-4960-a4cb-df687bdaeb14
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: d25b3eaa-fa5c-401d-bfe8-c041482de68d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 613689de-1d4d-4c0b-87c2-c07109e9b6ec
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: 4810f985-00f2-4279-bdc9-caf8e54e818a
+    type: String
+    name: Criteria
+    stringKind: Multiline
+    defaultLabel:
+      text: Criteria (one per line = checklist)
+references:
+  - id: e98b79c8-de0d-42e9-b07b-b9d3e7c7838d
+    type: Direct
+    name: Process
+    defaultLabel:
+      text: Process
+    entity: CaseProcess

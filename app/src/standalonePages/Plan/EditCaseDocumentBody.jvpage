@@ -1,0 +1,22 @@
+command: EditCaseDocumentBody
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title:
+      text: Edit content
+    subtitle: (m, db, ctx) => FormsUi.Document(FormsUi.Seen(db, ctx, m.Document))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Body
+    label:
+      text: Content
+    value: '(m, db, ctx) => FormsUi.Seen(db, ctx, m.Document) == null ? "" : FormsUi.Seen(db, ctx, m.Document).Body'
+    htmlStylesheets: '(m, db, ctx) => FormsUi.Seen(db, ctx, m.Document) == null ? "" : DocLook.DocumentCss(FormsUi.Seen(db, ctx, m.Document))'
+    height: 65vh
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

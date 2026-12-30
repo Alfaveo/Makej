@@ -1,0 +1,57 @@
+command: CreateCaseDocument
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Create document
+    subtitle: '(m, db, ctx) => FormsUi.Seen(db, ctx, m.Case) == null ? "" : FormsUi.Seen(db, ctx, m.Case).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+        icon: Create
+  - type: Field
+    property: Template
+    options: (m, db, ctx) => DocumentChoices.Options(db, ctx, FormsUi.Seen(db, ctx, m.Case))
+  - type: Field
+    property: Meeting
+    visible: (m, db, ctx) => MeetingMinutes.UsesMeeting(m.Template)
+    value: (m, db, ctx) => MeetingMinutes.Default(db, FormsUi.Seen(db, ctx, m.Case))
+    options: (m, db, ctx) => MeetingMinutes.Options(db, FormsUi.Seen(db, ctx, m.Case))
+    optionLabel: (row) => MeetingMinutes.OptionLabel(row)
+    tooltip:
+      text: The meeting whose name, participants, summary, decisions and tasks the document takes.
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: PeriodFrom
+          value: (m, db, ctx) => DateTime.Today
+          visible: (m, db, ctx) => TaskReports.IsTaskReport(m.Template)
+          validators:
+            - message:
+                text: Choose the start of the period
+              severity: Error
+              when: (m, db, ctx) => m.PeriodFrom != null
+              applicable: (m, db, ctx) => TaskReports.IsTaskReport(m.Template)
+      - - type: Field
+          property: PeriodTo
+          value: (m, db, ctx) => DateTime.Today.AddDays(7)
+          visible: (m, db, ctx) => TaskReports.IsTaskReport(m.Template)
+          validators:
+            - message:
+                text: Choose the end of the period
+              severity: Error
+              when: (m, db, ctx) => m.PeriodTo != null
+              applicable: (m, db, ctx) => TaskReports.IsTaskReport(m.Template)
+            - message:
+                text: The end must not be before the start
+              severity: Error
+              when: (m, db, ctx) => m.PeriodFrom == null || m.PeriodTo == null || m.PeriodTo >= m.PeriodFrom
+              applicable: (m, db, ctx) => TaskReports.IsTaskReport(m.Template)
+  - type: Field
+    property: UseAi
+    visible: (m, db, ctx) => !DocumentChoices.IsSummaryEn(m.Template)
+    value: (m, db, ctx) => m.Template != null
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,42 @@
+address: ai-portfolio
+accessCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.PortfolioView)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: projects"
+  - type: DataGrid
+    pageSize: 50
+    entity: Case
+    clientEvaluation: true
+    dataSource: (model, db, ctx) => (Portfolio.Cases(db, ctx)).ToList().AsQueryable()
+    columns:
+      - type: Text
+        name: Name
+        label:
+          text: Project
+        value: (row, model, db, ctx) => row.Name
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, model, db, ctx) => Portfolio.StateText(db, row)
+      - type: Text
+        name: Sentence
+        label:
+          text: What matters
+        value: (row, model, db, ctx) => Portfolio.Sentence(db, row)
+      - type: Text
+        name: Gate
+        label:
+          text: Current gate
+        value: (row, model, db, ctx) => Portfolio.CurrentGateText(db, row)
+      - type: Text
+        name: Next
+        label:
+          text: Next milestone
+        value: (row, model, db, ctx) => Portfolio.NextMilestoneText(db, row)
+      - type: Text
+        name: Owner
+        label:
+          text: Owner
+        value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'

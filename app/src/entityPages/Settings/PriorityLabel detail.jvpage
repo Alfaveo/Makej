@@ -1,0 +1,28 @@
+entity: PriorityLabel
+entityPage: Detail
+address: priority-label-detail
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Label
+    subtitle: '(item, db, ctx) => item.Priority == null ? "" : item.Priority.Name'
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        icon: Delete
+        confirmationQuestion:
+          text: Delete this item?
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Priority
+      - type: Field
+        property: Label
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)

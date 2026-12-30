@@ -1,0 +1,38 @@
+title:
+  text: "AI: shift by weeks"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && AiPlanCommands.CanUse(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var payload = AiPlanCommands.Json("task", model.Task, "date", AiPlanCommands.ShiftedDue(db, model.Case, model.Task, (int)model.Weeks), "reason", model.Reason);
+      var p = Proposals.Propose(db, model.Case, ProposalKind.DATE_CHANGE, ("Move " + model.Task + " by " + model.Weeks + " CW"), model.Reason ?? "", model.Quote ?? "", "", payload, "AI");
+      return new CommandResult(true, p == null ? "The same proposal exists already." : "The proposal waits for approval: " + p.Title);
+  }
+model:
+  attributes:
+    - type: String
+      name: Task
+      defaultLabel:
+        text: Task (code)
+    - type: Long
+      name: Weeks
+      defaultLabel:
+        text: Weeks
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote (source)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

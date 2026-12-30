@@ -1,0 +1,78 @@
+id: 7f3a3725-7dd5-4305-b136-c50c70f8b02a
+displayName:
+  text: Vacation
+displayNamePlural:
+  text: Vacations
+display: (item) => item.Name
+createCondition: (item, db, ctx) => VacationRules.MayCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => VacationRules.CanEdit(db, ctx, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: e88574a9-7938-45e1-a4c2-44b007de98aa
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+  - type: DateTime
+    id: cd5059b8-7e87-488f-a64e-37d9140cf3e6
+    name: DateFrom
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date from
+  - type: DateTime
+    id: 26db08f9-ebf0-4e45-84cb-90a67b29556e
+    name: DateTo
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Date to
+  - type: Decimal
+    id: 00afceb5-753a-4b7f-861c-6facfcf9ab43
+    name: Days
+    defaultLabel:
+      text: Days
+  - type: Decimal
+    id: 479c5c59-1218-426c-999c-ee513d9cee4a
+    name: Hours
+    defaultLabel:
+      text: Hours
+references:
+  - type: Direct
+    id: 48876c43-54e5-4a7c-8b2a-5c375ff631fc
+    name: Employee
+    defaultLabel:
+      text: Employee
+    entity: Employee
+  - id: d84ae8a1-5c0f-4a99-881b-685dd21bbe4c
+    type: Codebook
+    name: Kind
+    codebook: AbsenceKind
+    defaultCodebookEntry: VACATION
+    defaultLabel:
+      text: Kind
+businessEvents:
+  - command: OnVacationSaved
+    triggers:
+      - type: EntityCreated
+      - type: EntityPropertyUpdated
+        property: Employee
+      - type: EntityPropertyUpdated
+        property: Kind
+      - type: EntityPropertyUpdated
+        property: DateFrom
+      - type: EntityPropertyUpdated
+        property: DateTo
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+      Created: (changes, db, ctx) => changes.TriggerType == AsyncBusinessEventType.EntityCreated
+  - command: OnVacationLoadChanged
+    triggers:
+      - type: EntityCreated
+      - type: EntityUpdated
+      - type: EntityDeleted
+    executionMode: Queued
+    parameters:
+      Employee: (changes, db, ctx) => changes.Entity.Employee
+      ChangedAt: (changes, db, ctx) => DateTime.Now

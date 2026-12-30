@@ -1,0 +1,15 @@
+command: MarkTaskDone
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task != null && WorkItems.IsWork(model.Task) && (WorkItems.CanEdit(db, ctx, model.Task) || (Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Task)))
+elements:
+  - type: PageHeader
+    title:
+      text: Is the task done?
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Success
+        label:
+          text: Done
+        icon: CheckCircle

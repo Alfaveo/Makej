@@ -1,0 +1,22 @@
+command: DecideProposal
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Reject the proposal
+    subtitle: '(model, db, ctx) => FormsUi.Seen(db, ctx, model.Proposal) == null ? "" : FormsUi.Seen(db, ctx, model.Proposal).Title'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Reject
+        icon: Delete
+  - type: Field
+    property: Reason
+    validators:
+      - message:
+          text: Write why the proposal is rejected
+        severity: Error
+        when: (m, db, ctx) => m.Accept || !string.IsNullOrWhiteSpace(m.Reason)
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

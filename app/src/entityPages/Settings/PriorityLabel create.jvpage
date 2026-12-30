@@ -1,0 +1,18 @@
+entity: PriorityLabel
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New priority label
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Priority
+      - type: Field
+        property: Label
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

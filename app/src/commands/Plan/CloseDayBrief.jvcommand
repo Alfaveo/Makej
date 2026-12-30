@@ -1,0 +1,8 @@
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+code: |-
+  (model, db, ctx) =>
+  {
+      DayBriefs.Close(db, ctx);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }

@@ -1,0 +1,67 @@
+id: 90a2bf0a-6c43-48c2-8e1c-e3936af9237e
+displayName:
+  text: Company integration
+displayNamePlural:
+  text: Company integrations
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+updateCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+deleteCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 9aad9ac6-0574-44e2-b8c5-874ac0321955
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 2254eb2c-fe87-45fc-89a9-c6099c6eb13a
+    name: Url
+    defaultLabel:
+      text: URL
+    stringKind: Plain
+  - type: String
+    id: 9ae606a9-3277-47f2-8b31-c46f5622c7a7
+    name: ApiKey
+    stringKind: Plain
+    defaultLabel:
+      text: API key
+  - type: String
+    id: c0789a56-f3e4-451f-8799-fc1602209576
+    name: RemoteTenantCode
+    stringKind: Plain
+    defaultLabel:
+      text: Remote company code
+  - type: Bool
+    id: 8923f0e7-f33d-434b-878a-2aa9b10d87f0
+    name: Enabled
+    defaultLabel:
+      text: Enabled
+  - type: String
+    id: 5fc53ce8-6b7f-4cd1-b77d-dd6be7689d9f
+    name: Note
+    defaultLabel:
+      text: Note
+    stringKind: Plain
+  - type: DateTime
+    id: cb48ef24-3528-411e-80c1-226469a39a31
+    name: LastSyncAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last sync at
+references:
+  - type: Direct
+    id: 66252003-0a6d-4159-8994-8c1a56290521
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: Codebook
+    id: 59f94c5f-a95f-41b6-91c9-91e912c8cb9d
+    name: Partner
+    codebook: IntegrationPartner
+    defaultCodebookEntry: FLOWERP
+    defaultLabel:
+      text: Integration partner

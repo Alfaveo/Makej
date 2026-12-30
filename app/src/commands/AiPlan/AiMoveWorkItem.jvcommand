@@ -1,0 +1,40 @@
+title:
+  text: "AI: move due date"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && AiPlanCommands.CanUse(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var payload = AiPlanCommands.Json("task", model.Task, "date", model.Date, "reason", model.Reason);
+      var p = Proposals.Propose(db, model.Case, ProposalKind.DATE_CHANGE, ("Move " + model.Task + " to " + (model.Date.HasValue ? Lang.Date(false, model.Date.Value) : "?")), model.Reason ?? "", model.Quote ?? "", "", payload, "AI");
+      return new CommandResult(true, p == null ? "The same proposal exists already." : "The proposal waits for approval: " + p.Title);
+  }
+model:
+  attributes:
+    - type: String
+      name: Task
+      defaultLabel:
+        text: Task (code)
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: New due date
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote (source)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

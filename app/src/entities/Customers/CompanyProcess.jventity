@@ -1,0 +1,31 @@
+id: 235a3977-cdfd-4290-8299-cd48fdd8cf16
+displayName:
+  text: Customer's process
+displayNamePlural:
+  text: Customer's processes
+display: (item) => item.Process.Name
+icon: Cogs
+createCondition: (item, db, ctx) => item.Company != null && Scope.CanView(db, ctx, item.Company) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeCompanyDetails(db, ctx, item.Company) && item.Process != null && Scope.CanView(db, ctx, item.Process)
+updateCondition: (item, db, ctx) => item.Company != null && Scope.CanView(db, ctx, item.Company) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeCompanyDetails(db, ctx, item.Company) && item.Process != null && Scope.CanView(db, ctx, item.Process)
+deleteCondition: (item, db, ctx) => item.Company != null && Scope.CanView(db, ctx, item.Company) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeCompanyDetails(db, ctx, item.Company)
+attributes:
+  - id: 26a1cd50-cb53-466a-908f-71d024c05645
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+references:
+  - id: 74e2b8d0-4bfc-430a-a208-ba3d084131b0
+    type: Direct
+    name: Company
+    entity: Company
+    options: (e, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+    defaultLabel:
+      text: Customer
+  - id: 4b486ade-b737-4d0e-a5be-1aa44aa18ada
+    type: Direct
+    name: Process
+    entity: CaseProcess
+    options: (e, db, ctx) => ProjectSettings.Processes(db, ctx)
+    defaultLabel:
+      text: Process

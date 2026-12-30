@@ -1,0 +1,31 @@
+packages:
+  - id: BouncyCastle.Cryptography
+    version: 2.7.0
+    framework: net6.0
+    contentHash: U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw==
+  - id: MailKit
+    version: 4.18.2
+    framework: net10.0
+    dependencies:
+      - MimeKit
+      - System.Formats.Asn1
+    contentHash: ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==
+  - id: MimeKit
+    version: 4.18.2
+    framework: net10.0
+    dependencies:
+      - BouncyCastle.Cryptography
+      - System.Security.Cryptography.Pkcs
+    contentHash: aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==
+  - id: System.Formats.Asn1
+    version: 10.0.13
+    framework: net10.0
+    contentHash: uwKFGyJaUQ8xsf+wddv512+UIU1O4reOveom3y0gpQr86P1ReAKcQa/UdOZtg1etTIHgb01/grXp00tgeGBxqA==
+  - id: System.Security.Cryptography.Pkcs
+    version: 10.0.13
+    framework: net10.0
+    contentHash: a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw==
+  - id: YamlDotNet
+    version: 18.1.2
+    framework: net10.0
+    contentHash: tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w==

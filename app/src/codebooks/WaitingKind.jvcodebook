@@ -1,0 +1,35 @@
+id: 83c791fa-c593-4b85-99fe-f2c341213348
+displayName: Waiting kind
+displayNamePlural: Waiting kinds
+display: (item) => item.Name
+attributes:
+  - id: 0e61c800-905a-4705-bf6a-605d7b3c8e07
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: e1f2b1ad-94ab-4546-9d98-14137f8f6425
+    code: NONE
+    Name:
+      text: Not waiting
+  - id: ea06510c-0513-43a9-990c-b41cf27742e8
+    code: CUSTOMER
+    Name:
+      text: Customer
+  - id: 0bee4f4d-fe59-4205-9e73-84f81489a606
+    code: PERSON
+    Name:
+      text: Colleague
+  - id: fc42cda0-92bb-46ff-a65a-723723279ebe
+    code: SUPPLIER
+    Name:
+      text: Supplier
+  - id: ec65aed9-887c-4f40-b24a-1e75dfb3a2a5
+    code: TASK
+    Name:
+      text: Another task
+  - id: 420007bb-06ba-4054-99ba-a0a92e5ab673
+    code: APPROVAL
+    Name:
+      text: Approval

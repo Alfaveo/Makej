@@ -1,0 +1,29 @@
+entity: Discipline
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New discipline
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Name
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Color
+          - - type: Field
+              property: DailyProjectHours
+              rightAddon: h
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Code
+          - - type: Field
+              property: Order
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

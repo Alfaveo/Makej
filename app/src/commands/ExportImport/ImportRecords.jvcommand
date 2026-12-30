@@ -1,0 +1,24 @@
+title:
+  text: Import records
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !Access.Can(ctx, db, Permission.ConfigImport)) throw new BusinessException("Manager only.");
+
+      var yaml = YamlIo.ReadUpload(model.Document, out var fileName, RecordsFile.MaxBytes);
+      var tenant = TenantContext.Current(db, ctx);
+      var report = RecordsFile.Run(db, tenant, yaml, new RecordsFile.Options { FileName = fileName, DryRun = model.DryRun });
+      return new CommandResult(report.Ok, report.Message("Records", SettingsImport.Label(tenant)));
+  }
+model:
+  attributes:
+    - type: Document
+      name: Document
+      documentKind: General
+      defaultLabel:
+        text: Records file (YAML)
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run (validate only)

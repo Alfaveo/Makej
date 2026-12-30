@@ -1,0 +1,144 @@
+id: 7e22e674-10a8-4ed5-932c-8fa948de4957
+displayName:
+  text: Proposal
+displayNamePlural:
+  text: Proposals
+display: (item) => item.Title
+icon: Magic
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => item.State == ProposalState.PROPOSED && Access.Can(ctx, db, Permission.PlanWrite) && ProposalEdit.TargetOk(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: 24ee042c-5517-477a-829a-42d53f723301
+    type: String
+    name: Title
+    defaultLabel:
+      text: Title
+  - id: 7505481d-ba77-48b4-8c9c-9629722c1579
+    type: String
+    name: Detail
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Detail
+  - id: d57988c2-6c1e-4930-8029-0e974ebd8d35
+    type: String
+    name: Quote
+    stringKind: Multiline
+    defaultLabel:
+      text: Quote
+  - id: 661d267b-0535-4821-9245-03bae4087cb0
+    type: String
+    name: QuoteAt
+    defaultLabel:
+      text: Where
+  - id: ed543cf4-a5b7-4143-a47f-57f4bb541136
+    type: String
+    name: Payload
+    defaultLabel:
+      text: Payload
+    stringKind: Multiline
+  - id: 52477e5b-da1c-439c-a2ad-63ff9d0c7e17
+    type: String
+    name: Key
+    defaultLabel:
+      text: Key
+  - id: 61c7da25-4e3d-438e-8a3c-609b67ec5ff4
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+  - id: 528f6140-5e72-44f0-91f5-51bf58dc2d40
+    type: String
+    name: Impact
+    stringKind: Multiline
+    defaultLabel:
+      text: Impact
+  - id: 51c281d9-a77b-4251-b31d-073d163ddf7c
+    type: DateTime
+    name: DecidedAt
+    nullable: true
+    defaultLabel:
+      text: Decided
+  - id: 306b4587-4be5-46a6-ba65-ff3e5f0d0de4
+    type: String
+    name: DecidedBy
+    defaultLabel:
+      text: Decided by
+  - id: dcc84a05-58e6-4a32-9ceb-f58f2f9438c2
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason (rejected)
+references:
+  - id: bd77855b-75c1-4076-802d-a47b41a3ee3a
+    type: Codebook
+    name: Kind
+    defaultLabel:
+      text: Kind
+    codebook: ProposalKind
+    defaultCodebookEntry: TASK
+  - id: 9c3103f3-a648-47c7-b390-ee5aee63441e
+    type: Codebook
+    name: State
+    defaultLabel:
+      text: State
+    codebook: ProposalState
+    defaultCodebookEntry: PROPOSED
+  - id: 22258e0e-2988-447a-9097-6b5afc0a04af
+    type: DirectNullable
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: e96fe195-77ac-4bd8-9c3b-167e8b405ee2
+    type: DirectNullable
+    name: Meeting
+    defaultLabel:
+      text: Meeting
+    entity: Meeting
+  - id: 5391d33f-9c05-428a-96bb-5adc2e47e417
+    type: DirectNullable
+    name: WorkItem
+    defaultLabel:
+      text: Task
+    entity: WorkItem
+  - id: 6720eaf2-9fa2-470c-85ca-92503852eefe
+    type: DirectNullable
+    name: Milestone
+    defaultLabel:
+      text: Milestone
+    entity: Milestone
+  - id: a461f5b4-2488-4158-b6c4-6485eab95c00
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 6c696578-b827-417f-9ceb-3d59befea3e2
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+  - id: 515fd8b0-b1d3-4255-8bed-587254dbd402
+    type: DirectNullable
+    name: PlanUpdate
+    defaultLabel:
+      text: Plan update from a document
+    entity: PlanUpdate
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Title
+    - Detail
+    - Payload
+    - Impact
+  trackedReferences:
+    - Kind
+    - State
+    - Case
+    - WorkItem
+    - Milestone

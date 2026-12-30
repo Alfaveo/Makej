@@ -1,0 +1,10 @@
+title:
+  text: Run the queued AI triage proposals
+resultType: None
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      HelpdeskTriage.Drain(db);
+  }

@@ -1,0 +1,67 @@
+entity: DocumentTemplate
+entityPage: Detail
+accessCondition: (t, db, ctx) => Scope.CanView(db, ctx, t) && Access.Can(ctx, db, Permission.TenantManage)
+address: document-template
+elements:
+  - type: PageHeader
+    title: (t, db, ctx) => t.Name
+    subtitle: (t, db, ctx) => SettingsUi.TemplateSubtitle(t)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Simple
+        content:
+          text: A template is the base of a project document (a status, a protocol, minutes). Write its text in HTML; the fields in double braces are filled from the project ({{case.name}}, {{case.number}}, {{company}}, {{owner}}, {{today}}) or from a meeting ({{meeting.name}}, {{meeting.participants}}, {{meeting.summary}}, {{meeting.decisions}}, {{meeting.actions}}; a template of kind MINUTES is the minutes of a meeting) and a part written as <section data-ai-field="summary">what to write</section> is written by AI when you create the document.
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              label:
+                text: Template name
+              tooltip:
+                text: The name Create document offers.
+          - - type: Field
+              property: Kind
+              label:
+                text: Kind of document
+              tooltip:
+                text: Any name of the kind, for example Project status. The kind Current tasks report makes a report of the tasks of a chosen period.
+          - - type: Field
+              property: NumberPrefix
+              label:
+                text: Number prefix
+              tooltip:
+                text: "Documents of the template are numbered by the prefix and an order: VD-ST- gives VD-ST-001."
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Body
+              label:
+                text: Text of the template (HTML)
+              height: 520px
+          - - type: Stack
+              elements:
+                - type: SectionHeader
+                  title:
+                    text: Preview
+                  description: (t, db, ctx) => TemplatePreview.Source(db, ctx, t)
+                - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  elements:
+                    - type: HtmlBox
+                      htmlContent: (t, db, ctx) => TemplatePreview.Html(db, ctx, t)
+                      stylesheet: (t, db, ctx) => TemplatePreview.Css(db, ctx, t)
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Process
+              visible: (t, db, ctx) => TenancyUi.ShowsExpertSettings(db, ctx)
+              options: (t, db, ctx) => TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet).OrderBy(p => p.Name)
+          - - type: Field
+              property: Code

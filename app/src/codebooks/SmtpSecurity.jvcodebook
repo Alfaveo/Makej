@@ -1,0 +1,28 @@
+id: 23a03050-71e0-4ed6-b0c7-ad028090cb0e
+displayName: SMTP security
+displayNamePlural: SMTP security
+display: (item) => item.Name
+attributes:
+  - id: e1b6035c-91a9-4101-9fda-cfe2865be31d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+entries:
+  - id: 220792eb-109a-4aec-9ab1-89026cbb6a4c
+    code: AUTO
+    Name:
+      text: By port (465 SSL, otherwise STARTTLS when offered)
+  - id: 58e191a8-f19c-4ded-8401-7ee1e318ad89
+    code: STARTTLS
+    Name:
+      text: STARTTLS
+  - id: e82466f7-be4b-4da1-8ee2-ae8722572c76
+    code: SSL
+    Name:
+      text: SSL/TLS on connect
+  - id: 8035db7b-8d2d-4f85-a31b-fc4af24131b1
+    code: NONE
+    Name:
+      text: None (unencrypted)

@@ -1,0 +1,17 @@
+title:
+  text: Hide from My day
+resultType: Any
+executeCondition: (model, db, ctx) => Scope.CanView(db, ctx, model.Invoice) && MyDayAlfa.CanHideInvoice(db, ctx, model.Invoice)
+code: |-
+  (model, db, ctx) =>
+  {
+      MyDayAlfa.HideInvoice(db, ctx, model.Invoice);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Invoice
+      defaultLabel:
+        text: Invoice
+      entity: Invoice

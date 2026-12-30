@@ -1,0 +1,24 @@
+entity: Role
+entityPage: Detail
+address: role-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => SettingsUi.RoleSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Settings
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Role
+        sharedView: Role view
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.MembersManage) && Scope.IsCurrentTenant(db, ctx, item.Tenant)
+modalWindowSize: Medium

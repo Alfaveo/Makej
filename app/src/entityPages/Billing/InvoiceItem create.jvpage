@@ -1,0 +1,20 @@
+entity: InvoiceItem
+entityPage: Create
+address: invoiceitem-create
+elements:
+  - type: PageHeader
+    subtitle: '(invoiceItem, db, ctx) => invoiceItem.Invoice == null || !Scope.CanView(db, ctx, invoiceItem.Invoice) ? "" : PeopleUi.InvoiceTitle(invoiceItem.Invoice)'
+    title:
+      text: New invoice item
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: InvoiceItem detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: InvoiceItem
+        sharedView: InvoiceItem view
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => item.Invoice != null && Scope.CanView(db, ctx, item.Invoice) && (Access.IsManager(db, ctx) || InvoiceTransitions.Own(ctx, item.Invoice))

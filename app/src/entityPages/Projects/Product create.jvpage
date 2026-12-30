@@ -1,0 +1,53 @@
+entity: Product
+entityPage: Create
+address: product-create
+elements:
+  - type: PageHeader
+    title:
+      text: New product
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Product detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Product
+        enabled: (application, db, ctx) => DbHelper.CanAddApplications(db, ctx, application.Company)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                  validators:
+                    - message:
+                        text: Can't be empty
+                      severity: Error
+                      when: (application, db, ctx) => !String.IsNullOrEmpty(application.Name)
+                - type: Field
+                  property: Company
+                  options: (application, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+              - - type: Field
+                  property: Owner
+                  options: (application, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                  value: (application, db, ctx) => DbHelper.GetActiveUsers(db, ctx).FirstOrDefault(x => x.Account == ctx.User)
+                - type: Field
+                  property: BackupOwner
+                  options: (application, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                - type: Field
+                  property: Team
+                  options: (application, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: Field
+                property: Description
+      - type: PageView
+        entity: Product
+        enabled: (application, db, ctx) => DbHelper.CanAddApplications(db, ctx, application.Company)
+        elements:
+          - type: Stack
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,27 @@
+command: UpdateTenantReports
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Tenant == null || Scope.IsCurrentTenant(db, ctx, model.Tenant)
+elements:
+  - type: PageHeader
+    title:
+      text: Automatic reports
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Stack
+    elements:
+      - type: Field
+        property: DailyActivity
+        tooltip:
+          text: "To the management: across all customers who worked how long on which project that day (today / total on the project), and the activity of the day. Needs the Time module."
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.ReportDailyActivity
+        visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+      - type: Field
+        property: OpenProjects
+        tooltip:
+          text: 'To each project owner with "Notifications" ticked: their approved and open projects with hours and dates.'
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.ReportOpenProjects

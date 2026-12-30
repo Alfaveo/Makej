@@ -1,0 +1,23 @@
+id: bb907669-d623-480b-97f5-22815bc07458
+displayName: Approval Mode
+displayNamePlural: Approval Modes
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 6ec49d68-f822-4d42-8e0c-b6864858f3f9
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 582e76af-1d74-465c-bd32-7edaf75045e1
+    code: CUSTOMER
+    Name:
+      text: Customer (FlowERP)
+  - id: 8b7c51c3-f2bc-4d5e-8ab9-c797d5db9b26
+    code: INTERNAL
+    Name:
+      text: Internal (Makej)
+  - id: b38bc3f5-213f-4887-9eea-bbae69189fd1
+    code: INHERIT
+    Name:
+      text: As the company

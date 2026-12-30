@@ -1,0 +1,31 @@
+id: c9e83558-8b89-48f8-8c7e-449e84ec8889
+displayName: Task state
+displayNamePlural: Task states
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: bf12dd58-5607-4b3e-94cc-2ce0fb879dfa
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: b9a40757-a26c-4a26-ae23-00a65ec67313
+    code: OPEN
+    Name:
+      text: New
+  - id: 48bd7c97-881b-4c06-8b9c-85ef8b69107e
+    code: DONE
+    Name:
+      text: Done
+  - id: 86bffc9b-bbf8-4dd0-8aca-f75c69258910
+    code: DISMISSED
+    Name:
+      text: Cancelled
+  - id: 4f06ca7e-652f-4a66-868f-042582deaf77
+    code: IN_PROGRESS
+    Name:
+      text: In progress
+  - id: fc66b032-a3ec-4171-af01-ca198fea8ea1
+    code: WAITING
+    Name:
+      text: Waiting

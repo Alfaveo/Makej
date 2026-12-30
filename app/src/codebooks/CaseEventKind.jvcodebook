@@ -1,0 +1,43 @@
+id: 90b54a74-bbff-47d7-9e14-24ed8f5cdc68
+displayName: Case event kind
+displayNamePlural: Case event kinds
+display: (item) => item.Name
+attributes:
+  - id: 84e8748d-bbc2-4d1d-a17b-916b7a7d80db
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: e2099662-1ce2-40b3-8e44-5af92345f9a7
+    code: STATE
+    Name:
+      text: State
+  - id: 210550d1-7a51-4bdb-9b2d-18bda1d546cc
+    code: PROCESS
+    Name:
+      text: Process
+  - id: 9192ed5e-a3a3-4b35-98b9-b84bee0b47a4
+    code: OWNER
+    Name:
+      text: Owner
+  - id: f3ebb9ce-bdb6-4109-bc7a-13464fd80b98
+    code: ESTIMATE
+    Name:
+      text: Estimate
+  - id: 6de1b07f-b2fa-4469-b96b-ce0b826d4865
+    code: PROMISED_DATE
+    Name:
+      text: Promised date
+  - id: a8c7760c-19a9-4fd5-a516-477726ab1166
+    code: APPROVAL_SENT
+    Name:
+      text: Sent for approval
+  - id: 096cafa2-4aa7-4592-b49e-a226233069e5
+    code: APPROVAL_ANSWER
+    Name:
+      text: Approval answer
+  - id: 43bffc6e-d2ec-4831-aca1-d055ee123bde
+    code: NOTE
+    Name:
+      text: Note

@@ -1,0 +1,11 @@
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      var n = PersonalTasks.EnsureTeamAll(db);
+      return new CommandResult(true, $"Rows of tasks checked: {n}.");
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Startup

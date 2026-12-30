@@ -1,0 +1,6 @@
+entity: MailCommunication
+elements:
+  - type: Stack
+    elements:
+      - type: Field
+        property: Message

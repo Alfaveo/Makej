@@ -1,0 +1,9 @@
+title:
+  text: Fill in the processes of projects
+resultType: Any
+executeCondition: (model, db, ctx) => ProjectSettings.MayFill(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ProjectSettings.Fill(db, ctx));
+  }

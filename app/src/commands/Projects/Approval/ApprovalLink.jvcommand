@@ -1,0 +1,21 @@
+title:
+  text: Approval link
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Scope.CanView(db, ctx, model.Project)) throw new BusinessException("Not your project.");
+      if (!Access.CanIn(ctx, db, Permission.EstimateApprove, model.Project.Tenant)) throw new BusinessException("The approval link decides the estimate: only who may approve estimates (Estimate Approve) gets it.");
+      if (model.Project.Status != CaseStatus.SENT) throw new BusinessException("The project does not wait for approval.");
+
+      var notHere = Approval.WhyNotDecideInMakej(model.Project);
+      if (notHere != null) throw new BusinessException(notHere);
+      return new CommandResult(true, "The customer's approval link: " + PublicPortal.ApprovalUrl(db, model.Project));
+  }
+model:
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

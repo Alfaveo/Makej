@@ -1,0 +1,33 @@
+address: ai-meetings
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: meetings"
+  - type: DataGrid
+    pageSize: 50
+    entity: Meeting
+    clientEvaluation: true
+    dataSource: (model, db, ctx) => Scope.Meetings(db, ctx, db.MeetingSet).ToList().AsQueryable()
+    columns:
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: (row, model, db, ctx) => MeetingCases.Label(row)
+      - type: Text
+        name: Name
+        label:
+          text: Meeting
+        value: (row, model, db, ctx) => row.Name
+      - type: Text
+        name: Date
+        label:
+          text: Date
+        value: (row, model, db, ctx) => row.Date.ToString("yyyy-MM-dd HH:mm")
+        customSort: (row, model, db, ctx) => row.Date
+      - type: Text
+        name: Summary
+        label:
+          text: Summary
+        value: (row, model, db, ctx) => row.Summary

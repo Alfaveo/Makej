@@ -1,0 +1,86 @@
+entity: CaseDocument
+entityPage: Detail
+accessCondition: (d, db, ctx) => Scope.CanView(db, ctx, d)
+address: case-document
+elements:
+  - type: PageHeader
+    title: (d, db, ctx) => d.Name
+    subtitle: (d, db, ctx) => ProjectsUi.DocumentSubtitle(d)
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Meeting detail
+        entity: (d, db, ctx) => d.Meeting
+        label:
+          text: Meeting
+        visible: (d, db, ctx) => d.Meeting != null && Scope.CanView(db, ctx, d.Meeting)
+      - type: Button
+        action: OpenUrl
+        style: Normal
+        url: (d, db, ctx) => StatusShare.PdfUrl(d)
+        openTarget: NewTab
+        label:
+          text: Download PDF
+        icon: FileAlt
+        visible: (d, db, ctx) => StatusShare.HasPdf(d)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: CaseDocumentPdf
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label:
+          text: Download PDF
+        icon: FileAlt
+        visible: (d, db, ctx) => !StatusShare.HasPdf(d) && Access.Can(ctx, db, Permission.PlanWrite)
+        parameters:
+          Document: (d, db, ctx) => d
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: EditCaseDocumentBody
+        openTarget: Modal
+        label:
+          text: Edit content
+        icon: Edit
+        visible: (d, db, ctx) => CaseDocuments.IsDraft(d) && CaseDocuments.CanChangeState(db, ctx, d) && !DocLook.IsWholePage(d.Body)
+        parameters:
+          Document: (d, db, ctx) => d
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: SendCaseDocument
+        openTarget: Modal
+        label:
+          text: Send
+        icon: PaperPlane
+        visible: (d, db, ctx) => DocumentMail.CanSend(db, ctx, d)
+        parameters:
+          Document: (d, db, ctx) => d
+          Subject: (d, db, ctx) => DocumentMail.DefaultSubject(db, d)
+          ToEmails: (d, db, ctx) => DocumentMail.DefaultTo(db, ctx, d).Emails
+          Text: (d, db, ctx) => DocumentMail.DefaultText(db, ctx, d)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Preview
+            icon: BlankFile
+            elements:
+              - type: HtmlBox
+                htmlContent: (d, db, ctx) => DocLook.DocumentHtml(d)
+                stylesheet: (d, db, ctx) => DocLook.DocumentCss(d)
+          - label:
+              text: HTML source
+            icon: Edit
+            visible: (d, db, ctx) => CaseDocuments.IsDraft(d) && TenancyUi.IsDeveloperAdmin(ctx)
+            elements:
+              - type: Field
+                property: Body

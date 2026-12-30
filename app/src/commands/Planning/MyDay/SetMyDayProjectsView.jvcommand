@@ -1,0 +1,22 @@
+title:
+  text: Remember the view of My projects
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) && model.Employee != null
+code: |-
+  (model, db, ctx) =>
+  {
+      MyDayHtml.RememberProjectsView(db, model.Employee, model.View);
+      return new CommandResult(true, "The view of My projects is remembered.");
+  }
+model:
+  attributes:
+    - type: String
+      name: View
+      defaultLabel:
+        text: View
+  references:
+    - type: Direct
+      name: Employee
+      defaultLabel:
+        text: Person
+      entity: Employee

@@ -1,0 +1,73 @@
+entity: CaseMessage
+entityPage: Detail
+address: message
+accessCondition: (item, db, ctx) => ((item.Case != null && Scope.CanView(db, ctx, item.Case)) || (item.Request != null && (Scope.CanView(db, ctx, item.Request) || (Requests.ProjectOf(item.Request) != null && Scope.CanView(db, ctx, Requests.ProjectOf(item.Request)))))) && (item.Type != MessageType.INTERNAL || !Access.IsExternal(db, ctx))
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: '(item, db, ctx) => string.IsNullOrWhiteSpace(item.Subject) ? "Message" : item.Subject'
+    subtitle: (item, db, ctx) => HelpdeskOverview.MessageKind(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: ReplyToCustomer
+        openTarget: Modal
+        label:
+          text: Reply
+        icon: Envelope
+        visible: "(item, db, ctx) => MyDayFocus.Full(db, ctx) && item.Type == MessageType.CUSTOMER && (Requests.ProjectOf(item) != null ? !WorkItemInbox.IsInternal(Requests.ProjectOf(item)) : item.Request != null && Scope.CanView(db, ctx, item.Request)) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)"
+        parameters:
+          Project: (item, db, ctx) => Requests.ProjectOf(item)
+          Task: (item, db, ctx) => Requests.TaskOf(item)
+          Request: "(item, db, ctx) => item.Request != null && (Requests.ProjectOf(item) == null || Requests.ProjectOf(item.Request) == Requests.ProjectOf(item)) ? item.Request : null"
+          To: "(item, db, ctx) => item.SentByCustomerContact != null && !string.IsNullOrWhiteSpace(item.SentByCustomerContact.Email) ? item.SentByCustomerContact.Email.Trim() : CustomerComms.DefaultRecipient(db, Requests.ProjectOf(item), item.Request)"
+          Subject: '(item, db, ctx) => string.IsNullOrWhiteSpace(item.Subject) ? CustomerComms.DefaultSubject(Requests.ProjectOf(item), Requests.ProjectOf(item) == null ? item.Request : null) : (item.Subject.StartsWith("Re:") ? item.Subject : "Re: " + item.Subject)'
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Text
+              content: '(item, db, ctx) => "When: " + Lang.Stamp(item.CreatedAt)'
+          - - type: Text
+              content: '(item, db, ctx) => "From: " + TaskPreview.MessageFrom(item)'
+      - type: ColumnLayout
+        visible: (item, db, ctx) => !string.IsNullOrWhiteSpace(item.MailedTo) || !string.IsNullOrWhiteSpace(item.Subject)
+        columns:
+          - - type: Text
+              visible: (item, db, ctx) => !string.IsNullOrWhiteSpace(item.MailedTo)
+              content: '(item, db, ctx) => "To: " + item.MailedTo'
+          - - type: Text
+              visible: (item, db, ctx) => !string.IsNullOrWhiteSpace(item.Subject)
+              content: '(item, db, ctx) => "Subject: " + item.Subject'
+      - type: Field
+        property: Body
+        label:
+          text: Message
+        enabled: false
+      - type: PageView
+        visible: (item, db, ctx) => HelpdeskOverview.MessageAttachments(db, item).Any()
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Attachments
+          - type: DataGrid
+            entity: Attachment
+            clientEvaluation: true
+            displayMode: Compact
+            dataSource: (item, db, ctx) => HelpdeskOverview.MessageAttachments(db, item)
+            columns:
+              - type: Document
+                name: File
+                label:
+                  text: File
+                value: (row, item, db, ctx) => row.File
+                display: '(rev) => rev == null ? "" : rev.FileName'
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (row, item, db, ctx) => row.Note
+                sortable: false

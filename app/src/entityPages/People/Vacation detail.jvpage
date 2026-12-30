@@ -1,0 +1,29 @@
+entity: Vacation
+entityPage: Detail
+address: vacation-detail
+elements:
+  - type: PageHeader
+    title: (vacation, db, ctx) => PeopleUi.AbsenceTitle(vacation)
+    subtitle: (vacation, db, ctx) => PeopleUi.AbsenceSubtitle(vacation)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Vacation list
+        label:
+          text: List
+        visible: (vacation, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || MorningOverview.ShowPlan(db, ctx)
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Vacation
+        enabled: (vacation, db, ctx) => Access.CanWrite(db, ctx) && (Access.IsManager(db, ctx) || vacation.Employee.Account == ctx.User)
+        sharedView: Vacation view
+      - type: PageView
+        entity: Vacation
+        sharedView: Vacation view1
+accessCondition: (item, db, ctx) => Scope.CanViewVacation(db, ctx, item)
+modalWindowSize: Medium

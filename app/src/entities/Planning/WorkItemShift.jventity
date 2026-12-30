@@ -1,0 +1,72 @@
+id: 66ca4681-5c56-4446-9dff-d41a769430fc
+displayName:
+  text: Due date shift
+displayNamePlural:
+  text: Due date shifts
+display: (item) => "KT" + item.IsoWeek + "/" + item.IsoYear
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: ab662dc7-956e-410a-922d-517315906ada
+    type: Long
+    name: IsoYear
+    defaultLabel:
+      text: Year
+  - id: 67f5759c-904e-4e3e-8683-c0afebe2ea80
+    type: Long
+    name: IsoWeek
+    defaultLabel:
+      text: Week
+  - id: f8e6aec5-0b87-476e-b959-d57a24c737e4
+    type: DateTime
+    name: FromDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: From
+  - id: edb0817b-3e7f-4965-9752-a5349786cd38
+    type: DateTime
+    name: ToDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: To
+  - id: 861119a5-051d-4c93-833b-8967fd438574
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason
+  - id: 68831ce6-d0a9-4a98-b979-0c041a095ef5
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+references:
+  - id: 220b0644-1b4b-4a11-a4e9-cc60b4395184
+    type: Direct
+    name: WorkItem
+    defaultLabel:
+      text: Task
+    entity: WorkItem
+  - id: bf07791b-8cb6-4e2d-9bbf-882abc1509bd
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 53737f35-079b-4eff-a145-dc56b50573f5
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+businessEvents:
+  - command: NotifyTaskShifted
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

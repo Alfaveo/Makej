@@ -1,0 +1,21 @@
+title:
+  text: Create document
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Scope.CanView(db, ctx, model.Case) && CaseDocuments.CanCreate(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      DocumentChoices.EnsureSummaryEn(db, Scope.TenantOf(db, model.Case));
+      db.SaveChanges();
+      var url = App.Urls.Pages.CreateCaseDocument.Generate();
+      url += (url.Contains("?") ? "&" : "?") + "Case=" + model.Case.Id;
+      return new RedirectResult(url, RedirectResult.Target.Modal);
+  }
+model:
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

@@ -1,0 +1,36 @@
+id: e874d9bd-36c4-49cd-b924-132a7fdbc260
+displayName: Risk level
+displayNamePlural: Risk levels
+display: (item) => item.Name
+attributes:
+  - id: 2f7aa27d-a3a4-4f65-b3c4-a1fad13f9650
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 8a1daf01-26e8-4f43-92c2-9b095fe12557
+    type: Long
+    name: Rank
+    defaultLabel:
+      text: Rank
+entries:
+  - id: 4e45d656-e38f-45fc-bbdc-923a8139f0e8
+    code: LOW
+    Name:
+      text: Low
+    Rank: 4
+  - id: c5865693-b6f9-4767-8da1-b844fecd6d41
+    code: MEDIUM
+    Name:
+      text: Medium
+    Rank: 3
+  - id: 9ad4be3c-851d-4f17-b596-c6a3cc31b1f8
+    code: HIGH
+    Name:
+      text: High
+    Rank: 2
+  - id: 25e470b6-a66a-45fd-b7a7-d75fad4f8c22
+    code: CRITICAL
+    Name:
+      text: Critical
+    Rank: 1

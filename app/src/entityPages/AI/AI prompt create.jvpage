@@ -1,0 +1,38 @@
+entity: AiPrompt
+entityPage: Create
+address: ai-prompt-create
+elements:
+  - type: PageHeader
+    title:
+      text: New AI prompt
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: AI prompt detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+              - - type: Field
+                  property: Model
+                  options: (item, db, ctx) => HelpdeskSettings.AiModels(db, ctx, db.AiModelSet).Where(x => x.Active)
+              - - type: Field
+                  property: Active
+          - type: Field
+            property: SystemPrompt
+          - type: Field
+            property: UserTemplate
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Code
+              - - type: Field
+                  property: Tenant
+                  options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

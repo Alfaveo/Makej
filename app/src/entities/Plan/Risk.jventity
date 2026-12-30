@@ -1,0 +1,79 @@
+id: 145d7286-a4bc-4b3a-bfe5-b004935c89ff
+displayName:
+  text: Risk
+displayNamePlural:
+  text: Risks
+display: (item) => item.Title
+icon: ProblemCircle
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite) && (item.Case == null || Scope.CanView(db, ctx, item.Case))
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite) && item.Case != null && Scope.CanView(db, ctx, item.Case)
+deleteCondition: false
+attributes:
+  - id: a671017a-9f7a-4ad7-97af-0a0bd047b2f9
+    type: String
+    name: Title
+    defaultLabel:
+      text: Risk
+  - id: 35c377f1-ac0a-4021-a137-854519386a91
+    type: String
+    name: Description
+    stringKind: Multiline
+    defaultLabel:
+      text: Description
+  - id: b24c0727-5179-455b-8781-65e0eb95ce88
+    type: String
+    name: Mitigation
+    stringKind: Multiline
+    defaultLabel:
+      text: Mitigation
+  - id: 91a822b5-3cc7-440a-9491-dd4b46ee6a02
+    type: String
+    name: Source
+    defaultLabel:
+      text: Source
+  - id: 63bc93ed-c85f-4128-80bf-0934c6a7c060
+    type: String
+    name: Reason
+    defaultLabel:
+      text: Reason
+references:
+  - id: fc6e0ee0-c7af-4752-a21e-c3568de2b18e
+    type: Direct
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: 488d93c9-f9be-4147-9f1e-eccfed94bb58
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: d289c2a7-6843-482f-807b-29839df3f025
+    type: Codebook
+    name: Level
+    codebook: RiskLevel
+    defaultCodebookEntry: MEDIUM
+    defaultLabel:
+      text: Level
+  - id: 6d627da2-79f9-44ca-945b-1bfb23fd9e25
+    type: Codebook
+    name: State
+    codebook: RiskState
+    defaultCodebookEntry: OPEN
+    defaultLabel:
+      text: State
+  - id: 9cad1baa-9e5b-4fbb-8c42-7f897aaf08f1
+    type: DirectNullable
+    name: Owner
+    entity: Employee
+    defaultLabel:
+      text: Owner
+  - id: bee27c4c-a741-4098-8b5b-63e6353de25c
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog

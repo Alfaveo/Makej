@@ -1,0 +1,37 @@
+title:
+  text: Add a file
+resultType: Any
+executeCondition: (model, db, ctx) => CustomerAccess.CanAddTo(db, ctx, model.Project, model.Task, model.Meeting)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.AddFile(db, ctx, model.Project, model.Task, model.Meeting, model.File, model.Note));
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      documentKind: General
+      defaultLabel:
+        text: File
+    - type: String
+      name: Note
+      stringKind: Plain
+      defaultLabel:
+        text: Note
+  references:
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: DirectNullable
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting

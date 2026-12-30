@@ -1,0 +1,25 @@
+title:
+  text: Notify the customer about a task
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || model.Entity == null || WorkItemInbox.CanReach(db, ctx, model.Entity) || (model.Entity.Case != null && Scope.CanView(db, ctx, model.Entity.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+      try { CustomerAccess.Notify(db, model.Entity, model.Assigned, model.ByCustomer); }
+      catch (Exception ex) { App.Log.Warning($"[Customer] task {model.Entity?.Code}: {ex.Message}"); }
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Assigned
+      defaultLabel:
+        text: Newly for the customer
+    - type: Bool
+      name: ByCustomer
+      defaultLabel:
+        text: Changed by the customer
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

@@ -1,0 +1,23 @@
+id: af818774-fc0f-44c0-89d4-2deef576f3d0
+displayName: Product approval state
+displayNamePlural: Product approval states
+display: (item) => item.Name
+attributes:
+  - id: 307ae28f-0443-44e8-b915-7151932c7a0e
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: bf78b338-61ec-4078-865f-992fdf209558
+    code: SENT
+    Name:
+      text: Sent
+  - id: b9cb5ec3-d081-431d-b362-dfb14837d5e1
+    code: AGREED
+    Name:
+      text: Agreed
+  - id: f9f389f7-e70b-4e98-be36-72709a71be54
+    code: REJECTED
+    Name:
+      text: Rejected

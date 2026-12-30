@@ -1,0 +1,24 @@
+title:
+  text: Reject
+resultType: Any
+executeCondition: (model, db, ctx) => model.Request != null && Scope.CanView(db, ctx, model.Request) && Requests.CanDecide(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Request.State != RequestState.NEW) throw new BusinessException("The request is decided already.");
+      var done = Requests.Reject(db, ctx, model.Request, model.Reason);
+      return new CommandResult(true, done);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Why it is rejected
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request

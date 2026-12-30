@@ -1,0 +1,34 @@
+title:
+  text: Make change request
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!Access.CanWrite(db, ctx) || Access.IsExternal(db, ctx)) throw new BusinessException("You cannot change this project.");
+      if (model.SendNow) Access.Require(ctx, db, Permission.OfferSend);
+      var project = SupportHours.MakeChangeRequest(db, model.Project, model.EstimatedHours, model.Note, model.SendNow);
+      return new CommandResult(true, $"{project.Name}: change request {project.EstimatedHours:0.##} h" + (model.SendNow ? ", sent for approval." : "."));
+  }
+model:
+  attributes:
+    - type: Decimal
+      name: EstimatedHours
+      defaultLabel:
+        text: Estimate (hours)
+    - type: String
+      name: Note
+      defaultLabel:
+        text: Note
+      stringKind: Plain
+    - type: Bool
+      name: SendNow
+      defaultLabel:
+        text: Send for approval now
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

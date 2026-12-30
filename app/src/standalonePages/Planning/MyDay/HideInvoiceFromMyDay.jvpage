@@ -1,0 +1,17 @@
+command: HideInvoiceFromMyDay
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => MyDayAlfa.CanHideInvoice(db, ctx, model.Invoice)
+elements:
+  - type: PageHeader
+    title:
+      text: Hide the invoice from My day?
+    subtitle: '(model, db, ctx) => model.Invoice == null ? "" : model.Invoice.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Hide
+  - type: Text
+    content:
+      text: The invoice stays as it is; you can still send it from its detail.

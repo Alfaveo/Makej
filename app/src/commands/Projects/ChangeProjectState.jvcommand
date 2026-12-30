@@ -1,0 +1,23 @@
+title:
+  text: Change the state of the project
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => model.Case != null && (model.State == CaseStatus.RESOLVED || model.State == CaseStatus.CANCELED || model.State == CaseStatus.OPEN) && CaseProcesses.ProjectManagement(model.Case) && Scope.CanView(db, ctx, model.Case)
+      && Scope.InCurrentTenant(db, ctx, model.Case) && Access.LeadsProject(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ProjectsUi.ChangeState(db, ctx, model.Case, model.State));
+  }
+model:
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: Codebook
+      name: State
+      defaultLabel:
+        text: State
+      codebook: CaseStatus

@@ -1,0 +1,79 @@
+command: UpdateTenantModules
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Tenant == null || Scope.IsCurrentTenant(db, ctx, model.Tenant)
+elements:
+  - type: PageHeader
+    title:
+      text: Modules
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Time
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Time)
+        - type: Field
+          property: TimeMonthClose
+          visible: (model, db, ctx) => model.Time
+          value: (model, db, ctx) => model.Tenant != null && model.Tenant.TimeMonthClose
+          tooltip:
+            text: At the month end everybody confirms their time logs and a manager locks the month.
+        - type: Field
+          property: Helpdesk
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Helpdesk)
+        - type: Field
+          property: TriageAuto
+          visible: (model, db, ctx) => model.Helpdesk
+          value: (model, db, ctx) => model.Tenant == null || !model.Tenant.TriageAutoOff
+          tooltip:
+            text: Every new request gets an AI proposal of its type, priority, estimate and assignee; off = only on a button.
+        - type: Field
+          property: Billing
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Billing)
+      - - type: Field
+          property: Reports
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Reports)
+        - type: Field
+          property: Plan
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Plan)
+        - type: Field
+          property: Meetings
+          value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Meetings)
+        - type: Field
+          property: ApprovalStaleDays
+          value: (model, db, ctx) => (long)TenantModules.ApprovalStaleDays(model.Tenant)
+          rightAddon: (model, db, ctx) => FieldAddon.OfString(FormsUi.Days)
+          tooltip:
+            text: A project waiting longer for the customer's approval alerts its owner.
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: DefaultWeeklyHours
+          visible: (model, db, ctx) => model.Plan
+          value: (model, db, ctx) => TenantModules.DefaultWeeklyHours(model.Tenant)
+      - - type: Field
+          property: OverloadPercent
+          visible: (model, db, ctx) => model.Plan
+          value: (model, db, ctx) => TenantModules.OverloadPercent(model.Tenant)
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: SizeHoursS
+          visible: (model, db, ctx) => model.Plan
+          value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.S)
+          rightAddon: h
+      - - type: Field
+          property: SizeHoursM
+          visible: (model, db, ctx) => model.Plan
+          value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.M)
+          rightAddon: h
+      - - type: Field
+          property: SizeHoursL
+          visible: (model, db, ctx) => model.Plan
+          value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.L)
+          rightAddon: h

@@ -1,0 +1,329 @@
+id: prj_2k8she9q0f825t18sgrbvftkxw
+appName: Makej.ai
+namespace: AppNow.Platform.Packages.Makej.ai
+description: Team projects, tasks, meetings and time tracking
+sdk: 0.43.0
+aiAgents: false
+appVersion: "1.14"
+homepage: Inbox
+defaultLanguage: en
+ai:
+  enabled: true
+  agentAccessClaim: Developer
+appearance:
+  logoPath: resources/public/makej-light.png
+  logoDarkPath: resources/public/makej-dark.png
+  faviconPath: resources/public/makej-icon.png
+  loginBackgroundPath: resources/public/makej-login.jpg
+  company: Alfaveo
+  pageWidth: Wide
+  dataGridDensity: Compact
+  stickyHeader: false
+  defaultTheme: Default
+services: |-
+  (services) =>
+  {
+      services.AddHostedService<CoOwnerBackfill>();
+      services.AddHostedService<MeetingProjectsBackfill>();
+      services.AddHostedService<RoleSplit>();
+  }
+menu:
+  - label:
+      text: My day
+    icon: InboxIn
+    page: Inbox
+  - label:
+      text: Projects
+    icon: ChartBar
+    page: Portfolio
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.PortfolioView)
+  - label:
+      text: Projects
+    icon: ChartBar
+    page: Case list
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && !(TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.PortfolioView))
+  - label:
+      text: Projects
+    icon: ChartBar
+    page: Case list
+    available: (db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && !Access.IsCustomer(db, ctx)
+  - label:
+      text: Backlog
+    icon: InboxIn
+    page: Request backlog
+    badge: (db, ctx) => MenuBadges.Backlog(db, ctx)
+    available: (db, ctx) => Requests.ShowBacklog(db, ctx) && !Access.IsCustomer(db, ctx)
+  - label:
+      text: Projects
+    icon: ChartBar
+    page: Customer projects
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - label:
+      text: Tasks
+    icon: TasksAlt
+    page: Customer tasks
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - label:
+      text: Requests
+    icon: InboxIn
+    page: Customer requests
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - label:
+      text: Meetings
+    icon: Comments
+    page: Customer meetings
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - label:
+      text: Documents
+    icon: FileAlt
+    page: Customer documents
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - label:
+      text: Tasks
+    icon: TasksAlt
+    page: Task list
+    badge: (db, ctx) => MenuBadges.Tasks(db, ctx)
+    available: (db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+  - label:
+      text: Meetings
+    icon: Comments
+    page: Meetings
+    badge: (db, ctx) => MenuBadges.Meetings(db, ctx)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Meetings) && !Access.IsCustomer(db, ctx)
+  - label:
+      text: Helpdesk
+    icon: FirstAid
+    page: Communication
+    available: (db, ctx) => (Access.IsManager(db, ctx) || WorkItemInbox.IsDesk(db, ctx)) && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk) && Conversations.CanOpen(db, ctx)
+  - label:
+      text: Capacities
+    icon: Analytics
+    page: Capacities
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)
+  - label:
+      text: People
+    icon: AddressBook
+    page: Employee list
+    available: (db, ctx) => TenantModules.AssistantOnlyOnCurrent(db, ctx) && ctx.User.HasClaim(App.Security.Claims.Manager)
+  - label:
+      text: People and capacities
+    icon: AddressBook
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && !TenantModules.AssistantOnlyOnCurrent(db, ctx) && !(TenantModules.SimpleOnCurrent(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)) && (ctx.User.HasClaim(App.Security.Claims.Manager) || (TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)))
+    subItems:
+      - label:
+          text: People
+        icon: AddressBook
+        page: Employee list
+        available: (db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager)
+      - label:
+          text: Vacations
+        icon: IslandTropical
+        page: Vacation list
+        available: (db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager)
+      - label:
+          text: Capacities
+        icon: Analytics
+        page: Capacities
+        available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)
+  - label:
+      text: My work
+    icon: AlarmClock
+    page: My Details
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) && !Access.IsCustomer(db, ctx)
+  - label:
+      text: Customers
+    icon: AddressCard
+    page: Company list
+    available: (db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && !Access.IsCustomer(db, ctx)
+  - label:
+      text: Team
+    icon: AddressBook
+    page: Employee list
+    available: (db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && ctx.User.HasClaim(App.Security.Claims.Manager)
+  - label:
+      text: Companies
+    icon: AddressCard
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && TenancyUi.IsDeveloperAdmin(ctx)
+    subItems:
+      - label:
+          text: Companies
+        icon: AddressCard
+        page: Company list
+      - label:
+          text: Contacts
+        icon: AddressBook
+        page: Contacts list
+        available: (db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || ctx.User.HasClaim(App.Security.Claims.Support)
+  - label:
+      text: Reports
+    icon: Analytics
+    available: (db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && AiOverview.CanSee(db, ctx) && TenancyUi.IsDeveloperAdmin(ctx)
+    subItems:
+      - label:
+          text: Estimate vs actual
+        icon: ChartBar
+        page: Estimate vs actual
+        available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) && Access.Can(ctx, db, Permission.ReportsView)
+      - label:
+          text: What AI did
+        icon: Magic
+        page: AI overview
+        available: (db, ctx) => AiOverview.CanSee(db, ctx) && (!TenantModules.SimpleOnCurrent(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+  - label:
+      text: Search
+    icon: Search
+    page: Search
+    available: (db, ctx) => MakejSearch.CanOpen(db, ctx)
+menuFooter:
+  - label:
+      text: Setup wizard
+    icon: Magic
+    page: SetupWizard
+    badge: (db, ctx) => SetupWizard.MenuBadge(db, ctx)
+    available: (db, ctx) => SetupWizard.IsPending(db, ctx)
+  - label:
+      text: Settings
+    icon: Cogs
+    page: Settings
+    available: (db, ctx) => TenancyUi.ShowSettings(db, ctx)
+  - label:
+      text: Development
+    icon: FileCode
+    available: (db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+    subItems:
+      - label:
+          text: AI calls
+        icon: History
+        page: AI call list
+        available: (db, ctx) => TenancyUi.IsDeveloperAdmin(ctx) && Access.IsManager(db, ctx)
+      - label:
+          text: Mail communication
+        icon: EnvelopeOpen
+        page: Mail Communication list
+        available: (db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+      - label:
+          text: Move companies to tenant
+        icon: Magic
+        page: MoveCompaniesToTenant
+        available: (db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+  - label:
+      text: Company
+    icon: Building
+    page: MyCompanies
+    badge: (db, ctx) => TenantContext.Current(db, ctx)?.Code ?? ""
+    available: (db, ctx) => TenantContext.CurrentMembership(db, ctx) != null && !Access.IsCustomer(db, ctx)
+features:
+  - id: 268838ec-d4a1-4736-9450-a7362a7243a5
+    name: SelfRegistration
+    label: Self-service subscriptions
+    enabledByDefault: false
+  - id: dbc14652-f67d-4a46-a18a-1ce92fe1e486
+    name: FlowErpAPI
+    label: FlowERP interface
+    description: ""
+    configurationItems:
+      - type: Text
+        id: ed5597b9-aa7e-4a42-9ef2-87f12069ae5d
+        name: Key
+        label: Key
+        description: ""
+      - type: Text
+        id: c38a6e26-94b2-4996-8782-1fd97bd688ad
+        name: BaseURL
+        label: BaseURL
+        description: ""
+  - id: 7c3e9a2b-4d1f-4b6e-a5c8-0e9d8c7b6a52
+    name: OutgoingEmailOverride
+    label: Outgoing mail redirect
+    description: ""
+    configurationItems:
+      - type: Text
+        id: 9d4b2e7f-1a6c-4f3e-b8d2-6c5a4b3e2f17
+        name: Email
+        label: Email
+        description: ""
+        defaultValueString: "''"
+  - id: 5bf59430-95b5-410b-9638-bc38c6fa8386
+    name: AiGateway
+    label: AI gateway
+    description: Optional key for an administrator-configured AI provider
+    configurationItems:
+      - id: 20ef25e5-b58b-4756-b429-1b8380bc19d0
+        type: Secret
+        name: ApiKey
+        label: API key
+        description: ""
+  - id: d0cd3269-8620-4a5b-bc6d-881d565d8acc
+    name: FakeSmtp
+    label: Fake SMTP of the dev instances
+    description: The SMTP server, login and password a dev seed gives its company; the password field is feature:FakeSmtp.
+    configurationItems:
+      - id: f8ae8105-abd9-41ba-a041-2671924899a4
+        type: Text
+        name: Server
+        label: Server
+        description: ""
+        defaultValueString: "''"
+      - id: c7f70776-1ca9-4e88-b625-5ad6341151ad
+        type: Text
+        name: Login
+        label: Login
+        description: ""
+        defaultValueString: "''"
+      - id: aa9d388a-612b-4942-b724-1ecc2800fc3b
+        type: Secret
+        name: Password
+        label: Password
+        description: ""
+technicalUsers:
+  - id: 2ed26bf3-92e5-4855-9cf4-20e8374980e5
+    name: Subscriptions
+  - id: 1670665b-55c9-423d-bf01-df18e5baf232
+    name: Scheduler
+  - id: 8b26ba88-89c0-4b5d-a4e3-66541a7f2366
+    name: Public
+  - id: 773d0efe-1447-4ef3-bae3-ef8521b71afd
+    name: Api
+claims:
+  - id: dc8064dd-2fe3-44f5-85b9-b4fb024a1365
+    name: Manager
+    displayName: Manager
+    group: Default
+  - id: 01b8b9a2-d444-4e4e-92ba-1935873d4e45
+    name: Support
+    displayName: Support
+    group: Default
+  - id: 4b3e50b9-766a-44fa-9142-636f0fa73b26
+    name: Developer
+    displayName: Developer
+    group: Default
+  - id: f57c6ad7-2360-4252-8910-ffed53df21ec
+    name: Owner
+    displayName: Owner
+    group: Default
+  - id: bd86067a-39bf-4645-9083-065f1021b97f
+    name: Admin
+    displayName: Admin
+    group: Default
+roles:
+  - id: 5e41f7df-f195-4560-87cc-4e11974f71a4
+    name: Manager
+    claims:
+      - Manager
+apiAuthenticationMethods:
+  - name: Tenant token
+    description: API token scoped to one company
+    auth: (request, db) => ApiAuth.AuthenticateRequest(request, db)
+emails:
+  userCreated: (emailModel) => SystemEmails.UserCreated(emailModel)
+  passwordReset: (emailModel) => SystemEmails.PasswordReset(emailModel)
+  accessRequested: (emailModel) => SystemEmails.AccessRequested(emailModel)
+resourcePaths:
+  resources/public/**: PublicEmbeddedResource
+nuGetPackages:
+  MailKit: 4.18.2
+  MimeKit: 4.18.2
+  YamlDotNet: 18.1.2
+administration:
+  users: Admin
+  signIn: Admin

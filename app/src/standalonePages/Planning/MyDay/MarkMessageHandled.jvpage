@@ -1,0 +1,18 @@
+command: MarkMessageHandled
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => MyDayAlfa.CanMarkHandled(db, ctx, model.Message)
+elements:
+  - type: PageHeader
+    title:
+      text: Mark as handled?
+    subtitle: '(model, db, ctx) => model.Message == null ? "" : (string.IsNullOrWhiteSpace(model.Message.Subject) ? "" : model.Message.Subject + " · ") + (model.Message.Case == null ? "" : WorkItemInbox.ProjectLabel(model.Message.Case))'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Handled
+        icon: CheckCircle
+  - type: Text
+    content:
+      text: The message disappears from your My day without an answer to the customer; the project keeps it in its conversation. A newer message of the customer shows again.

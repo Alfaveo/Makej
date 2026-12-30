@@ -1,0 +1,852 @@
+entity: Employee
+entityPage: Detail
+address: employee-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (employee, db, ctx) => PeopleUi.EmployeeSubtitle(employee)
+    toolbar:
+      type: WorkflowToolbar
+      visible: (employee, db, ctx) => !TenantModules.AssistantOnlyOnCurrent(db, ctx)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Employee list
+        label:
+          text: People
+        visible: (employee, db, ctx) => Access.IsManager(db, ctx)
+      - type: Button
+        action: ExecuteCommand
+        style: Primary
+        command: PreparePersonBriefing
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label:
+          text: Prepare 1:1 briefing
+        icon: Magic
+        visible: (employee, db, ctx) => PersonalNotes.CanWriteAbout(db, ctx, employee)
+        parameters:
+          Person: (employee, db, ctx) => employee
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: SetDeveloperRate
+        openTarget: Modal
+        label:
+          text: Set rate
+        icon: MoneyCircle
+        visible: (employee, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) && Access.IsManager(db, ctx) && Access.Can(ctx, db, Permission.CostsView)
+        parameters:
+          Employee: (employee, db, ctx) => employee
+          Monthly: (employee, db, ctx) => DeveloperRate.MonthlyIn(db, employee, TenantContext.Current(db, ctx))
+          Amount: (employee, db, ctx) => DeveloperRate.RateIn(db, employee, TenantContext.Current(db, ctx))
+          Currency: (employee, db, ctx) => DeveloperRate.CurrencyIn(db, employee, TenantContext.Current(db, ctx))
+          ValidFrom: (employee, db, ctx) => new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)
+      - type: Button
+        action: Submit
+        style: Normal
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Employee
+        enabled: (employee, db, ctx) => EmployeeRules.CanEdit(db, ctx, employee)
+        visible: (employee, db, ctx) => !TenantModules.AssistantOnlyOnCurrent(db, ctx) && (employee.Account == ctx.User || Access.IsManager(db, ctx))
+        sharedView: Employee detail view
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        align: Center
+        wrap: true
+        visible: (employee, db, ctx) => Access.Can(ctx, db, Permission.SecretsView) && (employee.Account == ctx.User || Access.IsManager(db, ctx)) && employee.EmployeeType == EmployeeType.CONTRACTOR && TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+        elements:
+          - type: Text
+            content: (employee, db, ctx) => SecretFields.FaktAppKeyState(SecretFields.EmployeeKeySet(db, employee.Id))
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ChangeSecret
+            openTarget: Modal
+            label:
+              text: Change API key
+            visible: (employee, db, ctx) => SecretFields.CanChange(db, ctx, employee)
+            parameters:
+              Employee: (employee, db, ctx) => employee
+      - type: TabContainer
+        tabs:
+          - label:
+              text: 1:1 Overview
+            icon: Comments
+            visible: (employee, db, ctx) => PersonalNotes.CanWriteAbout(db, ctx, employee)
+            elements:
+              - type: PageView
+                visible: (employee, db, ctx) => PersonalNotes.HasBriefing(db, ctx, employee)
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: 1:1 Briefing
+                    description: (employee, db, ctx) => PersonalNotes.BriefingSubtitle(db, ctx, employee)
+                    actions:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: SavePersonBriefing
+                        openTarget: Modal
+                        label:
+                          text: Edit
+                        icon: Edit
+                        parameters:
+                          Person: (employee, db, ctx) => employee
+                          Briefing: (employee, db, ctx) => PersonalNotes.BriefingAbout(db, ctx, employee)
+                  - type: Box
+                    surface: Surface
+                    border: true
+                    radius: Md
+                    padding: Md
+                    elements:
+                      - type: Stack
+                        gap: Xs
+                        elements:
+                          - type: Text
+                            style: Important
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 0, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 0, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 0, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 0, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 1, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 1, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 1, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 1, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 2, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 2, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 2, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 2, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 3, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 3, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 3, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 3, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 4, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 4, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 4, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 4, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 5, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 5, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 5, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 5, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 6, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 6, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 6, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 6, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 7, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 7, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 7, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 7, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 8, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 8, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 8, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 8, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 9, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 9, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 9, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 9, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 10, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 10, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 10, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 10, false)
+                          - type: Text
+                            style: Important
+                            margin:
+                              top: Sm
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 11, true) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 11, true)
+                          - type: Text
+                            visible: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 11, false) != ""
+                            content: (employee, db, ctx) => PersonalNotes.BriefingLine(db, ctx, employee, 11, false)
+              - type: SectionHeader
+                title:
+                  text: My private notes
+                description:
+                  text: Only you see them. Included in your 1:1 briefing.
+                actions:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: SavePersonNote
+                    openTarget: Modal
+                    label:
+                      text: Edit
+                    icon: Edit
+                    parameters:
+                      Person: (employee, db, ctx) => employee
+                      Text: (employee, db, ctx) => PersonalNotes.TextAbout(db, ctx, employee)
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Md
+                elements:
+                  - type: Text
+                    visible: (employee, db, ctx) => PersonalNotes.TextAbout(db, ctx, employee) == ""
+                    content:
+                      text: No private notes about this person yet.
+                  - type: Stack
+                    gap: Xs
+                    visible: (employee, db, ctx) => PersonalNotes.TextAbout(db, ctx, employee) != ""
+                    elements:
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 0) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 0)
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 1) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 1)
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 2) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 2)
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 3) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 3)
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 4) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 4)
+                      - type: Text
+                        visible: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 5) != ""
+                        content: (employee, db, ctx) => PersonalNotes.PersonNoteLine(db, ctx, employee, 5)
+              - type: SectionHeader
+                title:
+                  text: Shared projects
+              - type: Text
+                visible: (employee, db, ctx) => AssistantMemory.PersonProjects(db, ctx, employee).Count == 0
+                content:
+                  text: No open shared projects.
+              - type: DataGrid
+                entity: Case
+                displayMode: Compact
+                clientEvaluation: true
+                visible: (employee, db, ctx) => AssistantMemory.PersonProjects(db, ctx, employee).Count > 0
+                dataSource: (employee, db, ctx) => AssistantMemory.PersonProjects(db, ctx, employee).AsQueryable()
+                columns:
+                  - type: Entity
+                    name: Project
+                    label:
+                      text: Project
+                    value: (row, employee, db, ctx) => row
+                    display: (row, employee, db, ctx) => row.Name
+                    detailPage: Case detail
+                  - type: Text
+                    name: OpenPoints
+                    label:
+                      text: Open points
+                    value: (row, employee, db, ctx) => Portfolio.OpenPointsText(db, row)
+                    sortable: false
+                  - type: Text
+                    name: LastMeeting
+                    label:
+                      text: Last meeting
+                    value: (row, employee, db, ctx) => Portfolio.LastMeetingText(db, row)
+                    sortable: false
+                  - type: Text
+                    name: NextMeeting
+                    label:
+                      text: Next meeting
+                    value: (row, employee, db, ctx) => Portfolio.NextMeetingText(db, row)
+                    sortable: false
+              - type: PageView
+                visible: (employee, db, ctx) => AssistantMemory.PersonOpenPoints(db, ctx, employee).Count > 0
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Open points to discuss
+                  - type: DataGrid
+                    entity: Proposal
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (employee, db, ctx) => AssistantMemory.PersonOpenPoints(db, ctx, employee).AsQueryable()
+                    columns:
+                      - type: Entity
+                        name: Project
+                        label:
+                          text: Project
+                        value: (row, employee, db, ctx) => row.Case
+                        display: '(row, employee, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                        detailPage: Case detail
+                      - type: Entity
+                        name: Point
+                        label:
+                          text: Point
+                        value: (row, employee, db, ctx) => row
+                        display: (row, employee, db, ctx) => row.Title
+                        detailPage: Proposal detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: (row, employee, db, ctx) => row.Kind.Name
+                      - type: Text
+                        name: Meeting
+                        label:
+                          text: From meeting
+                        value: '(row, employee, db, ctx) => row.Meeting == null ? "" : row.Meeting.Name'
+              - type: PageView
+                visible: (employee, db, ctx) => AssistantMemory.PersonMeetings(db, ctx, employee).Count > 0
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Meetings together
+                  - type: DataGrid
+                    entity: Meeting
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (employee, db, ctx) => AssistantMemory.PersonMeetings(db, ctx, employee).AsQueryable()
+                    defaultSortColumn: Date
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Text
+                        name: Date
+                        label:
+                          text: Date
+                        value: (row, employee, db, ctx) => Lang.Date(row.Date)
+                        customSort: (row, employee, db, ctx) => row.Date
+                      - type: Entity
+                        name: Meeting
+                        label:
+                          text: Meeting
+                        value: (row, employee, db, ctx) => row
+                        display: (row, employee, db, ctx) => row.Name
+                        detailPage: Meeting detail
+                      - type: Text
+                        name: Projects
+                        label:
+                          text: Projects
+                        value: (row, employee, db, ctx) => MeetingCases.Label(row)
+                        sortable: false
+                      - type: Text
+                        name: Summary
+                        label:
+                          text: Summary
+                        value: (row, employee, db, ctx) => AssistantMemory.ShortSummary(row)
+                        sortable: false
+          - label:
+              text: Profile
+            icon: AddressBook
+            visible: (employee, db, ctx) => TenantModules.AssistantOnlyOnCurrent(db, ctx) && (employee.Account == ctx.User || Access.IsManager(db, ctx))
+            elements:
+              - type: PageView
+                entity: Employee
+                sharedView: Employee detail view
+          - label:
+              text: Products
+            icon: Browser
+            visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        dataSource: (employee, db, ctx) => Scope.EmployeeApplications(db, ctx, db.ProductSet, employee)
+                        visible: (employee, db, ctx) => (Scope.EmployeeApplications(db, ctx, db.ProductSet, employee)).Any()
+                        entity: Product
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (application, model, db, ctx) => application
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Company
+                            label:
+                              text: Company
+                            value: (application, model, db, ctx) => application.Company
+                            display: (application, model, db, ctx) => application.Company.Name
+                            detailPage: Company detail
+                          - type: Entity
+                            name: Owner
+                            label:
+                              text: Owner
+                            value: (application, model, db, ctx) => application.Owner
+                            display: (application, model, db, ctx) => application.Owner.Name
+                            detailPage: Employee detail
+                          - type: Text
+                            name: Team
+                            label:
+                              text: Team
+                            value: (application, model, db, ctx) => string.Join(", ", application.Team.Select((item) => item.Name))
+                          - type: Text
+                            name: AppStatus
+                            label:
+                              text: App Status
+                            value: (application, model, db, ctx) => application.AppStatus.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: Team Projects
+            icon: ChartNetwork
+            visible: (employee, db, ctx) => !TenantModules.AssistantOnlyOnCurrent(db, ctx)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        dataSource: (employee, db, ctx) => Scope.EmployeeProjects(db, ctx, db.CaseSet, employee)
+                        visible: (employee, db, ctx) => (Scope.EmployeeProjects(db, ctx, db.CaseSet, employee)).Any()
+                        entity: Case
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (project, model, db, ctx) => project
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Case detail
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (project, model, db, ctx) => project.Product
+                            display: (project, model, db, ctx) => project.Product.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Company
+                            label:
+                              text: Company
+                            value: (project, model, db, ctx) => project.Company
+                            display: (project, model, db, ctx) => project.Company.Name
+                            detailPage: Company detail
+                          - type: Entity
+                            name: Owner
+                            label:
+                              text: Owner
+                            value: (project, model, db, ctx) => project.Owner
+                            display: (project, model, db, ctx) => project.Owner.Name
+                            detailPage: Employee detail
+                          - type: Text
+                            name: Team
+                            label:
+                              text: Team
+                            value: (project, model, db, ctx) => string.Join(", ", project.Team.Select((item) => item.Name))
+                          - type: Text
+                            name: ProjectStatus
+                            label:
+                              text: Project Status
+                            value: (project, model, db, ctx) => project.Status.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: My Activities
+            visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+            icon: AlarmClock
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        dataSource: (employee, db, ctx) => Scope.EmployeeActivities(db, ctx, db.ActivitySet, employee)
+                        visible: (employee, db, ctx) => (Scope.EmployeeActivities(db, ctx, db.ActivitySet, employee)).Any()
+                        entity: Activity
+                        defaultSortColumn: DateStart
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (activity, model, db, ctx) => activity
+                            display: '(item, model, db, ctx) => item.Name == null || item.Name.Trim() == "" || item.Name == "NA" ? "(no description)" : item.Name'
+                            customSort: (item, model, db, ctx) => item.Name
+                            detailPage: Activity detail
+                            openTarget: Modal
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (activity, model, db, ctx) => activity.Hours
+                            summaryType: Sum
+                          - type: Text
+                            name: DateStart
+                            label:
+                              text: Date Start
+                            value: (activity, model, db, ctx) => activity.DateStart.ToShortDateString()+ " " + activity.DateStart.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateStart
+                          - type: Text
+                            name: ActivityStatus
+                            label:
+                              text: Activity Status
+                            value: (activity, model, db, ctx) => activity.ActivityStatus.Name
+                          - type: Entity
+                            name: Customer
+                            label:
+                              text: Customer
+                            value: (activity, model, db, ctx) => activity.Company
+                            display: (activity, model, db, ctx) => activity.Company.Name
+                            detailPage: Company detail
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (activity, model, db, ctx) => activity.Product
+                            display: (activity, model, db, ctx) => activity.Product.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (activity, model, db, ctx) => activity.Case
+                            display: (activity, model, db, ctx) => activity.Case.Name
+                            detailPage: Case detail
+                        filters:
+                          - name: Project
+                            label:
+                              text: Project
+                            constraint: AnyOf
+                            value: (activity) => activity.Case
+                          - name: Company
+                            constraint: AnyOf
+                            value: (activity) => activity.Company
+                          - name: Application
+                            label:
+                              text: Product
+                            constraint: AnyOf
+                            value: (activity) => activity.Product
+                          - name: Month
+                            label:
+                              text: Month
+                            dataType: DateRange
+                            constraint: InsideRange
+                            value: (activity) => new DateRange(activity.DateStart, activity.DateStop)
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: Company
+                                - - type: Field
+                                    property: Application
+                                - - type: Field
+                                    property: Project
+                                - - type: Field
+                                    property: Month
+                                    dateRangeMode: Month
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+          - label:
+              text: Worked hours
+            icon: CalendarAlt
+            visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        displayMode: Compact
+                        dataSource: (employee, db, ctx) => EmployeeWorkReportGenerator.ForEmployeeDailyWork(db.ActivitySet, employee, 12).AsQueryable()
+                        visible: (employee, db, ctx) => (EmployeeWorkReportGenerator.ForEmployeeDailyWork(db.ActivitySet, employee, 12)).Any()
+                        entity: GenericReportData
+                        columns:
+                          - type: RichText
+                            name: Description
+                            label:
+                              text: Description
+                            value: (genericReportData, model, db, ctx) => genericReportData.Description
+                            customSort: (genericReportData, model, db, ctx) => genericReportData.MonthDate
+                          - type: Decimal
+                            name: _1_
+                            label: "1."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._1_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._1_label
+                          - type: Decimal
+                            name: _2_
+                            label: "2."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._2_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._2_label
+                          - type: Decimal
+                            name: _3_
+                            label: "3."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._3_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._3_label
+                          - type: Decimal
+                            name: _4_
+                            label: "4."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._4_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._4_label
+                          - type: Decimal
+                            name: _5_
+                            label: "5."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._5_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._5_label
+                          - type: Decimal
+                            name: _6_
+                            label: "6."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._6_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._6_label
+                          - type: Decimal
+                            name: _7_
+                            label: "7."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._7_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._7_label
+                          - type: Decimal
+                            name: _8_
+                            label: "8."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._8_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._8_label
+                          - type: Decimal
+                            name: _9_
+                            label: "9."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._9_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._9_label
+                          - type: Decimal
+                            name: _10_
+                            label: "10."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._10_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._10_label
+                          - type: Decimal
+                            name: _11_
+                            label: "11."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._11_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._11_label
+                          - type: Decimal
+                            name: _12_
+                            label: "12."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._12_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._12_label "
+                          - type: Decimal
+                            name: _13_
+                            label: "13."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._13_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._13_label "
+                          - type: Decimal
+                            name: _14_
+                            label: "14."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._14_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._14_label "
+                          - type: Decimal
+                            name: _15_
+                            label: "15."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._15_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._15_label "
+                          - type: Decimal
+                            name: _16_
+                            label: "16."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._16_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._16_label "
+                          - type: Decimal
+                            name: _17_
+                            label: "17."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._17_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._17_label "
+                          - type: Decimal
+                            name: _18_
+                            label: "18."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._18_
+                            display: "(dailyWorkReport, model, db, ctx) =>  dailyWorkReport._18_label "
+                          - type: Decimal
+                            name: _19_
+                            label: "19."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._19_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._19_label "
+                          - type: Decimal
+                            name: _20_
+                            label: "20."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._20_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._20_label "
+                          - type: Decimal
+                            name: _21_
+                            label: "21."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._21_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._21_label "
+                          - type: Decimal
+                            name: _22_
+                            label: "22."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._22_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._22_label "
+                          - type: Decimal
+                            name: _23_
+                            label: "23."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._23_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._23_label "
+                          - type: Decimal
+                            name: _24_
+                            label: "24."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._24_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._24_label "
+                          - type: Decimal
+                            name: _25_
+                            label: "25."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._25_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._25_label "
+                          - type: Decimal
+                            name: _26_
+                            label: "26."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._26_
+                            display: (dailyWorkReport, model, db, ctx) => dailyWorkReport._26_label
+                          - type: Decimal
+                            name: _27_
+                            label: "27."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._27_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._27_label "
+                          - type: Decimal
+                            name: _28_
+                            label: "28."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._28_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._28_label "
+                          - type: Decimal
+                            name: _29_
+                            label: "29."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._29_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._29_label "
+                          - type: Decimal
+                            name: _30_
+                            label: "30."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._30_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._30_label "
+                          - type: Decimal
+                            name: _31_
+                            label: "31."
+                            value: (dailyWorkReport, model, db, ctx) => dailyWorkReport._31_
+                            display: "(dailyWorkReport, model, db, ctx) => dailyWorkReport._31_label "
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 50
+          - label:
+              text: Invoices
+            icon: FileInvoice
+            visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Invoice create
+                    openTarget: Modal
+                    label:
+                      text: Invoice
+                    icon: Create
+                    visible: (m, db, ctx) => Access.IsManager(db, ctx)
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        dataSource: (employee, db, ctx) => Scope.Invoices(db, ctx, db.InvoiceSet).Where(x => x.EmployeeGet == employee)
+                        visible: (employee, db, ctx) => (Scope.Invoices(db, ctx, db.InvoiceSet).Where(x => x.EmployeeGet == employee)).Any()
+                        entity: Invoice
+                        defaultSortColumn: DateOfIssue
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Entity
+                            name: Invoice
+                            label:
+                              text: Invoice
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Name
+                            detailPage: Invoice detail
+                            openTarget: Modal
+                          - type: Entity
+                            name: EmployeeGet
+                            label:
+                              text: Employee gets
+                            value: (invoice, model, db, ctx) => invoice.EmployeeGet
+                            display: (invoice, model, db, ctx) => invoice.EmployeeGet.Name
+                            detailPage: Employee detail
+                          - type: Entity
+                            name: CompanyPay
+                            label:
+                              text: Company pays
+                            value: (invoice, model, db, ctx) => invoice.CompanyPay
+                            display: (invoice, model, db, ctx) => invoice.CompanyPay.Name
+                            detailPage: Company detail
+                          - type: Text
+                            name: DateOfIssue
+                            label:
+                              text: Date of Issue
+                            value: (invoice, model, db, ctx) => invoice.DateOfIssue.ToShortDateString()
+                            customSort: (invoice, model, db, ctx) => invoice.DateOfIssue
+                          - type: Decimal
+                            name: TotalAmountWithVAT
+                            label:
+                              text: Total Amount with VAT
+                            value: (invoice, model, db, ctx) => invoice.TotalAmountWithVAT
+                            summaryType: Sum
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => Scope.CanViewEmployee(db, ctx, item)
+modalWindowSize: Medium

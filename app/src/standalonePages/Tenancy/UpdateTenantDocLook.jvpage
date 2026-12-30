@@ -1,0 +1,42 @@
+command: UpdateTenantDocLook
+accessCondition: (model, db, ctx) => model.Tenant == null || Scope.IsCurrentTenant(db, ctx, model.Tenant)
+elements:
+  - type: PageHeader
+    title:
+      text: Document look
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Text
+    style: Quoted
+    content:
+      text: Documents from templates get a header with the logo and headings in the accent colour; empty fields keep the plain look.
+  - type: Field
+    property: LogoFile
+    tooltip:
+      text: At most 300 kB; it replaces the stored logo.
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: DocAccentColor
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.DocAccentColor'
+      - - type: Field
+          property: DocTextColor
+          value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.DocTextColor'
+  - type: Field
+    property: DocLogo
+    visible: (model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+    tooltip:
+      text: Or paste the image as data:image/png;base64,... Empty = no logo.
+    value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.DocLogo'
+  - type: Field
+    property: DocCss
+    visible: (model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+    tooltip:
+      text: CSS added after the look; the document root is .jv-doc, the header .jv-doc-head.
+    value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.DocCss'
+modalWindowSize: Medium

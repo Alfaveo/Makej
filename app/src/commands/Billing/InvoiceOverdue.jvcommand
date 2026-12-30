@@ -1,0 +1,17 @@
+title:
+  text: Invoice Overdue
+code: |-
+  (model, db, ctx) =>
+  {
+      var overdueInvoices = db.InvoiceSet.Where(x => x.PaymentDueDate <= DateTime.Today && x.InvoiceStatus == InvoiceStatus.ISSUED);
+      foreach(var i in overdueInvoices)
+      {
+          SystemState.Mark(i).InvoiceStatus = InvoiceStatus.OVERDUE;
+      }
+
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - 23:30

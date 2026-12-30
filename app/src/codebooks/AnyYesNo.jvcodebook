@@ -1,0 +1,23 @@
+id: 5219926f-12fd-48d5-b8be-f5427f2d3d13
+displayName: Any / yes / no
+displayNamePlural: Any / yes / no
+display: (item) => item.Name
+attributes:
+  - id: a4425e4b-4d39-4a98-89be-c890f0d1d441
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: a2d10dfb-10ed-4f78-b14a-8ac01188a43b
+    code: ANY
+    Name:
+      text: any
+  - id: 007de65d-a31a-4156-aef7-926dc0c3faed
+    code: YES
+    Name:
+      text: yes
+  - id: 69ea6514-fe81-4fd2-bd54-45423dbfae00
+    code: NO
+    Name:
+      text: no

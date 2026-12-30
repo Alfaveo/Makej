@@ -1,0 +1,17 @@
+resultType: Any
+executeCondition: (model, db, ctx) => model.Row != null && model.Row.WorkItem != null && Scope.CanView(db, ctx, model.Row.WorkItem) && PersonalTasks.IsMineRow(db, ctx, model.Row)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      PersonalTasks.SetTags(db, ctx, model.Row, model.Tags);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Row
+      entity: WorkItemPersonal
+    - type: EntityManyToMany
+      name: Tags
+      entity: PersonalTag

@@ -1,0 +1,31 @@
+id: e8ecb61b-6b08-4933-a836-28c9f1a91a04
+displayName: Task estimate
+displayNamePlural: Task estimates
+display: (item) => item.Name
+attributes:
+  - id: 5416f106-61a1-4c7a-be0a-5352665d05e1
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: b4ac86df-05c4-425b-9251-d92b85e7c0d3
+    code: ALL
+    Name:
+      text: Hours, days and size
+  - id: 1c935b3f-e12b-42f0-a233-51b8fd15173e
+    code: HOURS
+    Name:
+      text: Hours
+  - id: 854255e2-befc-4efb-851e-bb23ca37e3dd
+    code: DAYS
+    Name:
+      text: Working days
+  - id: bcd320b8-050b-49f2-981d-115afe46d950
+    code: SIZE
+    Name:
+      text: Size (S/M/L)
+  - id: a24441cf-3c99-4fb6-9f93-053bf5e1acdf
+    code: NONE
+    Name:
+      text: No estimate

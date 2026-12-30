@@ -1,0 +1,17 @@
+title:
+  text: Remind the customer
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && WorkItemInbox.CanAct(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ApprovalWatch.Remind(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem
+      defaultLabel:
+        text: Item

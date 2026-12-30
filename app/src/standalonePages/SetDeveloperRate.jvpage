@@ -1,0 +1,25 @@
+command: SetDeveloperRate
+elements:
+  - type: PageHeader
+    title:
+      text: Set rate
+    subtitle: '(model, db, ctx) => FormsUi.Seen(db, ctx, model.Employee) == null ? "" : FormsUi.Seen(db, ctx, model.Employee).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Amount
+        - type: Field
+          property: ValidFrom
+      - - type: Field
+          property: Currency
+        - type: Field
+          property: Monthly
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

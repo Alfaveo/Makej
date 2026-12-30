@@ -1,0 +1,48 @@
+id: e2abd29b-87e5-49bd-bbed-1fe6c24eea47
+displayName:
+  text: Load calculation
+displayNamePlural:
+  text: Load calculations
+display: (item) => item.Text
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 15ff5fb4-75cf-49b7-bfa8-4a029d67dde6
+    type: DateTime
+    name: ComputedAt
+    defaultLabel:
+      text: Computed at
+  - id: 501a3442-d848-4f46-80be-1834e7b877d1
+    type: Decimal
+    name: OverdueHours
+    defaultLabel:
+      text: Overdue (h)
+  - id: 40f3c97c-6f95-41ce-a100-5f2fbd0fa409
+    type: Decimal
+    name: UnscheduledHours
+    defaultLabel:
+      text: Without dates (h)
+  - id: d5b9516d-73b1-445f-b8da-952740e2838a
+    type: Decimal
+    name: NoTaskHours
+    defaultLabel:
+      text: Time without a task (h)
+  - id: 19219741-97cc-48b2-8888-8e7201d8960d
+    type: Long
+    name: WithoutEstimate
+    defaultLabel:
+      text: Without estimate
+  - id: 29c46280-38f3-4957-80f8-56db73dbddb0
+    type: String
+    name: Text
+    defaultLabel:
+      text: Text
+    stringKind: Multiline
+references:
+  - id: ad7e4f81-524a-44b5-bc1f-d49256859566
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

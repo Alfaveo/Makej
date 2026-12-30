@@ -1,0 +1,27 @@
+title:
+  text: My notes
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && PersonalNotes.CanWriteOn(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+      PersonalNotes.SaveOn(db, ctx, model.Task, model.Text);
+      return PersonalTasks.Back(model.Back, "Notes saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: My notes (only you see them)
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

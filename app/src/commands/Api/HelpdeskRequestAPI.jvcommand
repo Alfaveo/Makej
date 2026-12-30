@@ -1,0 +1,20 @@
+title:
+  text: Helpdesk Request API
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = ProductIntake.Handle(db, ctx, model.Data);
+
+      db.SaveChanges();
+      HelpdeskTriage.WakeIfQueued(db);
+      return result;
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

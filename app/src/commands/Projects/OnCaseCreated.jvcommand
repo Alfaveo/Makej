@@ -1,0 +1,37 @@
+title:
+  text: On Project Created
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var project = model.Entity;
+
+      if (DataImport.IsImported(project.Id))
+      {
+          NumberSeriesService.AssignProjectNumber(db, project);
+
+          CaseProcesses.Ensure(db, project, "IMPORT");
+          db.SaveChanges();
+          return;
+      }
+      NumberSeriesService.AssignProjectNumber(db, project);
+
+      Billing.OnCreated(db, project);
+
+      CaseProcesses.Ensure(db, project);
+
+      Intake.OnProjectCreated(db, project);
+
+      Approval.PrefillContact(db, project);
+
+      Utils.SplitEstimate(project);
+      BusinessSummary.Prefill(db, project);
+      db.SaveChanges();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

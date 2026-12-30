@@ -1,0 +1,123 @@
+id: 64ad8b85-4385-4798-b566-f11eb9bbcdf7
+displayName: Project Status
+displayNamePlural: Project Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 27c16ccb-07cd-4c30-8326-b1666a0a396f
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: ca12ca96-797c-40be-ba42-c44a05f78ceb
+    name: Action
+    stringKind: Plain
+    defaultLabel:
+      text: Action
+  - type: Long
+    id: 7f308c5f-7469-464f-ba65-ddd1c4302dbd
+    name: Order
+    defaultLabel:
+      text: Order
+  - type: String
+    id: e6d1acb5-746a-4d6a-81b4-df9f4820180e
+    name: OldName
+    defaultLabel:
+      text: Old name
+    stringKind: Plain
+  - type: Bool
+    id: 5b4d8d84-25da-49d4-b7a1-09f783899378
+    name: Active
+    defaultLabel:
+      text: Active
+entries:
+  - id: c8f24fbe-0a49-4977-b1fb-b2f4b755be75
+    code: NEW
+    Name:
+      text: New
+    Action:
+      text: Edit
+    Order: "1"
+    OldName: New/Create new
+    Active: true
+  - id: 6e727222-67e5-4a46-9612-a7ca3da710e8
+    code: OPEN
+    Name:
+      text: Development
+    Action:
+      text: Accept and start development
+    Order: "4"
+    OldName: OPEN/In-Progress/Accept and assign
+    Active: true
+  - id: 8617bfe8-41d5-40b2-809e-12c7eabf888b
+    code: RESOLVED
+    Name:
+      text: Done
+    Action:
+      text: Finish
+    Order: "10"
+    OldName: Resolved/Resolve
+    Active: true
+  - id: e725ca60-c481-4016-a35a-7c3a77bb22e6
+    code: CANCELED
+    Name:
+      text: Canceled
+    Action:
+      text: Cancel
+    Order: "12"
+    OldName: Canceled/Cancel
+    Active: true
+  - id: 458bd73c-86af-4728-80f0-1d46f1908e35
+    code: APPROVED_x
+    Name:
+      text: Approved
+    Action:
+      text: " "
+    Order: "3"
+    OldName: Approved/Approve
+    Active: false
+  - id: c493eaa9-e0c0-432f-a511-b62cd0ec54dc
+    code: REJECTED
+    Name:
+      text: Rejected
+    Action:
+      text: Reject
+    Order: "11"
+    OldName: Rejected/Reject
+    Active: true
+  - id: 3ed41af0-1de3-426c-8607-0ff99075b35e
+    code: SENT
+    Name:
+      text: Approval
+    Action:
+      text: Send for Approval
+    Order: "2"
+    OldName: SENT/Waiting for Approval/Send for Approval
+    Active: true
+  - id: c382e78e-5de3-42a5-83b6-b67a794dc9db
+    code: TESTING
+    Name:
+      text: Testing
+    Action:
+      text: Start testing
+    Order: "6"
+    OldName: Testing/Send for Testing
+    Active: true
+  - id: 78995dde-f044-4d00-9658-bceb91cd94dd
+    code: ACCEPTED_x
+    Name:
+      text: Accepted
+    Action:
+      text: " "
+    Order: "9"
+    OldName: Accepted/Accept and Close
+    Active: false
+  - id: 7e6586ce-a89c-436f-8dad-6921bc4687f1
+    code: REVIEW_x
+    Name:
+      text: Code review
+    Action: ""
+    Order: "5"
+    OldName: Code Review/Send for Code Review
+    Active: false

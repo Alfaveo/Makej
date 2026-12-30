@@ -1,0 +1,402 @@
+address: standalone/my-details
+elements:
+  - type: PageHeader
+    title: "(model, db, ctx) => TenantContext.EmployeeOf(db, ctx) == null ? App.Translations.UiMyProfile : TenantContext.EmployeeOf(db, ctx).Name"
+  - type: TabContainer
+    margin:
+      top: Sm
+    tabs:
+      - label:
+          text: Profile
+        visible: (m, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+        icon: AddressCard
+        elements:
+          - type: PageView
+            entity: Employee
+            value: (_, db, ctx) => TenantContext.EmployeeOf(db, ctx)
+            enabled: (m, db, ctx) => EmployeeRules.CanEdit(db, ctx, TenantContext.EmployeeOf(db, ctx))
+            sharedView: Employee Personal Data view
+      - label:
+          text: Settings
+        visible: (m, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+        icon: Cogs
+        elements:
+          - type: PageView
+            entity: Employee
+            value: (_, db, ctx) => TenantContext.EmployeeOf(db, ctx)
+            enabled: (m, db, ctx) => EmployeeRules.CanEdit(db, ctx, TenantContext.EmployeeOf(db, ctx))
+            elements:
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Mail and notifications
+                    actions:
+                      - type: Button
+                        action: Submit
+                        style: Primary
+                        label:
+                          text: Save
+                        icon: Save
+                        visible: (m, db, ctx) => EmployeeRules.CanEdit(db, ctx, TenantContext.EmployeeOf(db, ctx))
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: DailySummaryOff
+                          enabled: (employee, db, ctx) => Access.IsManager(db, ctx) || (employee.Account != null && employee.Account == ctx.User)
+                      - - type: Field
+                          property: Notifications
+              - type: Box
+                visible: (m, db, ctx) => MyDayManagement.Applies(db, ctx)
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Lg
+                margin:
+                  top: Md
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: My day
+                    actions:
+                      - type: Button
+                        action: Submit
+                        style: Primary
+                        label:
+                          text: Save
+                        icon: Save
+                        visible: (m, db, ctx) => EmployeeRules.CanEdit(db, ctx, TenantContext.EmployeeOf(db, ctx))
+                  - type: Field
+                    property: MyDayManagement
+                    enabled: (employee, db, ctx) => employee.Account != null && employee.Account == ctx.User
+          - type: SectionHeader
+            margin:
+              top: Lg
+            title:
+              text: My tags
+            actions:
+              - type: Button
+                action: OpenPage
+                page: CreatePersonalTag
+                openTarget: Modal
+                style: Normal
+                label:
+                  text: New tag
+                icon: Create
+          - type: Text
+            visible: (m, db, ctx) => PersonalTasks.MyTags(db, ctx).Count == 0
+            content:
+              text: No tag yet. Create one here or right in the table of tasks (the column My tags).
+          - type: DataGrid
+            entity: PersonalTag
+            dataSource: (m, db, ctx) => PersonalTasks.MyTagsQuery(db, ctx)
+            visible: (m, db, ctx) => PersonalTasks.MyTags(db, ctx).Count > 0
+            displayMode: Compact
+            editMode: FocusToEdit
+            pageSize: 100
+            clientEvaluation: true
+            defaultSortColumn: Name
+            columns:
+              - type: Editor
+                name: Name
+                property: Name
+                label:
+                  text: Name
+              - type: Editor
+                name: Color
+                property: Color
+                label:
+                  text: Colour
+              - type: Text
+                name: Uses
+                label:
+                  text: Tasks
+                value: (tag, m, db, ctx) => PersonalTasks.TagUses(db, ctx, tag).ToString()
+                sortable: false
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: EntityDelete
+                    icon: Delete
+                    confirmationQuestion:
+                      text: Delete the tag? It disappears from your tasks.
+      - label:
+          text: My Work
+        visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+        icon: CalendarAlt
+        elements:
+          - type: HtmlBox
+            visible: (model, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+            htmlContent: (model, db, ctx) => WorkCalendarHtml.Render(db, ctx)
+            stylesheet: (model, db, ctx) => WorkCalendarHtml.Css
+      - label:
+          text: My Activities
+        visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+        icon: AlarmClock
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (_, db, ctx) => Scope.MyActivities(db, ctx, db.ActivitySet)
+                    visible: (_, db, ctx) => (Scope.MyActivities(db, ctx, db.ActivitySet)).Any()
+                    entity: Activity
+                    defaultSortColumn: DateStart
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (activity, model, db, ctx) => activity
+                        display: '(item, model, db, ctx) => item.Name == null || item.Name.Trim() == "" || item.Name == "NA" ? "(no description)" : item.Name'
+                        customSort: (item, model, db, ctx) => item.Name
+                        detailPage: Activity detail
+                        openTarget: Modal
+                      - type: Text
+                        name: DateStart
+                        label:
+                          text: Date Start
+                        value: (activity, model, db, ctx) => activity.DateStart.ToShortDateString()+ " " + activity.DateStart.ToShortTimeString()
+                        customSort: (activity, model, db, ctx) => activity.DateStart
+                      - type: Decimal
+                        name: Hours
+                        label:
+                          text: Hours
+                        value: (activity, model, db, ctx) => activity.Hours
+                        summaryType: Sum
+                      - type: Entity
+                        name: Application
+                        label:
+                          text: Product
+                        value: (activity, model, db, ctx) => activity.Product
+                        display: (activity, model, db, ctx) => activity.Product.Name
+                        detailPage: Product detail
+                      - type: Entity
+                        name: Company
+                        label:
+                          text: Company
+                        value: (activity, model, db, ctx) => activity.Company
+                        display: (activity, model, db, ctx) => activity.Company.Name
+                        detailPage: Company detail
+                      - type: Entity
+                        name: Project
+                        label:
+                          text: Project
+                        value: (activity, model, db, ctx) => activity.Case
+                        display: (activity, model, db, ctx) => activity.Case.Name
+                        detailPage: Case detail
+                      - type: Text
+                        name: ActivityStatus
+                        label:
+                          text: Activity Status
+                        value: (activity, model, db, ctx) => activity.ActivityStatus.Name
+                      - type: Text
+                        name: Tenant
+                        label:
+                          text: Own company
+                        value: (activity, model, db, ctx) => activity.Tenant.Code
+                    filters:
+                      - name: DateRange
+                        label:
+                          text: From - to
+                        dataType: DateRange
+                        constraint: InsideRange
+                        value: (activity) =>  new DateRange(activity.DateStart, activity.DateStop)
+                      - name: Company
+                        label:
+                          text: Company
+                        constraint: AnyOf
+                        value: (activity) => activity.Company
+                      - name: Application
+                        label:
+                          text: Product
+                        constraint: AnyOf
+                        value: (activity) => activity.Product
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: DateRange
+                            - - type: Field
+                                property: Company
+                            - - type: Field
+                                property: Application
+                    editMode: FocusToEdit
+                    pageSize: 100
+      - label:
+          text: Invoices
+        visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+        icon: FileInvoice
+        elements:
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    dataSource: (_, db, ctx) => Scope.Invoices(db, ctx, db.InvoiceSet).Where(x => x.EmployeeGet.Account == ctx.User)
+                    visible: (_, db, ctx) => (Scope.Invoices(db, ctx, db.InvoiceSet).Where(x => x.EmployeeGet.Account == ctx.User)).Any()
+                    entity: Invoice
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (invoice, model, db, ctx) => invoice
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: Invoice detail
+                        openTarget: Modal
+                      - type: Decimal
+                        name: TotalAmountWithVAT
+                        label:
+                          text: Total Amount with VAT
+                        value: (invoice, model, db, ctx) => invoice.TotalAmountWithVAT
+                      - type: Text
+                        name: Currency
+                        label:
+                          text: Currency
+                        value: (invoice, model, db, ctx) => invoice.Currency.Name
+                      - type: Text
+                        name: InvoiceStatus
+                        label:
+                          text: Invoice Status
+                        value: (invoice, model, db, ctx) => invoice.InvoiceStatus.Name
+                      - type: Entity
+                        name: CompanyPay
+                        label:
+                          text: Company pays
+                        value: (invoice, model, db, ctx) => invoice.CompanyPay
+                        display: (invoice, model, db, ctx) => invoice.CompanyPay.Name
+                        detailPage: Company detail
+                      - type: Entity
+                        name: EmployeeGet
+                        label:
+                          text: Employee gets
+                        value: (invoice, model, db, ctx) => invoice.EmployeeGet
+                        display: (invoice, model, db, ctx) => invoice.EmployeeGet.Name
+                        detailPage: Employee detail
+                    highlights:
+                      - name:
+                          text: New
+                        shading: Info
+                        columns:
+                          - InvoiceStatus
+                        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.NEW
+                      - name:
+                          text: Issued
+                        shading: Warning
+                        columns:
+                          - InvoiceStatus
+                        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.ISSUED
+                      - name:
+                          text: Paid
+                        shading: Success
+                        columns:
+                          - InvoiceStatus
+                        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.PAID
+                      - name:
+                          text: Overdue
+                        shading: Danger
+                        columns:
+                          - InvoiceStatus
+                        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.OVERDUE
+                      - name:
+                          text: Cancelled
+                        shading: Secondary
+                        columns:
+                          - InvoiceStatus
+                        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.CANCELED
+                    filters:
+                      - name: InvoiceState
+                        label:
+                          text: State
+                        constraint: AnyOf
+                        value: (invoice) => invoice.InvoiceStatus
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: InvoiceState
+                            - - null
+                    editMode: FocusToEdit
+                    pageSize: 100
+      - label:
+          text: Vacations
+        icon: IslandTropical
+        elements:
+          - type: Stack
+            align: End
+            padding:
+              bottom: Md
+            elements:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: Vacation create
+                openTarget: Modal
+                label:
+                  text: New vacation
+                icon: Create
+                visible: (_, db, ctx) => Access.CanWrite(db, ctx) && TenantContext.EmployeeOf(db, ctx) != null
+                parameters:
+                  Employee: (_, db, ctx) => TenantContext.EmployeeOf(db, ctx)
+          - type: Stack
+            elements:
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (_, db, ctx) => Scope.Vacations(db, ctx, db.VacationSet).Where(x => x.Employee.Account == ctx.User)
+                    visible: (_, db, ctx) => (Scope.Vacations(db, ctx, db.VacationSet).Where(x => x.Employee.Account == ctx.User)).Any()
+                    entity: Vacation
+                    defaultSortColumn: DateFrom
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (vacation, model, db, ctx) => vacation
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: Vacation detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: '(vacation, model, db, ctx) => vacation.Kind == null ? "" : vacation.Kind.Name'
+                      - type: Text
+                        name: DateFrom
+                        label:
+                          text: Date from
+                        value: (vacation, model, db, ctx) => vacation.DateFrom.ToShortDateString()
+                        customSort: (vacation, model, db, ctx) => vacation.DateFrom
+                      - type: Text
+                        name: DateTo
+                        label:
+                          text: Date to
+                        value: (vacation, model, db, ctx) => vacation.DateTo.ToShortDateString()
+                        customSort: (vacation, model, db, ctx) => vacation.DateTo
+                      - type: Decimal
+                        name: Days
+                        label:
+                          text: Days
+                        value: (vacation, model, db, ctx) => vacation.Days
+                      - type: Decimal
+                        name: Hours
+                        label:
+                          text: Hours
+                        value: (vacation, model, db, ctx) => vacation.Hours
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    editMode: FocusToEdit
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

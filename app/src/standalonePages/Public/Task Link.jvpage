@@ -1,0 +1,126 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: String
+      name: Mode
+      stringKind: Plain
+      defaultLabel:
+        text: Mode
+    - type: String
+      name: Result
+      stringKind: Plain
+      defaultLabel:
+        text: Result
+    - type: String
+      name: Note
+      stringKind: Multiline
+      defaultLabel:
+        text: Note
+address: standalone/task-link
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => TaskLinks.Title(db, model.Token)
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Md
+        elements:
+          - type: Text
+            style: Important
+            visible: (model, db, ctx) => TaskLinks.IsError(db, model.Token)
+            content: (model, db, ctx) => TaskLinks.Message(db, model.Token, model.Result)
+          - type: Text
+            style: Quoted
+            visible: (model, db, ctx) => TaskLinks.IsInfo(db, model.Token, model.Result)
+            content: (model, db, ctx) => TaskLinks.Message(db, model.Token, model.Result)
+          - type: PageView
+            visible: (model, db, ctx) => TaskLinks.ShowsTask(db, model.Token)
+            elements:
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Md
+                padding: Md
+                gap: Xs
+                elements:
+                  - type: Text
+                    content: (model, db, ctx) => TaskLinks.ProjectLine(db, model.Token)
+                  - type: Text
+                    content: (model, db, ctx) => TaskLinks.DueLine(db, model.Token)
+                  - type: Text
+                    content: (model, db, ctx) => TaskLinks.AssigneeLine(db, model.Token)
+          - type: PageView
+            visible: (model, db, ctx) => TaskLinks.IsOpen(db, model.Token)
+            elements:
+              - type: Field
+                property: Note
+                label: (model, db, ctx) => "Note (optional with Done; e.g. a delay, a missing part)"
+                defaultRows: 4
+              - type: PageView
+                visible: (model, db, ctx) => model.Mode != "note"
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: TaskLinkDone
+                        style: Success
+                        icon: CheckCircle
+                        label: (model, db, ctx) => "Done"
+                        parameters:
+                          Token: (model, db, ctx) => model.Token
+                          Note: (model, db, ctx) => model.Note
+                        invokeMode: ExecuteWithoutValidation
+                        completion: Stay
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: TaskLinkNote
+                        icon: Comments
+                        label: (model, db, ctx) => "Add the note"
+                        parameters:
+                          Token: (model, db, ctx) => model.Token
+                          Note: (model, db, ctx) => model.Note
+                        invokeMode: ExecuteWithoutValidation
+                        completion: Stay
+              - type: PageView
+                visible: (model, db, ctx) => model.Mode == "note"
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    gap: Md
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: TaskLinkNote
+                        style: Primary
+                        icon: Comments
+                        label: (model, db, ctx) => "Add the note"
+                        parameters:
+                          Token: (model, db, ctx) => model.Token
+                          Note: (model, db, ctx) => model.Note
+                        invokeMode: ExecuteWithoutValidation
+                        completion: Stay
+                      - type: Button
+                        action: ExecuteCommand
+                        command: TaskLinkDone
+                        style: Success
+                        icon: CheckCircle
+                        label: (model, db, ctx) => "Done"
+                        parameters:
+                          Token: (model, db, ctx) => model.Token
+                          Note: (model, db, ctx) => model.Note
+                        invokeMode: ExecuteWithoutValidation
+                        completion: Stay
+          - type: Text
+            style: Quoted
+            visible: (model, db, ctx) => TaskLinks.IsOpen(db, model.Token)
+            content: (model, db, ctx) => "This page works without signing in, only for this task and for the person the daily summary was sent to."
+publicAddress: task
+publicAccessTechnicalUser: Public

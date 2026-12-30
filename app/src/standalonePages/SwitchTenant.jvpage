@@ -1,0 +1,21 @@
+command: SwitchTenant
+elements:
+  - type: PageHeader
+    title:
+      text: Switch tenant
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Switch
+        icon: Random
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Tenant
+            options: (model, db, ctx) => TenantContext.MineQuery(db, ctx, db.TenantSet)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

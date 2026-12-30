@@ -1,0 +1,23 @@
+title:
+  text: Send now
+resultType: Any
+executeCondition: (model, db, ctx) => Access.IsManager(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var report = model.OpenProjects ? CustomerReport.OpenProjects : CustomerReport.DailyActivity;
+      return new CommandResult(true, CustomerReports.SendNow(db, ctx, model.Tenant, report));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: OpenProjects
+      defaultLabel:
+        text: Open projects report (otherwise the daily report)
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

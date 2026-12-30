@@ -1,0 +1,23 @@
+id: 341925b8-f0cf-44b4-bb47-eb0059e5d840
+displayName: Milestone kind
+displayNamePlural: Milestone kinds
+display: (item) => item.Name
+attributes:
+  - id: 5d2a9aca-ed4b-469c-ba3e-9194cd0ec772
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 09f6f68c-3b19-4805-8e6e-00e4b170dd06
+    code: MILESTONE
+    Name:
+      text: Milestone
+  - id: 861866e0-6bde-4686-bed0-bdfb2fc64962
+    code: GATE
+    Name:
+      text: Gate
+  - id: 2bfd0ce7-6909-4db2-9656-48a812f70d6d
+    code: EVENT
+    Name:
+      text: Event

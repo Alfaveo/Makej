@@ -1,0 +1,67 @@
+entity: AiModel
+entityPage: Detail
+address: ai-model-detail
+elements:
+  - type: PageHeader
+    title:
+      text: AI model
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: AI model list
+        label:
+          text: List
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Provider
+                    - type: Field
+                      property: Endpoint
+                    - type: Field
+                      property: MaxTokens
+                    - type: Field
+                      property: BackupModel
+                      options: (item, db, ctx) => HelpdeskSettings.AiModels(db, ctx, db.AiModelSet).Where(x => x.Active && x.Id != item.Id)
+                  - - type: Field
+                      property: Tenant
+                      options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+                    - type: Field
+                      property: ModelName
+                    - type: Field
+                      property: Active
+          - type: Box
+            direction: Horizontal
+            gap: Sm
+            align: Center
+            wrap: true
+            elements:
+              - type: Text
+                content: (item, db, ctx) => SecretFields.KeyState(SecretFields.AiModelKeySet(db, item.Id))
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: ChangeSecret
+                openTarget: Modal
+                label:
+                  text: Change API key
+                visible: (item, db, ctx) => SecretFields.CanChange(db, ctx, item)
+                parameters:
+                  AiModel: (item, db, ctx) => item
+accessCondition: (item, db, ctx) => Access.IsManager(db, ctx) && Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

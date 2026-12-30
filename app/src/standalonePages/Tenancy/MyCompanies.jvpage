@@ -1,0 +1,52 @@
+address: my-companies
+accessCondition: (m, db, ctx) => TenantContext.CurrentMembership(db, ctx) != null && !Access.IsCustomer(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Company
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Tenant list
+        icon: Building
+        label:
+          text: Manage companies
+        visible: (m, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+  - type: PageContent
+    elements:
+      - type: SectionHeader
+        title:
+          text: Current company
+        description: (m, db, ctx) => TenantContext.Describe(db, ctx)
+      - type: DataGrid
+        label:
+          text: Switch company
+        entity: TenantMembership
+        visible: (m, db, ctx) => TenancyUi.OtherCompanies(db, ctx).Any()
+        dataSource: (m, db, ctx) => TenancyUi.OtherCompanies(db, ctx)
+        displayMode: Compact
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+          visibleLastColumns: 1
+        columns:
+          - type: Text
+            name: Company
+            label:
+              text: Company
+            value: (row, m, db, ctx) => row.Tenant.Name + " (" + row.Tenant.Code + ")"
+          - type: Text
+            name: Role
+            label:
+              text: Role
+            value: (row, m, db, ctx) => row.Role.Name
+          - type: Action
+            name: Switch
+            actions:
+              - actionType: ExecuteCommand
+                command: SwitchTenant
+                parameters:
+                  Tenant: (row, m, db, ctx) => row.Tenant
+                label:
+                  text: Switch
+                icon: Random

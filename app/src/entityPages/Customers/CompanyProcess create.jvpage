@@ -1,0 +1,24 @@
+entity: CompanyProcess
+entityPage: Create
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Add a process
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Company
+        enabled: false
+        options: (item, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+      - type: Field
+        property: Process
+        options: (item, db, ctx) => ProjectSettings.Processes(db, ctx)
+      - type: Field
+        property: Order
+        value: (item, db, ctx) => ProjectSettings.NextCompanyProcessOrder(db, item.Company)
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx) && ProjectSettings.Shown(db, ctx)

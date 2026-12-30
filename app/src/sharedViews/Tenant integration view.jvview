@@ -1,0 +1,24 @@
+entity: TenantIntegration
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Partner
+            - type: Field
+              property: Url
+            - type: Field
+              property: Enabled
+          - - type: Field
+              property: Tenant
+              options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+            - type: Field
+              property: RemoteTenantCode
+            - null
+      - type: Field
+        property: Note

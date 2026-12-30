@@ -1,0 +1,21 @@
+address: people-plan
+wide: true
+accessCondition: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      defaultLabel:
+        text: From
+elements:
+  - type: PageHeader
+    title:
+      text: People x days
+  - type: PageContent
+    elements:
+      - type: Field
+        property: From
+      - type: HtmlBox
+        htmlContent: "(model, db, ctx) => LoadUi.PeopleDaysHtml(db, ctx, model.From.Year > 2000 ? model.From : DateTime.Today)"
+        stylesheet: (model, db, ctx) => LoadUi.Css

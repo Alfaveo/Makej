@@ -1,0 +1,122 @@
+address: portfolio
+wide: true
+accessCondition: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.PortfolioView)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => ProjectsUi.PortfolioTitle(db, ctx)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Case create
+        openTarget: Modal
+        label:
+          text: New project
+        icon: Create
+        visible: (model, db, ctx) => Access.IsManager(db, ctx)
+        parameters:
+          Product: (model, db, ctx) => ProjectsUi.DefaultProduct(db, ctx)
+  - type: PageContent
+    elements:
+      - type: DataGrid
+        pageSize: 15
+        entity: Case
+        clientEvaluation: true
+        dataSource: (model, db, ctx) => (Portfolio.Cases(db, ctx)).ToList().AsQueryable()
+        columns:
+          - type: Entity
+            name: Project
+            label:
+              text: Project
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => row.Name
+            detailPage: Case detail
+          - type: Text
+            name: State
+            label:
+              text: State
+            value: (row, model, db, ctx) => Portfolio.StateText(db, row)
+          - type: Text
+            name: Sentence
+            label:
+              text: What matters now
+            value: (row, model, db, ctx) => Portfolio.Sentence(db, row)
+          - type: Text
+            name: Gate
+            label:
+              text: Current gate
+            value: (row, model, db, ctx) => Portfolio.CurrentGateText(db, row)
+          - type: Text
+            name: NextMilestone
+            label:
+              text: Next milestone
+            value: (row, model, db, ctx) => Portfolio.NextMilestoneText(db, row)
+          - type: Text
+            name: ProcessName
+            label:
+              text: Process
+            value: '(row, model, db, ctx) => row.Process == null ? "" : row.Process.Name'
+          - type: Text
+            name: Owner
+            label:
+              text: Owner
+            value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+        highlights:
+          - name:
+              text: Late
+            shading: Danger
+            columns:
+              - State
+            when: (row, model, db, ctx) => Portfolio.State(db, row) == Portfolio.Late
+          - name:
+              text: At risk or conflict
+            shading: Warning
+            columns:
+              - State
+            when: (row, model, db, ctx) => Portfolio.State(db, row) == Portfolio.AtRisk || Portfolio.State(db, row) == Portfolio.Conflict
+      - type: PageView
+        visible: (model, db, ctx) => Portfolio.LedCases(db, ctx).Count > 0
+        elements:
+          - type: SectionHeader
+            title:
+              text: Projects led by their description
+            description:
+              text: No plan of milestones, the project lives in its descriptions and meetings.
+          - type: DataGrid
+            entity: Case
+            clientEvaluation: true
+            dataSource: (model, db, ctx) => Portfolio.LedCases(db, ctx).AsQueryable()
+            columns:
+              - type: Entity
+                name: Project
+                label:
+                  text: Project
+                value: (row, model, db, ctx) => row
+                display: (row, model, db, ctx) => row.Name
+                detailPage: Case detail
+              - type: Text
+                name: OpenPoints
+                label:
+                  text: Open points
+                value: (row, model, db, ctx) => Portfolio.OpenPointsText(db, row)
+                sortable: false
+              - type: Text
+                name: LastMeeting
+                label:
+                  text: Last meeting
+                value: (row, model, db, ctx) => Portfolio.LastMeetingText(db, row)
+                sortable: false
+              - type: Text
+                name: NextMeeting
+                label:
+                  text: Next meeting
+                value: (row, model, db, ctx) => Portfolio.NextMeetingText(db, row)
+                sortable: false
+              - type: Text
+                name: Owner
+                label:
+                  text: Owner
+                value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+      - type: HtmlBox
+        htmlContent: (model, db, ctx) => Portfolio.PortfolioTimeline(db, ctx)
+        stylesheet: (model, db, ctx) => Portfolio.TimelineCss

@@ -1,0 +1,44 @@
+title:
+  text: Start again
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User && model.Entity.Case != null && Scope.CanView(db, ctx, model.Entity.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+      var old = model.Entity;
+      var project = old.Case;
+      foreach (var a in db.ActivitySet.Where(x => x.ActivityStatus == ActivityStatus.START && x.Employee.Account == ctx.User).ToList())
+      {
+          a.ActivityStatus = ActivityStatus.STOP;
+          a.Week = Utils.GetWeekNumber(a.DateStart);
+          DeveloperRate.Stamp(db, a);
+          if (a.Case != null) WorkItemInbox.RecomputeHours(db, a.Case, a.Hours);
+      }
+      var employee = db.EmployeeSet.FirstOrDefault(x => x.Account == ctx.User && x.Status == EmployeeStatus.ACTIVE)
+          ?? throw new BusinessException("You are not an active person in Makej (Team > Employees).");
+      var whyNot = ActivityRules.WhyNotAdd(db, ctx, project);
+      if (whyNot != null) throw new BusinessException(whyNot);
+      var task = old.WorkItem != null && old.WorkItem.Case != null && old.WorkItem.Case.Id == project.Id && WorkItems.IsWork(old.WorkItem) ? old.WorkItem : null;
+      var activity = db.ActivitySet.Add(new Activity()
+      {
+          Case = project,
+          Employee = employee,
+          Product = project.Product,
+          Company = project.Company,
+          ActivityStatus = ActivityStatus.START,
+          Name = string.IsNullOrWhiteSpace(old.Name) ? "NA" : old.Name,
+          Week = Utils.GetWeekNumber(DateTime.Today),
+          ProjectStatus = project.Status,
+          WorkItem = task,
+      });
+      DeveloperRate.Stamp(db, activity);
+      if (task != null && task.State == WorkItemState.OPEN) WorkItems.SetState(db, ctx, task, WorkItemState.IN_PROGRESS, null);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

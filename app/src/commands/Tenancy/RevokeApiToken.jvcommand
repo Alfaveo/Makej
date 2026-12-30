@@ -1,0 +1,20 @@
+title:
+  text: Revoke API token
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.IntegrationsManage);
+      var token = model.Entity;
+      if (!Scope.CanManage(db, ctx, token.Tenant))
+          throw new BusinessException("You do not manage this tenant.");
+      ApiAuth.Revoke(token);
+      return new CommandResult(true, $"Token {token.Prefix} revoked.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: ApiToken

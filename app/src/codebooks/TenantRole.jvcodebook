@@ -1,0 +1,35 @@
+id: 7fe59f1f-0012-4bbb-ab98-281f8105938a
+displayName: Tenant Role
+displayNamePlural: Tenant Roles
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7e04ca41-3ecc-4bc5-aa48-5389f1e7582e
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 3f25b312-ed42-48ae-9b17-b961817427e0
+    code: OWNER
+    Name:
+      text: Owner
+  - id: 2b34adac-3b8e-4d8a-b5af-86c3ebe41062
+    code: ADMIN
+    Name:
+      text: Admin
+  - id: 837e393e-3e45-44f1-9d17-41d83e4df796
+    code: MEMBER
+    Name:
+      text: Member
+  - id: 2e38ef93-4ddd-408f-bde7-23f2bfd5d987
+    code: READONLY
+    Name:
+      text: Read only
+  - id: 3363dd8e-9a42-40ed-acf7-31986a9bc365
+    code: EXTERNAL
+    Name:
+      text: External (contractor)
+  - id: a58e0b25-966e-4e0d-8590-f8af6ac007aa
+    code: CUSTOMER
+    Name:
+      text: Customer

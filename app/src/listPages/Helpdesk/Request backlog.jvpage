@@ -1,0 +1,161 @@
+address: backlog
+accessCondition: (m, db, ctx) => Requests.ShowBacklog(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Backlog
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: NewRequest
+        openTarget: Modal
+        style: Primary
+        label:
+          text: New request
+        icon: Create
+        visible: (m, db, ctx) => Requests.CanCreate(db, ctx)
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !Requests.InBacklog(db, ctx).Any()
+    content:
+      text: The backlog is empty - no new request waits.
+  - type: DataGrid
+    visible: (m, db, ctx) => Requests.All(db, ctx).Any()
+    entity: Request
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => Requests.All(db, ctx).ToList().AsQueryable()
+    defaultSortColumn: Order
+    columns:
+      - type: Entity
+        name: Request
+        label:
+          text: Request
+        value: (row, m, db, ctx) => row
+        display: (row, m, db, ctx) => Requests.Label(row)
+        detailPage: Request detail
+        openTarget: Modal
+      - type: Text
+        name: Received
+        label:
+          text: Received
+        value: (row, m, db, ctx) => Lang.Stamp(row.ReceivedAt)
+        customSort: (row, m, db, ctx) => row.ReceivedAt
+      - type: Long
+        name: Order
+        label:
+          text: Rank
+        value: (row, m, db, ctx) => Backlog.ListKey(row)
+        display: '(row, m, db, ctx) => row.State == RequestState.NEW && row.BacklogRank > 0 ? row.BacklogRank.ToString() : "–"'
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: '(row, m, db, ctx) => row.State == null ? "" : row.State.Name'
+      - type: Entity
+        name: Customer
+        label:
+          text: Customer
+        value: (row, m, db, ctx) => Requests.SeenCustomer(db, ctx, row)
+        display: '(row, m, db, ctx) => Requests.CustomerOf(row) == null ? "" : Requests.CustomerOf(row).Name'
+        detailPage: Company detail
+        customSort: '(row, m, db, ctx) => Requests.CustomerOf(row) == null ? "" : Requests.CustomerOf(row).Name'
+      - type: Entity
+        name: Application
+        label:
+          text: Application
+        value: (row, m, db, ctx) => Requests.SeenApplication(db, ctx, row)
+        display: '(row, m, db, ctx) => row.Product == null ? "" : row.Product.Name'
+        detailPage: Product detail
+        customSort: '(row, m, db, ctx) => row.Product == null ? "" : row.Product.Name'
+      - type: Entity
+        name: ConvertedTo
+        label:
+          text: Converted to
+        value: (row, m, db, ctx) => Requests.SeenProject(db, ctx, row)
+        display: (row, m, db, ctx) => Requests.ConvertedProjectText(row)
+        detailPage: Case detail
+        customSort: (row, m, db, ctx) => Requests.ConvertedProjectText(row)
+      - type: Entity
+        name: ConvertedTask
+        label:
+          text: Task
+        value: (row, m, db, ctx) => Requests.SeenTask(db, ctx, row)
+        display: (row, m, db, ctx) => Requests.ConvertedTaskText(row)
+        detailPage: Work item detail
+        customSort: (row, m, db, ctx) => Requests.ConvertedTaskText(row)
+      - type: Text
+        name: Source
+        label:
+          text: Source
+        value: "(row, m, db, ctx) => row.ProjectSource != null ? row.ProjectSource.Name : Requests.Origin(row)"
+      - type: Text
+        name: CustomerPriority
+        label:
+          text: Customer's priority
+        value: '(row, m, db, ctx) => (row.CustomerPriority == null ? "" : row.CustomerPriority.Name) + (row.CustomerRank.HasValue ? " (" + row.CustomerRank.Value + ".)" : "")'
+        customSort: "(row, m, db, ctx) => row.CustomerRank.HasValue ? row.CustomerRank.Value : long.MaxValue"
+      - type: Text
+        name: Deferred
+        label:
+          text: Deferred
+        value: (row, m, db, ctx) => Requests.DeferredText(row)
+        customSort: (row, m, db, ctx) => row.DeferredAt
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            command: RequestBacklogMove
+            icon: ArrowUp
+            iconOnly: true
+            label:
+              text: Up
+            visible: (row, m, db, ctx) => row.State == RequestState.NEW && Requests.CanDecide(db, ctx, row)
+            parameters:
+              Request: (row, m, db, ctx) => row
+              Step: -1
+          - actionType: ExecuteCommand
+            command: RequestBacklogMove
+            icon: ArrowDown
+            iconOnly: true
+            label:
+              text: Down
+            visible: (row, m, db, ctx) => row.State == RequestState.NEW && Requests.CanDecide(db, ctx, row)
+            parameters:
+              Request: (row, m, db, ctx) => row
+              Step: 1
+    highlights:
+      - name:
+          text: Deferred (not on My day)
+        shading: Secondary
+        when: (row, m, db, ctx) => row.State == RequestState.NEW && row.DeferredAt != null
+    filters:
+      - name: BacklogStates
+        label:
+          text: State
+        constraint: AnyOf
+        value: (r) => r.State
+      - name: BacklogCustomer
+        label:
+          text: Customer
+        value: (r) => r.Company
+      - name: BacklogApplication
+        label:
+          text: Application
+        value: (r) => r.Product
+      - name: BacklogSource
+        label:
+          text: Source
+        value: (r) => r.ProjectSource
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: BacklogStates
+            - - type: Field
+                property: BacklogCustomer
+            - - type: Field
+                property: BacklogApplication
+            - - type: Field
+                property: BacklogSource

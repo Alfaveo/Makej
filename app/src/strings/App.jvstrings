@@ -1,0 +1,687 @@
+translations:
+  - name: YouWon_tBeChargedForThisProject
+    default: You won't be charged for this project
+    entries: {}
+  - name: FamilyTenant
+    default: Tenant
+    entries: {}
+  - name: FamilyNoTenant
+    default: No tenant - you are not a member of any tenant
+    entries: {}
+  - name: FamilySwitchTenant
+    default: Switch tenant
+    entries: {}
+  - name: FamilyMyProfile
+    default: My profile
+    entries: {}
+  - name: FamilySettings
+    default: Settings
+    entries: {}
+  - name: FamilySetByInstanceAdmin
+    default: Set by the instance administrator
+    entries: {}
+  - name: FamilyOn
+    default: on
+    entries: {}
+  - name: FamilyOff
+    default: off
+    entries: {}
+  - name: MailNotSetUp
+    default: "The e-mail cannot be sent: mail is not set up for this company yet. Set it up in Settings › Mail, or write to your administrator."
+    entries: {}
+  - name: AiUnavailable
+    default: AI is not available right now. Try again later, or write to your administrator.
+    entries: {}
+  - name: AiNotSetUp
+    default: AI is not set up for this company yet. Write to your administrator.
+    entries: {}
+  - name: MailOverrideOn
+    default: "The outgoing mail redirect of this instance is on: every mail goes only to {0}, not to its real recipients."
+    entries: {}
+  - name: ReadinessLang
+    default: en
+    entries: {}
+  - name: MailOverrideOff
+    default: "The outgoing mail redirect of this instance is off: mail goes to its real recipients."
+    entries: {}
+  - name: MailTestNoEmail
+    default: Your account has no e-mail to send the test mail to.
+    entries: {}
+  - name: MailTestSubject
+    default: test mail
+    entries: {}
+  - name: MailTestBody
+    default: This is a test mail of the company {0} sent by Makej on {1}. Its outgoing mail works.
+    entries: {}
+  - name: SummaryManagersOnly
+    default: Only a manager sends the daily summary by hand.
+    entries: {}
+  - name: StatusNowManagersOnly
+    default: Only a manager creates the weekly drafts by hand.
+    entries: {}
+  - name: StatusNowNone
+    default: No draft to create - no live project of the company has the weekly status or summary switched on (project › Documents › Report settings).
+    entries: {}
+  - name: StatusNowDone
+    default: "Drafts created: {0}."
+    entries: {}
+  - name: SummaryOffFirst
+    default: "The daily summary is off for this company: turn it on first (Settings › Mail › Automatic reports)."
+    entries: {}
+  - name: MailTestSent
+    default: The test mail was sent from {0} to {1}.
+    entries: {}
+  - name: ReportsNotAllowed
+    default: Only a manager of this company sends the reports.
+    entries: {}
+  - name: ReportsOff
+    default: This report is off for the company (Settings › Modules › Reports and Settings › Mail › Automatic reports).
+    entries: {}
+  - name: ReportsSentNow
+    default: "Sent: {0}, failed: {1}, skipped: {2}."
+    entries: {}
+  - name: ReportsNothingToSend
+    default: Nothing to send (no logged time today, or no recipient).
+    entries: {}
+  - name: ReportsStateOn
+    default: on
+    entries: {}
+  - name: ReportsStateOff
+    default: off
+    entries: {}
+  - name: ReportsModuleOff
+    default: "The Reports module is off for this company (Settings › Modules): no report goes out, whatever the switches say."
+    entries: {}
+  - name: ReportsSaved
+    default: Automatic reports saved.
+    entries: {}
+  - name: MailTestFailed
+    default: "The test mail failed: {0}"
+    entries: {}
+  - name: MailFromInvalid
+    default: The sender e-mail is not an e-mail address.
+    entries: {}
+  - name: MailPortInvalid
+    default: The SMTP port is a number from 1 to 65535.
+    entries: {}
+  - name: MailSaved
+    default: The mail settings are saved. Check them with Send a test mail.
+    entries: {}
+  - name: MailSavedIncomplete
+    default: Saved, but the company sends no mail until the SMTP server and the sender e-mail are filled in.
+    entries: {}
+  - name: FamilyFeatureFlowErp
+    default: FlowERP interface
+    entries: {}
+  - name: FamilyFeatureMailOverride
+    default: Outgoing e-mail redirection
+    entries: {}
+  - name: FamilyUsersNote
+    default: A new user account is created by the Makej administrator; here you add people to this company and set their access and roles.
+    entries: {}
+  - name: FamilyAdvancedNote
+    default: "Developer only: one-off upgrade actions of the instance; each can run again without harm."
+    entries: {}
+  - name: SendBlockedTitle
+    default: "Cannot be sent for approval: {0}"
+    entries: {}
+  - name: SendBlockedNoProject
+    default: No project.
+    entries: {}
+  - name: SendBlockedInternalOwn
+    default: "An internal project is not offered to a customer: start it directly (New -> Development), or set internal approval on the company."
+    entries: {}
+  - name: SendBlockedInternalCustomer
+    default: "Billing is Internal cost, but this is a customer's project and a customer's project is always billed: in Edit process set Billing to Estimate, or to SLA for a bug or a question under the application's SLA (offered with a 100 % discount)."
+    entries: {}
+  - name: SendBlockedNoSla
+    default: "The application {0} has no active SLA, so the work is billed: in Edit process set Billing to Estimate."
+    entries: {}
+  - name: SendBlockedNoApprover
+    default: "Internal approval needs an approver: set it on the product {0} or on the company {1}."
+    entries: {}
+  - name: SendBlockedApproverNoEmail
+    default: The approver {0} has no e-mail.
+    entries: {}
+  - name: SendBlockedNoFlowErp
+    default: Customer approval goes through FlowERP, which is not set up for this tenant (Tenant > Integrations > FLOWERP). Set up FlowERP, or switch the company or the product to internal approval.
+    entries: {}
+  - name: UiProcessLabel
+    default: "Process: {0}"
+    entries: {}
+  - name: UiWaitingForCustomer
+    default: Waiting for the customer's answer since {0}. A reminder goes after {1} working days, an Inbox item after {2}.
+    entries: {}
+  - name: UiMailboxCannotBeRead
+    default: "The mailbox cannot be read: {0}. Customers' mails wait in the mailbox until it works again (Check now)."
+    entries: {}
+  - name: UiDeleteTenantBlocked
+    default: "Delete company (Own companies, Developer): {0}"
+    entries: {}
+  - name: UiTodayIs
+    default: Today is {0}
+    entries: {}
+  - name: UiGateAllItemsDone
+    default: All checklist items are done.
+    entries: {}
+  - name: UiMilestoneCancelInfo
+    default: "{0} stays in the history as cancelled and leaves the plan, the timeline and the alerts. Its open tasks ({1}) move to the milestone you pick, or lose their milestone; the done ones stay."
+    entries: {}
+  - name: UiMilestoneCancelled
+    default: Cancelled
+    entries: {}
+  - name: UiMilestoneReached
+    default: Reached
+    entries: {}
+  - name: UiMilestoneOpen
+    default: Open
+    entries: {}
+  - name: UiMilestoneCancelledNote
+    default: "Cancelled {0} by {1}: {2}"
+    entries: {}
+  - name: UiOvertimeProject
+    default: |-
+      Working on overtime project: {0}
+
+      Estimated hours: {1}
+
+      Actual hours: {2}
+    entries: {}
+  - name: UiSupport
+    default: Support
+    entries: {}
+  - name: UiSupportPage
+    default: Support page
+    entries: {}
+  - name: UiLoadCellHours
+    default: "{0} % · {1} h of {2} h"
+    entries: {}
+  - name: UiLoadNoneForProject
+    default: The people and disciplines of the project have no load in the next weeks – fill in the assignee, discipline, dates and estimated hours of the tasks.
+    entries: {}
+  - name: UiLoadNotComputed
+    default: The load has not been computed yet – run "Recalculate load" (it also runs automatically every hour).
+    entries: {}
+  - name: UiLoadComputedAt
+    default: Computed {0}
+    entries: {}
+  - name: UiLoadSummary
+    default: overdue {0} h · without a date {1} h · time without a task {2} h · without an estimate {3}
+    entries: {}
+  - name: UiLoadOnDemand
+    default: The weeks outside the stored load (this week and the next 11) are computed now from the same data; their cells do not open a detail.
+    entries: {}
+  - name: UiLoadPastWeeks
+    default: "Past weeks: the load is the remaining hours of open tasks from today on, so a past week shows only its capacity in hours (holidays and absences deducted)."
+    entries: {}
+  - name: UiLoadDisciplinePerson
+    default: Discipline / person
+    entries: {}
+  - name: UiSourceHuman
+    default: Person
+    entries: {}
+  - name: UiSourceAi
+    default: AI
+    entries: {}
+  - name: UiSourceImport
+    default: Import
+    entries: {}
+  - name: UiSourceSystem
+    default: System
+    entries: {}
+  - name: UiSourceProduct
+    default: Product
+    entries: {}
+  - name: UiSourceErp
+    default: FlowERP
+    entries: {}
+  - name: UiSourcePortal
+    default: Portal
+    entries: {}
+  - name: UiSourceMeeting
+    default: Meeting
+    entries: {}
+  - name: UiSourceManual
+    default: Manual
+    entries: {}
+  - name: UiSourceMail
+    default: E-mail
+    entries: {}
+  - name: UiSourceFollowUp
+    default: Follow-up
+    entries: {}
+  - name: UiSourceCloseveo
+    default: Closeveo
+    entries: {}
+  - name: UiSourceAgent
+    default: Agent
+    entries: {}
+  - name: InboxEmpty
+    default: Inbox is empty
+    entries: {}
+  - name: InboxEmptyText
+    default: Nothing waits for you or your team. New items come from the plan, requests and estimates.
+    entries: {}
+  - name: InboxWaiting1
+    default: "{0} item waiting for you"
+    entries: {}
+  - name: InboxWaiting2
+    default: "{0} items waiting for you"
+    entries: {}
+  - name: InboxWaiting5
+    default: "{0} items waiting for you"
+    entries: {}
+  - name: ApprovalStaleNote
+    default: Alert on a waiting approval after {0} days.
+    entries: {}
+  - name: InboxHint
+    default: Done or Dismiss (with a reason) on the item; the goal is an empty inbox.
+    entries: {}
+  - name: InboxHintTime
+    default: Done or Dismiss (with a reason) on the item; log time from the item; the goal is an empty inbox.
+    entries: {}
+  - name: InboxChipMine
+    default: Mine
+    entries: {}
+  - name: InboxChipUnassigned
+    default: Unassigned requests
+    entries: {}
+  - name: InboxChipTeam
+    default: Team
+    entries: {}
+  - name: InboxChipSla
+    default: of mine SLA at risk
+    entries: {}
+  - name: InboxChipOver
+    default: of mine over estimate
+    entries: {}
+  - name: UiHoursThisWeek
+    default: "hours this week: {0}"
+    entries: {}
+  - name: UiMyProfile
+    default: My profile
+    entries: {}
+  - name: ProposalReasonRequired
+    default: Write why the proposal is rejected.
+    entries: {}
+  - name: ProposalRejected
+    default: Rejected.
+    entries: {}
+  - name: MeetingJobBusy
+    default: An AI job is already running on this meeting. Wait for it, then refresh the page.
+    entries: {}
+  - name: MeetingJobNoTranscript
+    default: "The meeting has no transcript yet: transcribe the recording or paste the transcript first."
+    entries: {}
+  - name: MeetingJobQueuedTranscribe
+    default: The transcription runs in the background - you can work on. The meeting shows the transcript by itself when it is done.
+    entries: {}
+  - name: MeetingJobQueuedDigest
+    default: AI processing runs in the background - you can work on. The meeting shows the summary and the proposals by themselves when it is done.
+    entries: {}
+  - name: MeetingJobTranscribe
+    default: Transcription
+    entries: {}
+  - name: MeetingJobDigest
+    default: AI processing
+    entries: {}
+  - name: MeetingJobRunning
+    default: "{0} runs in the background (since {1}). You can work on; the page shows the result by itself."
+    entries: {}
+  - name: MeetingJobStuck
+    default: "{0} started at {1} did not finish (the instance may have restarted). Run it again."
+    entries: {}
+  - name: MeetingJobFailed
+    default: "{0} failed: {1}"
+    entries: {}
+  - name: MeetingStateRunning
+    default: "{0} runs"
+    entries: {}
+  - name: MeetingStateStuck
+    default: "{0} did not finish"
+    entries: {}
+  - name: MeetingStateFailed
+    default: "{0} failed"
+    entries: {}
+  - name: MeetingStateDigested
+    default: Processed by AI
+    entries: {}
+  - name: MeetingStateNotProcessed
+    default: Transcript, not processed
+    entries: {}
+  - name: MeetingStateRecording
+    default: Recording, not transcribed
+    entries: {}
+  - name: UiYes
+    default: yes
+    entries: {}
+  - name: UiNo
+    default: no
+    entries: {}
+  - name: EmployeeNoAccount
+    default: "No user account: the person is in the plan, but cannot sign in or log time. An account is created by the Makej administrator, then add it here and in Settings > Users and roles."
+    entries: {}
+  - name: EmployeeNoMembership
+    default: "The account is not a member of any company: add it in Settings > Users and roles."
+    entries: {}
+  - name: UiLoadNoDiscipline
+    default: No discipline
+    entries: {}
+  - name: UiLoadPerson
+    default: Person
+    entries: {}
+  - name: UiLoadHoliday
+    default: holiday
+    entries: {}
+  - name: UiLoadAbsent
+    default: absent
+    entries: {}
+  - name: UiPvaPastDays
+    default: "Past days: the plan is today's plan laid over them (the estimates of the tasks spread evenly over their working days from the start to the due date, done tasks included; a project without tasks: its estimate between its planned start and finish), the actual is the time logged that day. Shifted dates and changed estimates are not replayed. Framed: a difference of at least 2 h and 25 % of the plan."
+    entries: {}
+  - name: UiPvaOwnOnly
+    default: You see the actual time of your own row only (the time of the whole company is for those who see all its records).
+    entries: {}
+  - name: UiPvaActual
+    default: actual {0} h
+    entries: {}
+  - name: UiPvaPlanActual
+    default: plan {0} / actual {1} h
+    entries: {}
+  - name: UiPvaOnPlanned
+    default: on planned work {0} h
+    entries: {}
+  - name: UiPvaSummary
+    default: "{0} · plan {1} h · logged {2} h ({3} of the plan) · difference {4} h · of it on planned work {5} h"
+    entries: {}
+  - name: UiPvaEmptyPeriod
+    default: "The period has no past day: choose one that ends yesterday at the latest."
+    entries: {}
+  - name: DayBriefLanguage
+    default: en
+    entries: {}
+  - name: DayBriefQueued
+    default: The AI is preparing your day brief. You can work on; refresh the page to see it.
+    entries: {}
+  - name: DayBriefRunning
+    default: Preparing… (requested at {0}). Refresh the page to see the brief.
+    entries: {}
+  - name: DayBriefStuck
+    default: The brief requested at {0} did not finish. Try again.
+    entries: {}
+  - name: DayBriefFailed
+    default: "The brief could not be made: {0}"
+    entries: {}
+  - name: DayBriefBusy
+    default: The brief is being prepared already.
+    entries: {}
+  - name: DayBriefNothing
+    default: There is nothing for today to sum up.
+    entries: {}
+  - name: DayBriefNotConfigured
+    default: AI is not set up for this company (Settings › AI).
+    entries: {}
+  - name: DayBriefGenerated
+    default: Written by AI at {0} from the tasks, meetings and alerts of My day.
+    entries: {}
+  - name: TimeDescribeTitle
+    default: Time logs without a description ({0})
+    entries: {}
+  - name: TimeDescribeHint
+    default: Your logs of the last 14 days named "NA" or without a name. The AI proposes a description from what you did that day; nothing is written to the log until you confirm it.
+    entries: {}
+  - name: TimeDescribeGenerated
+    default: Proposed by AI at {0}.
+    entries: {}
+  - name: TimeDescribeWaitingCell
+    default: preparing…
+    entries: {}
+  - name: TimeDescribeRunning
+    default: Preparing… ({1} / {2}, requested at {0}). Refresh the page to see the proposals.
+    entries: {}
+  - name: TimeDescribeStuck
+    default: The proposals requested at {0} did not finish. Try again.
+    entries: {}
+  - name: TimeDescribeFailed
+    default: "The proposals could not be made: {0} Write the descriptions by hand or try again."
+    entries: {}
+  - name: TimeDescribeQueued
+    default: The AI is preparing descriptions for {0} logs. You can work on; refresh the page to see them.
+    entries: {}
+  - name: TimeDescribeBusy
+    default: The proposals are being prepared already.
+    entries: {}
+  - name: TimeDescribeNothing
+    default: There is no log without a description to propose for.
+    entries: {}
+  - name: TimeDescribeNoAi
+    default: "AI is not set up for this company (Settings › AI): write the descriptions in My activities."
+    entries: {}
+  - name: TimeDescribeNotYours
+    default: This proposal is not yours or is closed already.
+    entries: {}
+  - name: TimeDescribeEmpty
+    default: Write the description first.
+    entries: {}
+  - name: TimeDescribeAlready
+    default: The log has a description already; it was kept.
+    entries: {}
+  - name: TimeDescribeConfirmed
+    default: The description is saved in the log.
+    entries: {}
+  - name: TimeDescribeConfirmedAll
+    default: "Confirmed: {0} descriptions."
+    entries: {}
+  - name: TimeDescribeNothingToConfirm
+    default: There is no proposal with a text to confirm.
+    entries: {}
+  - name: TimeDescribeDiscarded
+    default: The proposal is discarded; the log keeps its name.
+    entries: {}
+  - name: EvaSummaryProjects
+    default: "{0} projects with an estimate: estimate {1} h, actual {2} h ({3}, difference {4} h). Over the estimate: {5}; open and over 80 %: {6}."
+    entries: {}
+  - name: EvaSummaryWithout
+    default: "Without an estimate or containers (not in the totals): {0} projects, {1} h."
+    entries: {}
+  - name: EvaSummaryTime
+    default: "{0}: {1} h logged in {8} logs. Billable {2} h ({3}), not billed (SLA) {4} h, internal {5} h. Without a description: {6} logs, {7} h."
+    entries: {}
+  - name: EvaCaseLine
+    default: Estimate {0} h · actual {1} h · difference {2} h · {3} · remaining {4} h
+    entries: {}
+  - name: EvaCaseNoEstimate
+    default: No estimate. Actual {0} h.
+    entries: {}
+  - name: EvaOthers
+    default: Others
+    entries: {}
+  - name: EvaNoProcess
+    default: (no process)
+    entries: {}
+  - name: EvaNoKind
+    default: (unclassified)
+    entries: {}
+  - name: EvaWeek
+    default: W{0} ({1})
+    entries: {}
+  - name: EvaPhaseAnalysis
+    default: Analysis
+    entries: {}
+  - name: EvaPhaseDevelopment
+    default: Development
+    entries: {}
+  - name: EvaPhaseTesting
+    default: Testing
+    entries: {}
+  - name: EvaPhaseCommunication
+    default: Communication
+    entries: {}
+  - name: EvaPhaseBugFixing
+    default: Bug fixing
+    entries: {}
+  - name: UiAttachmentOnTask
+    default: Task {0}
+    entries: {}
+  - name: UiAttachmentOnMeeting
+    default: Meeting {0}
+    entries: {}
+  - name: UiAttachmentOnMilestone
+    default: Milestone {0}
+    entries: {}
+  - name: UiAttachmentOnProject
+    default: Project
+    entries: {}
+  - name: UiAttachmentOnMessage
+    default: Project message
+    entries: {}
+  - name: UiAttachmentOnMail
+    default: Mail
+    entries: {}
+  - name: UiAttachmentOnProjectNamed
+    default: Project {0}
+    entries: {}
+  - name: UiAttachmentOnApplication
+    default: Application {0}
+    entries: {}
+  - name: UiAttachmentOnCompany
+    default: Company
+    entries: {}
+  - name: TriageNotAllowed
+    default: Only the support desk can triage requests here.
+    entries: {}
+  - name: TriageNotRequest
+    default: This is not a helpdesk request.
+    entries: {}
+  - name: TriageNotConfigured
+    default: AI triage needs the Helpdesk module and an AI model (Settings › AI).
+    entries: {}
+  - name: TriageBusy
+    default: The AI is already preparing a proposal for this request.
+    entries: {}
+  - name: TriageReplaced
+    default: replaced by a new proposal
+    entries: {}
+  - name: TriageQueuedMessage
+    default: The AI is preparing the proposal. Refresh the page in a moment.
+    entries: {}
+  - name: TriageDecided
+    default: The proposal is decided already.
+    entries: {}
+  - name: TriageNeedsApplication
+    default: The AI found no product. Assign the request by hand (Assign to product).
+    entries: {}
+  - name: TriageDoneAssigned
+    default: assigned to {0}
+    entries: {}
+  - name: TriageDoneApplication
+    default: product {0}
+    entries: {}
+  - name: TriageType
+    default: Type
+    entries: {}
+  - name: TriagePriority
+    default: Priority
+    entries: {}
+  - name: TriageEstimate
+    default: Estimate
+    entries: {}
+  - name: TriageAssignee
+    default: Assignee
+    entries: {}
+  - name: TriageRelated
+    default: Related case
+    entries: {}
+  - name: TriageCustomer
+    default: Customer and product
+    entries: {}
+  - name: TriageReply
+    default: Draft reply to the customer
+    entries: {}
+  - name: TriageNone
+    default: none
+    entries: {}
+  - name: TriageNewRequest
+    default: New request
+    entries: {}
+  - name: TriageEventReason
+    default: AI triage applied
+    entries: {}
+  - name: TriageRelatedNote
+    default: "Related to {0} (AI triage): {1}"
+    entries: {}
+  - name: TriageNothingToApply
+    default: "Nothing to change: the request already matches the proposal."
+    entries: {}
+  - name: TriageApplied
+    default: "Applied: {0}."
+    entries: {}
+  - name: TriageDismissedMessage
+    default: The AI proposal is dismissed.
+    entries: {}
+  - name: TriageConfHigh
+    default: high
+    entries: {}
+  - name: TriageConfMedium
+    default: medium
+    entries: {}
+  - name: TriageConfLow
+    default: low
+    entries: {}
+  - name: TriageConfidence
+    default: confidence
+    entries: {}
+  - name: TriageMedian
+    default: median of similar cases {0} h
+    entries: {}
+  - name: TriageSimilarCount
+    default: Estimated from {0} similar closed case(s).
+    entries: {}
+  - name: TriageAppliedLine
+    default: Applied by {0} on {1}.
+    entries: {}
+  - name: TriageDismissedLine
+    default: Dismissed by {0} on {1}.
+    entries: {}
+  - name: TriageGenerated
+    default: Proposed on {0}. Nothing is changed or sent until you confirm.
+    entries: {}
+  - name: TriageRunning
+    default: The AI is preparing the proposal (requested at {0}). Refresh the page in a moment.
+    entries: {}
+  - name: TriageStuck
+    default: The AI proposal did not finish (requested at {0}). Try Propose triage (AI) again.
+    entries: {}
+  - name: TriageFailed
+    default: "The AI proposal failed: {0}"
+    entries: {}
+  - name: TriageSettingOn
+    default: "AI triage: automatic."
+    entries: {}
+  - name: TriageSettingOff
+    default: "AI triage: on the button only."
+    entries: {}
+  - name: TriageAttachTo
+    default: Attach to {0}
+    entries: {}
+  - name: TriageCannotAttach
+    default: "This request cannot be attached: no open related case, or it is attached already."
+    entries: {}
+  - name: TriageCannotCancel
+    default: The new request cannot be cancelled now (only a new request, by its owner or a manager).
+    entries: {}
+  - name: TriageAttachedReason
+    default: Attached to {0}
+    entries: {}
+  - name: TriageAttachedNoteOld
+    default: "Attached to {0}: {1} message(s) (the customer's and ours), {2} file(s) and {3} mail(s) moved there; the customer's replies go there too."
+    entries: {}
+  - name: TriageAttachedNoteNew
+    default: "Attached request {0} from {1} (AI triage, confirmed by a person): its messages, files and mail thread are here now. {2}"
+    entries: {}
+  - name: TriageAttachedMessage
+    default: Attached to {0}.
+    entries: {}
+  - name: TriageAttachedLine
+    default: Attached to {0} by {1} on {2}.
+    entries: {}

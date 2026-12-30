@@ -1,0 +1,34 @@
+command: ReplyToCustomer
+elements:
+  - type: PageHeader
+    title:
+      text: Reply to customer
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: To
+          tooltip: '(m, db, ctx) => "More addresses: separate them by a semicolon or a comma. Empty: " + (CustomerComms.DefaultRecipient(db, m.Project, m.Project == null ? m.Request : null) == "" ? "no customer e-mail" : CustomerComms.DefaultRecipient(db, m.Project, m.Project == null ? m.Request : null))'
+      - - type: Field
+          property: Cc
+          tooltip:
+            text: More addresses - separate them by a semicolon or a comma.
+  - type: Field
+    property: Subject
+    tooltip: '(m, db, ctx) => "Empty: " + CustomerComms.DefaultSubject(m.Project, m.Project == null ? m.Request : null)'
+  - type: Field
+    property: Message
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: File
+      - - type: Field
+          property: WaitForCustomer
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => (model.Project == null || Scope.CanView(db, ctx, model.Project)) && (model.Task == null || Scope.CanView(db, ctx, model.Task)) && (model.Request == null || Scope.CanView(db, ctx, model.Request))

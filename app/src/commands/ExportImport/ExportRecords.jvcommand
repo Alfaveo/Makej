@@ -1,0 +1,20 @@
+title:
+  text: Export records
+resultType: DocumentResult
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !Access.Can(ctx, db, Permission.ConfigImport)) throw new BusinessException("Manager only.");
+
+      if (!Access.SeesAll(db, ctx)) throw new BusinessException("The records hold every invoice: only who sees the whole company exports them.");
+
+      var now = DateTime.Now;
+      var yaml = RecordsFile.Yaml(db, TenantContext.Current(db, ctx), now, out var dto, model.ClosedProjects);
+      return new DocumentResult(YamlIo.FileName("makej-records", now), YamlIo.Bytes(yaml), "Exported: " + RecordsFile.Summary(dto) + ".");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: ClosedProjects
+      defaultLabel:
+        text: Closed projects too

@@ -1,0 +1,18 @@
+command: InviteCustomerUser
+elements:
+  - type: PageHeader
+    title:
+      text: Invite to the application
+    subtitle: '(model, db, ctx) => model.Contact == null ? "" : model.Contact.Name + " <" + model.Contact.Email + ">"'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Invite
+        icon: PaperPlane
+  - type: Text
+    content:
+      text: The contact gets an account (an e-mail with a link to set the password) and sees only its company's projects, tasks, requests, meetings and files that are visible to the customer - never time, prices, internal notes or other customers. It may add files, write messages and create and order its requests.
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Contact == null || CustomerAccess.CanInvite(db, ctx, model.Contact)

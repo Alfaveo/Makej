@@ -1,0 +1,33 @@
+title:
+  text: New request
+resultType: Any
+executeCondition: (model, db, ctx) => CustomerAccess.Is(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.CreateRequest(db, ctx, model.Subject, model.Text, model.Application, model.Priority));
+  }
+model:
+  attributes:
+    - type: String
+      name: Subject
+      stringKind: Plain
+      defaultLabel:
+        text: What do you need
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Description
+  references:
+    - type: DirectNullable
+      name: Application
+      defaultLabel:
+        text: Application
+      entity: Product
+    - type: Codebook
+      name: Priority
+      defaultLabel:
+        text: Priority
+      codebook: Priority
+      defaultCodebookEntry: MID

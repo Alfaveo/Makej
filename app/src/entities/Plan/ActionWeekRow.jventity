@@ -1,0 +1,88 @@
+id: 86179f46-3b5d-4914-a0dc-0c09ff8bd8a1
+displayName:
+  text: Archived row
+displayNamePlural:
+  text: Archived rows
+display: (item) => item.Code + " " + item.Name
+attributes:
+  - id: 1022962d-0fc6-4c07-81ca-e97ecea9ff0e
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: 62e306db-af1f-4be2-aec6-9fae85085548
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: af5f5d9e-9023-4ba2-8ef3-6922af5e1d0d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Task
+  - id: e9ae1149-37c4-474a-9449-89b2393cb286
+    type: String
+    name: Priority
+    defaultLabel:
+      text: Priority
+  - id: 9addce9b-1fe9-4ef2-9244-214ec3261c7c
+    type: String
+    name: Responsible
+    defaultLabel:
+      text: Team
+  - id: 07c9d44d-8767-47aa-8521-75321377b72b
+    type: String
+    name: Term
+    defaultLabel:
+      text: Term (week)
+  - id: 849cd27b-f125-4716-92a0-56b8159e6847
+    type: String
+    name: NewTerm
+    defaultLabel:
+      text: New term (week)
+  - id: d74df968-0a42-405a-b297-f08dd1562c68
+    type: String
+    name: Status
+    stringKind: Multiline
+    defaultLabel:
+      text: Status
+  - id: 1efafee4-4480-408d-9d62-e35ba1bc252b
+    type: String
+    name: Mark
+    defaultLabel:
+      text: Mark
+  - id: cca5eca9-4832-4fb6-9254-5de9cd7e01b6
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason of the shift
+  - id: d74b990d-c033-4513-bfd8-54ab66a7e14e
+    type: String
+    name: StartWeek
+    defaultLabel:
+      text: Start (week)
+  - id: ca47a17a-171a-4651-b502-78f0fbda27a1
+    type: String
+    name: DueWeek
+    defaultLabel:
+      text: Due (week)
+  - id: 3ed00cb7-3ead-4c2e-a49b-be77d26cdd77
+    type: Long
+    name: Shifts
+    defaultLabel:
+      text: Shifts
+references:
+  - id: aa3f573c-4004-4e06-bb3f-e13d6b3dbfb8
+    type: Direct
+    name: Week
+    defaultLabel:
+      text: Week
+    entity: ActionWeek
+  - id: 6cd2a7f5-4129-4620-b948-ab4aed48ec53
+    type: Codebook
+    name: Kind
+    defaultLabel:
+      text: Kind
+    codebook: ActionRowKind
+    defaultCodebookEntry: NORMAL

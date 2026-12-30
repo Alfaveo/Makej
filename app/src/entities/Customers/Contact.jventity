@@ -1,0 +1,46 @@
+id: 40bf941d-6721-4187-8faa-a749b4d16db4
+displayName:
+  text: Contact
+displayNamePlural:
+  text: Contacts
+display: (item) => item.Name
+icon: Client
+createCondition: (item, db, ctx) => ContactRules.MayCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => ContactRules.CanWrite(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx) && ContactRules.CanOpen(db, ctx, item)
+inherits:
+  - TimeStamp
+  - ContactDetails
+attributes:
+  - type: String
+    id: 284af6f6-6b87-44f8-b053-286ed8dbd881
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Bool
+    id: aff43de5-f710-4e88-94f9-ab98030dc3f1
+    name: DailyActivityReport
+    defaultLabel:
+      text: Daily activity report
+references:
+  - type: Direct
+    id: 4d7ee394-4b09-4982-a18f-71cfed358222
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: Codebook
+    id: df20c98c-9807-421b-baa5-8e3df86baea0
+    name: ContactRole
+    codebook: ContactRole
+    defaultCodebookEntry: DEFAULT
+    defaultLabel:
+      text: Contact role
+  - type: EntityAggregation
+    id: 7a8b544d-74dc-4c9b-8eab-b363cedeaa96
+    name: MailCommunications
+    entity: MailCommunication
+    defaultLabel:
+      text: Mail communications
+    complementary: Contact

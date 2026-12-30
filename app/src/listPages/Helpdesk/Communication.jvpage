@@ -1,0 +1,314 @@
+address: helpdesk/communication
+accessCondition: (m, db, ctx) => Conversations.CanOpen(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Helpdesk
+  - type: TabContainer
+    tabs:
+      - label: (m, db, ctx) => HelpdeskOverview.NewLabel(db, ctx)
+        icon: InboxIn
+        elements:
+          - type: DataGrid
+            entity: Request
+            clientEvaluation: true
+            pageSize: 50
+            visible: (m, db, ctx) => Requests.New(db, ctx).Any()
+            dataSource: (m, db, ctx) => Requests.New(db, ctx).ToList().AsQueryable()
+            columns:
+              - type: Entity
+                name: Request
+                label:
+                  text: Request
+                value: (row, m, db, ctx) => row
+                display: (row, m, db, ctx) => Requests.Label(row)
+                detailPage: Request detail
+                openTarget: Modal
+              - type: Text
+                name: From
+                label:
+                  text: Sent by
+                value: (row, m, db, ctx) => Requests.From(row)
+              - type: Text
+                name: Origin
+                label:
+                  text: From
+                value: (row, m, db, ctx) => Requests.Origin(row)
+              - type: Text
+                name: Decides
+                label:
+                  text: Decides
+                value: '(row, m, db, ctx) => row.Owner == null ? "everyone" : row.Owner.Name'
+              - type: Text
+                name: Age
+                label:
+                  text: Age
+                value: (row, m, db, ctx) => HelpdeskOverview.Age(row.ReceivedAt)
+                customSort: (row, m, db, ctx) => row.ReceivedAt
+          - type: Text
+            style: Quoted
+            visible: (m, db, ctx) => !HelpdeskOverview.New(db, ctx).Any() && !Requests.New(db, ctx).Any()
+            content:
+              text: No new request waits.
+          - type: DataGrid
+            entity: WorkItem
+            clientEvaluation: true
+            pageSize: 50
+            visible: (m, db, ctx) => HelpdeskOverview.New(db, ctx).Any()
+            dataSource: (m, db, ctx) => HelpdeskOverview.New(db, ctx).ToList().AsQueryable()
+            defaultSortColumn: Age
+            defaultSortDirection: Desc
+            columns:
+              - type: Entity
+                name: Request
+                label:
+                  text: Request
+                value: (row, m, db, ctx) => row
+                display: (row, m, db, ctx) => HelpdeskOverview.NewTitle(row)
+                detailPage: Work item detail
+                openTarget: Modal
+              - type: Text
+                name: From
+                label:
+                  text: Sent by
+                value: (row, m, db, ctx) => HelpdeskOverview.NewFrom(row)
+              - type: Text
+                name: Origin
+                label:
+                  text: From
+                value: (row, m, db, ctx) => HelpdeskOverview.NewOrigin(row)
+              - type: Text
+                name: Text
+                label:
+                  text: Message
+                value: (row, m, db, ctx) => WorkItemInbox.Plain(row.Message, 120)
+                sortable: false
+              - type: Text
+                name: Age
+                label:
+                  text: Age
+                value: (row, m, db, ctx) => HelpdeskOverview.Age(row.CreatedDate)
+                customSort: (row, m, db, ctx) => row.CreatedDate
+              - type: Action
+                name: Actions
+                actions:
+                  - actionType: OpenPage
+                    page: AssignRequest
+                    openTarget: Modal
+                    label:
+                      text: Assign
+                    icon: InboxIn
+                    visible: (row, m, db, ctx) => WorkItemInbox.IsDesk(db, ctx)
+                    parameters:
+                      Entity: (row, m, db, ctx) => row
+                      Company: (row, m, db, ctx) => row.Company
+      - label: (m, db, ctx) => Conversations.TabLabel(db, ctx, Conversations.Us)
+        icon: InboxIn
+        elements:
+          - type: DataGrid
+            entity: Case
+            clientEvaluation: true
+            pageModel: true
+            pageSize: 50
+            dataSource: (m, db, ctx) => Conversations.Cases(db, ctx, db.CaseSet, Conversations.Us).ToList().AsQueryable()
+            defaultSortColumn: Waiting
+            defaultSortDirection: Asc
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            columns:
+              - type: Entity
+                name: Case
+                label:
+                  text: Request
+                value: (row, m, db, ctx) => row
+                display: (row, m, db, ctx) => WorkItemInbox.ProjectLabel(row)
+                detailPage: Case detail
+                openTarget: Modal
+              - type: Text
+                name: App
+                label:
+                  text: Product · company
+                value: (row, m, db, ctx) => HelpdeskOverview.AppAndCompany(row)
+              - type: Text
+                name: Origin
+                label:
+                  text: From
+                value: (row, m, db, ctx) => HelpdeskOverview.Origin(db, row)
+              - type: Text
+                name: LastFrom
+                label:
+                  text: Last message from
+                value: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).LastFrom
+              - type: Text
+                name: LastText
+                label:
+                  text: Message
+                value: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).LastText
+                sortable: false
+              - type: Text
+                name: Solver
+                label:
+                  text: Solver
+                value: '(row, m, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+              - type: Text
+                name: Waiting
+                label:
+                  text: Waiting
+                value: (row, m, db, ctx) => Conversations.Age(db, ctx, row)
+                customSort: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).Since
+            highlights:
+              - name:
+                  text: Waits too long for our answer
+                shading: Danger
+                bold: true
+                when: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).Old
+                columns:
+                  - Waiting
+            filters:
+              - name: Company
+                label:
+                  text: Company
+                constraint: AnyOf
+                value: (row) => row.Company
+              - name: Solver
+                label:
+                  text: Solver
+                constraint: AnyOf
+                value: (row) => row.Owner
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Company
+                    - - type: Field
+                        property: Solver
+      - label: (m, db, ctx) => Conversations.TabLabel(db, ctx, Conversations.Customer)
+        icon: InboxOut
+        elements:
+          - type: DataGrid
+            entity: Case
+            clientEvaluation: true
+            pageModel: true
+            pageSize: 50
+            dataSource: (m, db, ctx) => Conversations.Cases(db, ctx, db.CaseSet, Conversations.Customer).ToList().AsQueryable()
+            defaultSortColumn: Waiting
+            defaultSortDirection: Asc
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            columns:
+              - type: Entity
+                name: Case
+                label:
+                  text: Request
+                value: (row, m, db, ctx) => row
+                display: (row, m, db, ctx) => WorkItemInbox.ProjectLabel(row)
+                detailPage: Case detail
+                openTarget: Modal
+              - type: Text
+                name: App
+                label:
+                  text: Product · company
+                value: (row, m, db, ctx) => HelpdeskOverview.AppAndCompany(row)
+              - type: Text
+                name: Origin
+                label:
+                  text: From
+                value: (row, m, db, ctx) => HelpdeskOverview.Origin(db, row)
+              - type: Text
+                name: LastFrom
+                label:
+                  text: Last message from
+                value: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).LastFrom
+              - type: Text
+                name: LastText
+                label:
+                  text: Message
+                value: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).LastText
+                sortable: false
+              - type: Text
+                name: Solver
+                label:
+                  text: Solver
+                value: '(row, m, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+              - type: Text
+                name: Waiting
+                label:
+                  text: Waiting
+                value: (row, m, db, ctx) => Conversations.Age(db, ctx, row)
+                customSort: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).Since
+            highlights:
+              - name:
+                  text: The customer has not answered for long
+                shading: Warning
+                bold: true
+                when: (row, m, db, ctx) => Conversations.RowOf(db, ctx, row).Old
+                columns:
+                  - Waiting
+            filters:
+              - name: Company
+                label:
+                  text: Company
+                constraint: AnyOf
+                value: (row) => row.Company
+              - name: Solver
+                label:
+                  text: Solver
+                constraint: AnyOf
+                value: (row) => row.Owner
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: Company
+                    - - type: Field
+                        property: Solver
+      - label: (m, db, ctx) => HelpdeskOverview.ResolvedLabel
+        icon: CheckCircle
+        elements:
+          - type: Text
+            style: Quoted
+            visible: (m, db, ctx) => !HelpdeskOverview.Resolved(db, ctx).Any()
+            content:
+              text: Nothing resolved in the last 90 days.
+          - type: DataGrid
+            entity: Case
+            clientEvaluation: true
+            pageSize: 50
+            visible: (m, db, ctx) => HelpdeskOverview.Resolved(db, ctx).Any()
+            dataSource: (m, db, ctx) => HelpdeskOverview.Resolved(db, ctx).ToList().AsQueryable()
+            columns:
+              - type: Entity
+                name: Case
+                label:
+                  text: Request
+                value: (row, m, db, ctx) => row
+                display: (row, m, db, ctx) => WorkItemInbox.ProjectLabel(row)
+                detailPage: Case detail
+                openTarget: Modal
+              - type: Text
+                name: App
+                label:
+                  text: Product · company
+                value: (row, m, db, ctx) => HelpdeskOverview.AppAndCompany(row)
+              - type: Text
+                name: Origin
+                label:
+                  text: From
+                value: (row, m, db, ctx) => HelpdeskOverview.Origin(db, row)
+              - type: Text
+                name: State
+                label:
+                  text: State
+                value: (row, m, db, ctx) => row.Status.Name
+              - type: Text
+                name: Closed
+                label:
+                  text: Resolved on
+                value: (row, m, db, ctx) => HelpdeskOverview.ResolvedOn(row)
+                customSort: (row, m, db, ctx) => row.ClosedDate

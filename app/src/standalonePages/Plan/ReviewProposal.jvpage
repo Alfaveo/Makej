@@ -1,0 +1,354 @@
+command: ReviewProposal
+accessCondition: (m, db, ctx) => ProposalEdit.MayOpen(db, ctx, m.Proposal, m.Case)
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: '(m, db, ctx) => m.Proposal == null ? "" : m.Proposal.Title'
+    subtitle: (m, db, ctx) => ProposalWindow.Subtitle(ProposalEdit.ShapeOf(db, m))
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Danger
+        page: DecideProposal
+        openTarget: Modal
+        label:
+          text: Reject
+        icon: Delete
+        visible: (m, db, ctx) => ProposalWindow.CanDecide(db, ctx, m.Proposal)
+        parameters:
+          Proposal: (m, db, ctx) => m.Proposal
+          Accept: (m, db, ctx) => false
+          FromWindow: (m, db, ctx) => true
+          From: (m, db, ctx) => m.From
+      - type: Button
+        action: Submit
+        style: Success
+        enabled: (m, db, ctx) => ProposalWindow.CanDecide(db, ctx, m.Proposal)
+        label:
+          text: Accept
+        icon: CheckCircle
+  - type: Stack
+    gap: Xs
+    elements:
+      - type: SectionHeader
+        margin:
+          top: None
+        title: (m, db, ctx) => ProposalWindow.Heading(ProposalEdit.ShapeOf(db, m))
+      - type: Text
+        style: Important
+        content: (m, db, ctx) => ProposalWindow.Headline(db, ProposalEdit.ShapeOf(db, m))
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 0) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 0)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 1) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 1)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 2) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 2)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 3) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 3)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 4) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 4)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 5) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 5)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 6) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 6)
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 7) != ""
+        content: (m, db, ctx) => ProposalWindow.LineAt(ProposalWindow.Lines(db, ProposalEdit.ShapeOf(db, m)), 7)
+      - type: Text
+        style: Important
+        visible: (m, db, ctx) => ProposalWindow.EditedNote(ProposalEdit.ShapeOf(db, m)) != ""
+        content: (m, db, ctx) => ProposalWindow.EditedNote(ProposalEdit.ShapeOf(db, m))
+      - type: Text
+        visible: (m, db, ctx) => ProjectsUi.ProposalDecision(m.Proposal) != ""
+        content: (m, db, ctx) => ProjectsUi.ProposalDecision(m.Proposal)
+      - type: SectionHeader
+        margin:
+          top: Md
+        title:
+          text: Where it comes from
+      - type: Text
+        content: (m, db, ctx) => ProposalWindow.SourceLine(m.Proposal)
+      - type: Text
+        style: Quoted
+        visible: (m, db, ctx) => ProposalWindow.QuoteLine(m.Proposal) != ""
+        content: (m, db, ctx) => ProposalWindow.QuoteLine(m.Proposal)
+      - type: Text
+        style: Important
+        visible: (m, db, ctx) => ProposalWindow.Impact(db, ProposalEdit.ShapeOf(db, m)) != ""
+        content: (m, db, ctx) => ProposalWindow.Impact(db, ProposalEdit.ShapeOf(db, m))
+      - type: Text
+        visible: (m, db, ctx) => ProposalWindow.Detail(m.Proposal) != ""
+        content: (m, db, ctx) => ProposalWindow.Detail(m.Proposal)
+  - type: Box
+    visible: (m, db, ctx) => ProposalWindow.CanDecide(db, ctx, m.Proposal)
+    margin:
+      top: Md
+    elements:
+      - type: SectionHeader
+        title:
+          text: Edit proposal
+      - type: Field
+        property: Kind
+        label:
+          text: Turn into
+        options: (m, db, ctx) => ProposalEdit.NoteKinds()
+        optionLabel: (k, db, ctx) => ProposalEdit.KindOption(k)
+        visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "kind") == "W"
+      - type: Field
+        property: Name
+        label: (m, db, ctx) => ProposalEdit.NameLabel(m.Kind)
+        visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "name") == "W"
+      - type: Field
+        property: Case
+        label: (m, db, ctx) => ProposalEdit.CaseLabel(m.Kind)
+        options: (m, db, ctx) => ProposalEdit.Projects(db, ctx, m.Proposal)
+        visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "case") == "W"
+      - type: ColumnLayout
+        visible: (m, db, ctx) => ProposalEdit.HasRow(db, ctx, m, 0)
+        columns:
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Kind
+                  label:
+                    text: Turn into
+                  options: (m, db, ctx) => ProposalEdit.NoteKinds()
+                  optionLabel: (k, db, ctx) => ProposalEdit.KindOption(k)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "kind") == "L0"
+                - type: Field
+                  property: Name
+                  label: (m, db, ctx) => ProposalEdit.NameLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "name") == "L0"
+                - type: Field
+                  property: Case
+                  label: (m, db, ctx) => ProposalEdit.CaseLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Projects(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "case") == "L0"
+                - type: Field
+                  property: Task
+                  options: (m, db, ctx) => ProposalEdit.Tasks(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The task is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Task)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "task") == "L0"
+                - type: Field
+                  property: Owner
+                  label: (m, db, ctx) => ProposalEdit.OwnerLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.People(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "owner") == "L0"
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Case
+                  label: (m, db, ctx) => ProposalEdit.CaseLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Projects(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "case") == "R0"
+                - type: Field
+                  property: Task
+                  options: (m, db, ctx) => ProposalEdit.Tasks(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The task is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Task)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "task") == "R0"
+                - type: Field
+                  property: Owner
+                  label: (m, db, ctx) => ProposalEdit.OwnerLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.People(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "owner") == "R0"
+                - type: Field
+                  property: Milestone
+                  label: (m, db, ctx) => ProposalEdit.MilestoneLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Milestones(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The milestone is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Milestone)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "milestone") == "R0"
+                - type: Field
+                  property: Start
+                  label: (m, db, ctx) => ProposalEdit.StartLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "start") == "R0"
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "R0"
+                - type: Field
+                  property: Hours
+                  rightAddon: h
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "hours") == "R0"
+                - type: Field
+                  property: TaskState
+                  options: (m, db, ctx) => WorkItems.StatesInOrder()
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "state") == "R0"
+                - type: Field
+                  property: Reason
+                  defaultRows: 2
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "reason") == "R0"
+      - type: ColumnLayout
+        visible: (m, db, ctx) => ProposalEdit.HasRow(db, ctx, m, 1)
+        columns:
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Task
+                  options: (m, db, ctx) => ProposalEdit.Tasks(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The task is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Task)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "task") == "L1"
+                - type: Field
+                  property: Owner
+                  label: (m, db, ctx) => ProposalEdit.OwnerLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.People(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "owner") == "L1"
+                - type: Field
+                  property: Milestone
+                  label: (m, db, ctx) => ProposalEdit.MilestoneLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Milestones(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The milestone is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Milestone)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "milestone") == "L1"
+                - type: Field
+                  property: Start
+                  label: (m, db, ctx) => ProposalEdit.StartLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "start") == "L1"
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "L1"
+                - type: Field
+                  property: Level
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "level") == "L1"
+                - type: Field
+                  property: Sponsor
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "sponsor") == "L1"
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Owner
+                  label: (m, db, ctx) => ProposalEdit.OwnerLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.People(db, ctx, m.Proposal)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "owner") == "R1"
+                - type: Field
+                  property: Milestone
+                  label: (m, db, ctx) => ProposalEdit.MilestoneLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Milestones(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The milestone is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Milestone)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "milestone") == "R1"
+                - type: Field
+                  property: Start
+                  label: (m, db, ctx) => ProposalEdit.StartLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "start") == "R1"
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "R1"
+                - type: Field
+                  property: Hours
+                  rightAddon: h
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "hours") == "R1"
+                - type: Field
+                  property: Mitigation
+                  defaultRows: 2
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "mitigation") == "R1"
+                - type: Field
+                  property: Goal
+                  defaultRows: 2
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "goal") == "R1"
+      - type: ColumnLayout
+        visible: (m, db, ctx) => ProposalEdit.HasRow(db, ctx, m, 2)
+        columns:
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Milestone
+                  label: (m, db, ctx) => ProposalEdit.MilestoneLabel(m.Kind)
+                  options: (m, db, ctx) => ProposalEdit.Milestones(db, ctx, m.Case)
+                  validators:
+                    - message:
+                        text: The milestone is of another project; it is cleared on accept.
+                      severity: Warning
+                      when: (m, db, ctx) => !ProposalEdit.OtherProject(m.Case, m.Milestone)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "milestone") == "L2"
+                - type: Field
+                  property: Start
+                  label: (m, db, ctx) => ProposalEdit.StartLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "start") == "L2"
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "L2"
+                - type: Field
+                  property: Sponsor
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "sponsor") == "L2"
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Start
+                  label: (m, db, ctx) => ProposalEdit.StartLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "start") == "R2"
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "R2"
+                - type: Field
+                  property: Hours
+                  rightAddon: h
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "hours") == "R2"
+                - type: Field
+                  property: Goal
+                  defaultRows: 2
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "goal") == "R2"
+      - type: ColumnLayout
+        visible: (m, db, ctx) => ProposalEdit.HasRow(db, ctx, m, 3)
+        columns:
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Due
+                  label: (m, db, ctx) => ProposalEdit.DueLabel(m.Kind)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "due") == "L3"
+                - type: Field
+                  property: Hours
+                  rightAddon: h
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "hours") == "L3"
+          - - type: Stack
+              gap: None
+              elements:
+                - type: Field
+                  property: Hours
+                  rightAddon: h
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "hours") == "R3"
+                - type: Field
+                  property: DependsOn
+                  label:
+                    text: Follows (task keys)
+                  visible: (m, db, ctx) => ProposalEdit.Slot(db, ctx, m, "dependsOn") == "R3"

@@ -1,0 +1,19 @@
+title:
+  text: Prepare briefing
+resultType: Any
+executeCondition: (model, db, ctx) => model.Meeting != null && Scope.CanView(db, ctx, model.Meeting) && MeetingScript.Allowed(db, ctx, model.Meeting)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MeetingScript.Create(db, ctx, model.Meeting);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.Meeting_detail.Generate(model.Meeting), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting

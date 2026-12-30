@@ -1,0 +1,69 @@
+entity: ProcessRule
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New rule
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: NotificationBox
+        notificationBoxType: Simple
+        content:
+          text: Every new project gets a process from a template (for example Product development or Small order). The rules decide which one - Makej tries them by their order and uses the first whose conditions the project meets. An empty condition holds for any project.
+      - type: SectionHeader
+        title:
+          text: Conditions
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: WorkKind
+              label:
+                text: Kind of work
+              tooltip:
+                text: BILLABLE = billable, NONBILLABLE = not billable, INTERNAL = internal. Empty = any.
+          - - type: Field
+              property: CaseType
+              label:
+                text: Project type
+              tooltip:
+                text: ISSUE = a problem, FEATURE = a new function. Empty = any.
+          - - type: Field
+              property: Source
+              label:
+                text: Where the request came from
+              tooltip:
+                text: "One of: e-mail, support portal, by hand, FlowERP, Closeveo, agent API, product, follow-up project. Empty = any."
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: OwnCompany
+              label:
+                text: For our own company
+          - - type: Field
+              property: FromErp
+              label:
+                text: From FlowERP
+          - - null
+      - type: SectionHeader
+        title:
+          text: Result
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Template
+              label:
+                text: Process template
+              options: (r, db, ctx) => TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet).OrderBy(x => x.Name)
+          - - type: Field
+              property: Order
+              label:
+                text: Order of the rule
+              tooltip:
+                text: A lower number is tried first.
+          - - null
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

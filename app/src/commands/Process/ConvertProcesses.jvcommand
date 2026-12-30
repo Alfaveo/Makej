@@ -1,0 +1,18 @@
+title:
+  text: Processes - set up and assign
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || Access.Can(ctx, db, Permission.ProcessManage)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = TenantContext.IsTechnical(ctx) ? CaseProcesses.ConvertAll(db, model.DryRun) : CaseProcesses.ConvertAll(db, model.DryRun, TenantContext.RequireCurrent(db, ctx));
+      App.Log.Info("[Processes] " + text.Replace("\n", " | "));
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run (writes nothing)

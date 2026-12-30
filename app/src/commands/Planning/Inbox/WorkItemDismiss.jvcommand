@@ -1,0 +1,27 @@
+title:
+  text: Dismiss
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && WorkItemInbox.CanAct(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+      WorkItemInbox.Close(db, ctx, model.Entity, false, model.Reason);
+      return PersonalTasks.Back(model.Back, "Dismissed.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem
+      defaultLabel:
+        text: Item

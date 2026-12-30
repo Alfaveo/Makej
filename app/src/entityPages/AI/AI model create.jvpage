@@ -1,0 +1,41 @@
+entity: AiModel
+entityPage: Create
+address: ai-model-create
+elements:
+  - type: PageHeader
+    title:
+      text: AI model
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: AI model detail
+  - type: PageContent
+    elements:
+      - type: Stack
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Provider
+                - type: Field
+                  property: Endpoint
+                - type: Field
+                  property: MaxTokens
+                - type: Field
+                  property: BackupModel
+                  options: (item, db, ctx) => HelpdeskSettings.AiModels(db, ctx, db.AiModelSet).Where(x => x.Active && x.Id != item.Id)
+              - - type: Field
+                  property: Tenant
+                  options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+                - type: Field
+                  property: ModelName
+                - type: Field
+                  property: ApiKey
+                  visible: (item, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+                - type: Field
+                  property: Active
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

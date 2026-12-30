@@ -1,0 +1,20 @@
+entity: Invoice
+entityPage: Create
+address: invoice-create
+elements:
+  - type: PageHeader
+    title:
+      text: New invoice
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Invoice detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Invoice
+        enabled: (invoice, db, ctx) => Access.IsManager(db, ctx)
+        sharedView: Invoice view2
+modalWindowSize: Medium
+accessCondition: (item, db, ctx) => Access.IsManager(db, ctx)

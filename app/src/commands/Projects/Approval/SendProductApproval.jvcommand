@@ -1,0 +1,37 @@
+title:
+  text: Product approval
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && model.Project.Status == CaseStatus.NEW && Scope.CanView(db, ctx, model.Project) && ProductApprovals.CanSend(db, ctx, model.Project) && (model.Contact == null || Scope.CanViewContact(db, ctx, model.Contact))
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ProductApprovals.Send(db, ctx, model.Project, model.Contact, model.Employee, model.Text));
+  }
+model:
+  attributes:
+    - type: String
+      name: Preview
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Preview
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: What to approve
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Contact
+      defaultLabel:
+        text: Contact
+      entity: Contact
+    - type: DirectNullable
+      name: Employee
+      defaultLabel:
+        text: Or one of us
+      entity: Employee

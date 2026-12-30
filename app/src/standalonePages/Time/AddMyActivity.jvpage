@@ -1,0 +1,46 @@
+command: AddMyActivity
+elements:
+  - type: PageHeader
+    title:
+      text: Add a time log
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Name
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Project
+          options: (model, db, ctx) => MyDayAlfa.AddProjects(db, ctx)
+      - - type: Field
+          property: Task
+          options: (model, db, ctx) => MyDayAlfa.AddTasks(db, ctx, model.Project)
+          optionLabel: (w) => ((w.Code ?? "") + " " + (w.Name ?? "")).Trim()
+          validators:
+            - message:
+                text: The task is of another project.
+              severity: Error
+              when: (model, db, ctx) => model.Task == null || model.Project == null || (model.Task.Case != null && model.Task.Case.Id == model.Project.Id)
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: From
+          validators:
+            - message:
+                text: Fill in the start.
+              severity: Error
+              when: (model, db, ctx) => model.From.HasValue
+      - - type: Field
+          property: To
+          validators:
+            - message:
+                text: The end must be after the start.
+              severity: Error
+              when: (model, db, ctx) => model.To.HasValue && (!model.From.HasValue || model.To.Value > model.From.Value)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

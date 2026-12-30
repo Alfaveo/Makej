@@ -1,0 +1,142 @@
+id: b22ca678-3a62-4908-bff3-7f7d0eb457eb
+displayName:
+  text: Milestone
+displayNamePlural:
+  text: Milestones
+display: (item) => item.Code + " " + item.Name
+icon: ListCard
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite) && (item.Case == null || Scope.CanView(db, ctx, item.Case))
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite) && item.Case != null && Scope.CanView(db, ctx, item.Case)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite) && item.Case != null && Scope.CanView(db, ctx, item.Case) && !item.ReachedAt.HasValue
+attributes:
+  - id: 8141991d-2cd0-467a-a284-17809caf5e4a
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 728f3364-9d5c-404f-b215-75b2f58bcce4
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: bdfbb298-2885-479d-839a-d92f6fd41bf4
+    type: DateTime
+    name: DueDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Due date
+  - id: 39aac595-146e-4beb-996c-c071b3c43827
+    type: DateTime
+    name: TargetDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Target date
+  - id: 907a5d34-6f76-46ac-af7c-1835671c1628
+    type: DateTime
+    name: Forecast
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Forecast
+  - id: b0efa2b2-fb54-447d-9a4a-83d6f4d0776e
+    type: Long
+    name: SlackDays
+    nullable: true
+    defaultLabel:
+      text: Slack (working days)
+  - id: 3721ff02-bf97-475e-a77c-fd09f5f56583
+    type: String
+    name: Criteria
+    stringKind: Multiline
+    defaultLabel:
+      text: Criteria
+  - id: 60470d90-bdc9-4095-83bc-7153d80150df
+    type: String
+    name: Schedule
+    stringKind: Multiline
+    defaultLabel:
+      text: Schedule note
+  - id: 353a2e9e-8fdb-4322-b932-7d141dedd23c
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: e9adaa81-ba17-4e2f-a8ec-b27ae80109a9
+    type: DateTime
+    name: ReachedAt
+    nullable: true
+    defaultLabel:
+      text: Reached
+  - id: 1b78757a-5c74-441f-a12d-7d5a3efb3509
+    type: String
+    name: ReachedBy
+    defaultLabel:
+      text: Reached by
+  - id: 09f75c97-d9c2-4f5e-b78c-3112d6548d23
+    type: String
+    name: ReservationNote
+    stringKind: Multiline
+    defaultLabel:
+      text: Opened with reservation
+  - id: d45fcbcd-0bb9-418d-84da-f612128ea2c8
+    type: DateTime
+    name: CancelledAt
+    nullable: true
+    defaultLabel:
+      text: Cancelled
+  - id: 21d69b38-8b28-4f22-918e-c7e3af970e42
+    type: String
+    name: CancelledBy
+    defaultLabel:
+      text: Cancelled by
+  - id: f7c08d52-3f55-4243-ba40-43e993ab845b
+    type: String
+    name: CancelReason
+    stringKind: Multiline
+    defaultLabel:
+      text: Cancellation reason
+references:
+  - id: ae1ba8e6-85f5-40ae-a762-1bb8f68c7817
+    type: Direct
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: ff89b815-8458-4feb-aaa1-96ddffb32269
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 395e9e5a-1eae-4484-99b8-4bedb084995d
+    type: Codebook
+    name: Kind
+    codebook: MilestoneKind
+    defaultCodebookEntry: MILESTONE
+    defaultLabel:
+      text: Kind
+  - id: 33b63953-0b15-43f5-b6af-654ef2216d3f
+    type: EntityComposition
+    name: Items
+    entity: GateItem
+    complementary: Milestone
+    defaultLabel:
+      text: Checklist
+  - id: 408327f9-720c-45ba-a008-bebba7666197
+    type: EntityAggregation
+    name: Attachments
+    entity: Attachment
+    complementary: Milestone
+    defaultLabel:
+      text: Attachments
+businessEvents:
+  - command: OnMilestoneCreated
+    triggers:
+      - type: EntityCreated
+    executionMode: Inline
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

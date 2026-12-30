@@ -1,0 +1,60 @@
+title:
+  text: Send
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => model.Document != null && Scope.CanView(db, ctx, model.Document) && DocumentMail.CanSend(db, ctx, model.Document)
+      && DocumentMail.Allowed(db, ctx, model.ToPeople, model.ToContacts) && DocumentMail.Allowed(db, ctx, model.CcPeople, model.CcContacts)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = DocumentMail.Send(db, ctx, model.Document, model.ToPeople, model.ToContacts, model.ToEmails,
+          model.CcPeople, model.CcContacts, model.CcEmails, model.Subject, model.Text);
+      db.SaveChanges();
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: String
+      name: Subject
+      defaultLabel:
+        text: Subject
+    - type: String
+      name: ToEmails
+      defaultLabel:
+        text: To – other e-mails
+    - type: String
+      name: CcEmails
+      defaultLabel:
+        text: Cc – other e-mails
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Text of the e-mail
+  references:
+    - type: Direct
+      name: Document
+      defaultLabel:
+        text: Document
+      entity: CaseDocument
+    - type: EntityManyToMany
+      name: ToPeople
+      entity: Employee
+      defaultLabel:
+        text: To – people
+    - type: EntityManyToMany
+      name: ToContacts
+      entity: Contact
+      defaultLabel:
+        text: To – contacts
+    - type: EntityManyToMany
+      name: CcPeople
+      entity: Employee
+      defaultLabel:
+        text: Cc – people
+    - type: EntityManyToMany
+      name: CcContacts
+      entity: Contact
+      defaultLabel:
+        text: Cc – contacts

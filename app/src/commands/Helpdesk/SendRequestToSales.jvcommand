@@ -1,0 +1,16 @@
+title:
+  text: Send to sales
+resultType: Any
+executeCondition: (model, db, ctx) => model.Request != null && Scope.CanView(db, ctx, model.Request) && Requests.CanDecide(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, Requests.ToSales(db, ctx, model.Request));
+  }
+model:
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request

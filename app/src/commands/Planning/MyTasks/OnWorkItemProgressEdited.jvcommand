@@ -1,0 +1,11 @@
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity == null || !Scope.CanView(db, ctx, model.Entity)) return;
+      PersonalTasks.ProgressEdited(db, ctx, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem

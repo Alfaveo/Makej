@@ -1,0 +1,378 @@
+id: 7ef368c1-0a2c-48d6-b009-fd5e98a2efcb
+displayName:
+  text: Tenant
+displayNamePlural:
+  text: Tenants
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Scope.CanManage(db, ctx, item) || (item.CreatedBy == ctx.User && Access.Can(ctx, db, Permission.TenantManage))
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 749739bf-1a81-461a-9a96-7b2428fb2115
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 434e77ae-93e5-4d12-858a-0c12540d76eb
+    name: IdentificationNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Identification Number
+  - type: String
+    id: 9aaee807-aec6-449a-8673-d6dcf3b77b69
+    name: VatIdentificationNumber
+    stringKind: Plain
+    defaultLabel:
+      text: VAT number
+  - type: String
+    id: 47baf55a-e030-4a1d-807a-5a3983d180ca
+    name: Street
+    stringKind: Plain
+    defaultLabel:
+      text: Street
+  - type: String
+    id: f90f2682-1977-40b1-b4dc-a0839f390697
+    name: City
+    stringKind: Plain
+    defaultLabel:
+      text: City
+  - type: String
+    id: 3c40971b-aed2-4b91-92b3-ba3ad10b19ce
+    name: PostalCode
+    stringKind: Plain
+    defaultLabel:
+      text: Postal Code
+  - type: String
+    id: ebd4dfa9-d163-4a10-a82b-ddabc8d024c0
+    name: Country
+    stringKind: Plain
+    defaultLabel:
+      text: Country
+  - type: String
+    id: c5b12b1c-a772-441e-a10a-2c581f9f7237
+    name: BankAccount
+    stringKind: Plain
+    defaultLabel:
+      text: Bank Account
+  - type: Document
+    id: ed95d767-4e3d-4595-86df-2ec45964c31d
+    name: Logo
+    documentKind: General
+    defaultLabel:
+      text: Logo
+  - type: String
+    id: 590e3f81-3395-4372-bf35-8d40248341cf
+    name: DefaultLanguage
+    stringKind: Plain
+    defaultLabel:
+      text: Default Language
+  - type: String
+    id: 50e71c38-e760-45fd-9e22-795dca4af3ec
+    name: DefaultCurrency
+    stringKind: Plain
+    defaultLabel:
+      text: Default Currency
+  - type: Bool
+    id: 75b4e859-8f7b-4313-8190-5b71110a35d0
+    name: Active
+    defaultLabel:
+      text: Active
+  - type: String
+    id: 8a270cd3-ee9a-48de-8907-d125a1bce466
+    name: Code
+    stringKind: Plain
+    defaultLabel:
+      text: Code
+  - id: c8a799a5-860f-470b-bcc2-4f1739254a13
+    type: Bool
+    name: ModuleTime
+    default: true
+    defaultLabel:
+      text: Module Time
+  - id: c36af176-3a45-4c1f-b43b-2956da05d5db
+    type: Bool
+    name: ModuleHelpdesk
+    default: true
+    defaultLabel:
+      text: Module Helpdesk
+  - id: 774e30c9-9703-40fb-8e1f-f0fab3917629
+    type: Bool
+    name: ModuleBilling
+    default: true
+    defaultLabel:
+      text: Module Billing
+  - id: 8a567a81-283e-47e8-90a9-b5a7471c39b5
+    type: Bool
+    name: ModuleReports
+    default: false
+    defaultLabel:
+      text: Module Reports
+  - id: a28b7112-69c5-4807-b0b4-9bfccec82442
+    type: Bool
+    name: ModulePlan
+    default: true
+    defaultLabel:
+      text: Module Plan
+  - id: f035f737-ebbb-4d72-a98a-25adfba32d91
+    type: Bool
+    name: ModuleMeetings
+    default: false
+    defaultLabel:
+      text: Module Meetings
+  - id: a104b26d-83e8-41ec-9970-aa289716e433
+    type: Bool
+    name: TriageAutoOff
+    default: false
+    defaultLabel:
+      text: No automatic AI triage of new requests
+  - id: 132c1029-c9b6-44f0-9905-5f764ccb9d59
+    type: Bool
+    name: MeetingFeedbackOff
+    default: false
+    defaultLabel:
+      text: No AI feedback on meetings
+  - id: 08e5e922-3045-441d-91b5-f0a51d333e14
+    type: Bool
+    name: ModulesInitialized
+    defaultLabel:
+      text: Modules saved
+  - id: 563b5184-1a64-40c7-ab0a-db96a633a128
+    type: Decimal
+    name: DefaultWeeklyHours
+    nullable: true
+    defaultLabel:
+      text: Default weekly hours
+  - id: 9b15a880-eecc-4df3-b4b9-44386f222aa0
+    type: Decimal
+    name: OverloadPercent
+    nullable: true
+    defaultLabel:
+      text: Overload threshold (%)
+  - id: 3ba4c3f5-31dd-439e-a2e5-0fadaa712569
+    type: Decimal
+    name: SizeHoursS
+    nullable: true
+    defaultLabel:
+      text: Hours for size S
+  - id: 246fbddb-5136-4013-82de-cdb2d69e4728
+    type: Decimal
+    name: SizeHoursM
+    nullable: true
+    defaultLabel:
+      text: Hours for size M
+  - id: ce0eac9a-7ef9-4bba-a7ec-d02e544eabb7
+    type: Decimal
+    name: SizeHoursL
+    nullable: true
+    defaultLabel:
+      text: Hours for size L
+  - id: e5bfb718-4200-4c68-81bd-b64964e6c36c
+    type: Long
+    name: ApprovalStaleDays
+    nullable: true
+    defaultLabel:
+      text: Approval waiting alert after (days)
+  - id: f8b21408-800b-47e1-965c-c6b0cd91c539
+    type: String
+    name: SmtpServer
+    stringKind: Plain
+    defaultLabel:
+      text: SMTP server
+  - id: fe5476ba-13a3-4e03-89ed-5722845ba3a5
+    type: Long
+    name: SmtpPort
+    nullable: true
+    default: 587
+    defaultLabel:
+      text: SMTP port
+  - id: 5c27db8a-a032-4c9a-95fc-75c50a83b2cb
+    type: String
+    name: SmtpLogin
+    stringKind: Plain
+    defaultLabel:
+      text: SMTP login
+  - id: 16711998-177c-4b2b-a8dc-a3432e1d44d4
+    type: String
+    name: SmtpPassword
+    stringKind: Plain
+    defaultLabel:
+      text: SMTP password (or env:VARIABLE)
+  - id: 5798297a-695f-4936-b007-2bac1e695f69
+    type: String
+    name: MailFromEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Sender e-mail
+  - id: 3fc37d81-f68a-47f5-adfa-d7187079bae1
+    type: String
+    name: MailFromName
+    stringKind: Plain
+    defaultLabel:
+      text: Sender name
+  - id: 48eb76d4-eada-4a47-b483-25dcfd3573ce
+    type: DateTime
+    name: MailTestAt
+    nullable: true
+    defaultLabel:
+      text: Last test mail
+  - id: 74f2518b-7cd6-487a-bedd-6f2d34950f78
+    type: Bool
+    name: MailTestOk
+    nullable: true
+    defaultLabel:
+      text: Last test mail succeeded
+  - id: 2ae86f5f-ad6c-432b-8813-9512d50dd209
+    type: String
+    name: MailTestError
+    stringKind: Multiline
+    defaultLabel:
+      text: Last test mail error
+  - id: 4364340b-2967-48ee-962e-3180f46ab9a5
+    type: String
+    name: DocLogo
+    stringKind: Multiline
+    defaultLabel:
+      text: Document logo (data URI)
+  - id: 8e23e31b-db22-42c1-bb46-8b9462a10f0b
+    type: String
+    name: DocAccentColor
+    stringKind: Plain
+    defaultLabel:
+      text: Document accent colour
+  - id: 91da53e9-4530-478c-b0d4-9a8e36bef70d
+    type: String
+    name: DocTextColor
+    stringKind: Plain
+    defaultLabel:
+      text: Document text colour
+  - id: 4edf54ab-afa6-4227-935c-5c87aed18743
+    type: String
+    name: DocCss
+    stringKind: Multiline
+    defaultLabel:
+      text: Extra document CSS
+  - id: 6b3ca021-39c6-4c28-9ebb-b89dcacd638b
+    type: Bool
+    name: ReportDailyActivity
+    default: false
+    defaultLabel:
+      text: Daily time summary for the management
+  - id: bc91c967-96a8-4a6e-ac0b-2bc7d3e6a9d1
+    type: Bool
+    name: ReportOpenProjects
+    default: false
+    defaultLabel:
+      text: Open projects report to project owners
+  - id: de00d05e-5a93-4c1d-b77b-87303500d71c
+    type: Bool
+    name: DailySummary
+    default: false
+    defaultLabel:
+      text: Daily summary by e-mail
+  - id: 2eccc237-1bab-4080-b354-06730a30bc15
+    type: Long
+    name: DailySummaryHour
+    nullable: true
+    defaultLabel:
+      text: Daily summary hour (0-23, empty = 7)
+  - id: 40fc7785-372d-4ac9-b40a-43e46e84ae44
+    type: DateTime
+    name: DailySummaryRunOn
+    nullable: true
+    defaultLabel:
+      text: Daily summary last run
+  - id: 9ba76a82-ec06-48a6-914d-ae6e66c5c261
+    type: Bool
+    name: DailySummaryPrivateEmail
+    default: false
+    defaultLabel:
+      text: Send to the private e-mail of people without an account
+  - id: 90798ef7-30d6-4ea9-adbe-9c985ce1fa3a
+    type: Bool
+    name: DailySummaryTaskLinks
+    default: true
+    defaultLabel:
+      text: Done/Note links in the daily summary
+  - id: d18090f6-b026-4148-acc9-f49346e27d0a
+    type: Bool
+    name: TaskChangeMail
+    default: false
+    defaultLabel:
+      text: Instant mail about a moved due date or a new task
+  - id: 4da8715f-7938-4367-b867-c710741f5928
+    type: String
+    name: PublicLinkSecret
+    stringKind: Plain
+    defaultLabel:
+      text: Public link signing secret (internal, never shown or exported)
+  - id: 7ffb4a04-61aa-4b86-82d6-9ef706e3c0e0
+    type: DateTime
+    name: PublicLinkSecretCreatedAt
+    nullable: true
+    defaultLabel:
+      text: Public link secret first made (the old links' transition counts from it; a replaced secret keeps it)
+  - id: b2c94813-fed7-4d23-b669-94c2d851aea4
+    type: Bool
+    name: AutoSendStatus
+    default: false
+    defaultLabel:
+      text: Send statuses automatically
+  - id: 35427ee1-dd51-4f65-9db3-2ed1a9bd122a
+    type: Bool
+    name: TimeMonthClose
+    default: false
+    defaultLabel:
+      text: Month close of time logs
+  - id: f2f6e01b-30fa-4405-90a4-3223a7860ae1
+    type: Bool
+    name: PlanProjectOverview
+    default: true
+    defaultLabel:
+      text: Project overview
+  - id: 7fe6e960-d311-4fd5-8ecd-dac91da649a2
+    type: Bool
+    name: PlanProjectCapacities
+    default: true
+    defaultLabel:
+      text: Project capacities
+  - id: 8b3c2d1e-4f5a-4b6c-9d7e-1f2a3b4c5d01
+    type: Bool
+    name: SetupCompleted
+    default: true
+    defaultLabel:
+      text: Initial setup completed
+  - id: 8b3c2d1e-4f5a-4b6c-9d7e-1f2a3b4c5d02
+    type: Long
+    name: SetupStep
+    default: 1
+    defaultLabel:
+      text: Setup step
+  - id: 8b3c2d1e-4f5a-4b6c-9d7e-1f2a3b4c5d03
+    type: String
+    name: SetupNotes
+    stringKind: Multiline
+    defaultLabel:
+      text: Team and project description
+  - id: 8b3c2d1e-4f5a-4b6c-9d7e-1f2a3b4c5d04
+    type: String
+    name: SetupAiSummary
+    stringKind: Multiline
+    defaultLabel:
+      text: AI setup recommendation
+references:
+  - id: f8ac4629-7635-4816-85f2-5240a1fd572b
+    type: Codebook
+    name: SmtpSecurity
+    codebook: SmtpSecurity
+    defaultCodebookEntry: AUTO
+    defaultLabel:
+      text: SMTP security
+businessEvents:
+  - command: OnTenantCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

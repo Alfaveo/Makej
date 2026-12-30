@@ -1,0 +1,23 @@
+id: 1bbf7aa5-62e6-4831-9dcb-8b0b49a428b9
+displayName: Api Token Type
+displayNamePlural: Api Token Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 915766b7-16a5-4738-962b-56bf124d229c
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: d06338e2-0b14-4899-ae0b-488f97d1135d
+    code: PARTNER
+    Name:
+      text: Partner
+  - id: 4d6f6284-6d06-442e-ab76-ed7dcc371bb2
+    code: PUBLIC_PAGE
+    Name:
+      text: Public page
+  - id: a2d86046-d865-4464-bd8d-bac49521c936
+    code: DEV
+    Name:
+      text: Development

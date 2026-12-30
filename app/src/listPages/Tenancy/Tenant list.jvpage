@@ -1,0 +1,58 @@
+address: tenant-list
+elements:
+  - type: PageHeader
+    title:
+      text: Tenants
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Tenant create
+        openTarget: Modal
+        label:
+          text: New tenant
+        icon: Create
+  - type: DataGrid
+    pageSize: 50
+    dataSource: (_, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+    entity: Tenant
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    columns:
+      - type: Entity
+        name: Tenant
+        label:
+          text: Tenant
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Tenant detail
+      - type: Text
+        name: Code
+        label:
+          text: Code
+        value: (item, model, db, ctx) => item.Code
+      - type: Text
+        name: Active
+        label:
+          text: Active
+        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+      - type: Action
+        name: Actions
+        actions:
+          - actionType: ExecuteCommand
+            parameters:
+              Entity: (row, model, db, ctx) => row
+            enabled: (item, model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+            command: DeleteTenant
+            label:
+              text: Delete
+            icon: Delete
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+modalWindowSize: Medium

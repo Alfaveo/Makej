@@ -1,0 +1,15 @@
+command: AcceptRequest
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Request != null && Requests.CanDecide(db, ctx, model.Request)
+elements:
+  - type: PageHeader
+    title:
+      text: Accept the request?
+    subtitle: (model, db, ctx) => Requests.Label(model.Request)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Accept
+        icon: CheckCircle

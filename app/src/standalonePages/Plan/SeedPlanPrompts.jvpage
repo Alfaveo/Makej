@@ -1,0 +1,16 @@
+command: SeedPlanPrompts
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Plan AI prompts
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Run
+        icon: Magic
+  - type: Field
+    property: DryRun
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

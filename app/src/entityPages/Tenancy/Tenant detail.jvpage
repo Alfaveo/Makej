@@ -1,0 +1,47 @@
+entity: Tenant
+entityPage: Detail
+address: tenant-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => SettingsUi.TenantSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Tenant list
+        label:
+          text: List
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: SwitchTenant
+        openTarget: Modal
+        label:
+          text: Switch to this tenant
+        visible: (tenant, db, ctx) => TenancyUi.CanSwitchTo(db, ctx, tenant)
+        parameters:
+          Tenant: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Tenant
+        sharedView: Tenant view
+      - type: PageView
+        name: Secret (BankAccount)
+        entity: Tenant
+        value: "(item, db, ctx) => Access.SeesSecretsOf(ctx, db, item) ? item : null!"
+        visible: (item, db, ctx) => Access.SeesSecretsOf(ctx, db, item)
+        elements:
+          - type: Field
+            property: BankAccount
+          - type: Button
+            action: Submit
+            label:
+              text: Save bank account
+            icon: Save
+accessCondition: (item, db, ctx) => Scope.CanManage(db, ctx, item) || (item.CreatedBy == ctx.User && Access.Can(ctx, db, Permission.TenantManage))
+modalWindowSize: Medium

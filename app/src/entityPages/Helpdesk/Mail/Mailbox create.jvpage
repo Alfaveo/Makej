@@ -1,0 +1,29 @@
+entity: Mailbox
+entityPage: Create
+address: mailbox-create
+elements:
+  - type: PageHeader
+    title:
+      text: New mailbox
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Mailbox detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Mailbox
+        sharedView: IncomingMailbox view
+      - type: PageView
+        visible: (mailbox, db, ctx) => Access.Can(ctx, db, Permission.SecretsView)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Sign-in
+          - type: Field
+            property: Password
+            tooltip:
+              text: The password itself, or env:VARIABLE to read it from an environment variable of the instance.
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

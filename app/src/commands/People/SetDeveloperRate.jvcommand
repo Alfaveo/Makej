@@ -1,0 +1,46 @@
+title:
+  text: Set rate
+resultType: Any
+executeCondition: (model, db, ctx) => model.Employee != null && TenantModules.OnCurrent(db, ctx, TenantModule.Billing) && Access.IsManager(db, ctx) && Scope.CanViewEmployee(db, ctx, model.Employee)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!Access.IsManager(db, ctx)) throw new BusinessException("Only a manager sets rates.");
+      Access.Require(ctx, db, Permission.CostsView);
+      var code = (model.Currency ?? "").Trim().ToUpperInvariant();
+      var currency = Currency.AllEntries.ToList().FirstOrDefault(c => c.Code == code && c.Code != "PERCENT")
+          ?? throw new BusinessException("Currency: CZK, EUR or USD.");
+      var tenant = TenantContext.RequireCurrent(db, ctx);
+      var member = DeveloperRate.MembershipOf(db, model.Employee, tenant)
+          ?? throw new BusinessException($"{model.Employee.Name} is not a member of {tenant.Name} - add them in Settings > Users and roles first.");
+      DeveloperRate.Set(db, member, model.Monthly, model.Amount, currency, model.ValidFrom ?? DateTime.Today, null);
+      return new CommandResult(true, $"{model.Employee.Name} in {tenant.Code}: {DeveloperRate.Describe(db, member)}");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Monthly
+      defaultLabel:
+        text: Fixed monthly amount (else hourly)
+    - type: Decimal
+      name: Amount
+      defaultLabel:
+        text: Rate / monthly amount
+    - type: String
+      name: Currency
+      stringKind: Plain
+      defaultLabel:
+        text: Currency (CZK, EUR, USD)
+    - type: DateTime
+      name: ValidFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Valid from
+  references:
+    - type: Direct
+      name: Employee
+      entity: Employee
+      defaultLabel:
+        text: Person

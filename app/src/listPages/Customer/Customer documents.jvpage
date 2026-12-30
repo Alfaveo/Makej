@@ -1,0 +1,36 @@
+address: customer-documents
+accessCondition: (m, db, ctx) => CustomerAccess.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Documents
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !CustomerAccess.Files(db, ctx, db.AttachmentSet).Any()
+    content:
+      text: No document yet.
+  - type: DataGrid
+    visible: (m, db, ctx) => CustomerAccess.Files(db, ctx, db.AttachmentSet).Any()
+    entity: Attachment
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => CustomerAccess.AllFiles(db, ctx, db.AttachmentSet)
+    columns:
+      - type: Document
+        name: File
+        label:
+          text: File
+        value: (row, m, db, ctx) => row.File
+        display: '(rev) => rev == null ? "" : rev.FileName'
+      - type: Text
+        name: AttachedTo
+        label:
+          text: Attached to
+        value: (row, m, db, ctx) => CustomerAccess.FileTarget(row)
+        sortable: false
+      - type: Text
+        name: When
+        label:
+          text: Uploaded
+        value: (row, m, db, ctx) => Lang.Stamp(row.CreatedDate)
+        customSort: (row, m, db, ctx) => row.CreatedDate

@@ -1,0 +1,35 @@
+id: 7913717f-3a80-4d59-a5d4-221b9b123d97
+displayName: AI outcome
+displayNamePlural: AI outcomes
+display: (item) => item.Name
+attributes:
+  - id: 993d7cbc-e241-40ec-a6dc-eacdebddb703
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: a75377df-ba22-4dc5-9c27-479379f7cafe
+    code: WAITING
+    Name:
+      text: Waiting for a decision
+  - id: 282b9a54-39ef-4d0c-93cb-568b1863bbeb
+    code: ACCEPTED
+    Name:
+      text: Accepted
+  - id: d5bbc325-528b-497f-b635-c71492074625
+    code: REJECTED
+    Name:
+      text: Rejected
+  - id: 439b8855-532a-4324-8cc1-55644f25ca6f
+    code: DONE
+    Name:
+      text: Done (no decision)
+  - id: 569129fb-a604-436f-af43-6b3b25659d85
+    code: RUNNING
+    Name:
+      text: Running
+  - id: b1f30b9c-43b7-4a4a-b46e-ef1c7f70290b
+    code: FAILED
+    Name:
+      text: Failed

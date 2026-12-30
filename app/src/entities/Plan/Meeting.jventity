@@ -1,0 +1,151 @@
+id: 0bf700d9-52bd-4546-b9b5-b8b979b6c4ac
+displayName:
+  text: Meeting
+displayNamePlural:
+  text: Meetings
+display: (item) => item.Name
+icon: Comments
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && MeetingRules.MayCreate(db, ctx, item)
+updateCondition: (item, db, ctx) => Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Scope.CanView(db, ctx, item) && MeetingRules.MayUpdate(db, ctx, item)
+deleteCondition: false
+attributes:
+  - id: b9efecdd-f456-4c06-8149-92fbae870e7b
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 21947818-0688-4d18-b529-823d6b257fbd
+    type: DateTime
+    name: Date
+    default: (item, db, ctx) => DateTime.Now
+    defaultLabel:
+      text: Date
+  - id: 6a91772f-2585-47de-b62f-ad0c328ae102
+    type: String
+    name: Transcript
+    stringKind: Multiline
+    defaultLabel:
+      text: Transcript or notes
+  - id: 1e08d69d-1af2-4057-a4ef-6e5b8f06a807
+    type: Document
+    name: Audio
+    defaultLabel:
+      text: Audio recording
+  - id: 9702d3a0-0a8c-47da-ba16-c28e3e912d8a
+    type: String
+    name: Summary
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Summary
+  - id: ee9803cd-e878-42b1-9210-d5226bce398f
+    type: DateTime
+    name: DigestedAt
+    nullable: true
+    defaultLabel:
+      text: Processed by AI
+  - id: c79c0bb0-5404-494d-8eac-feffa766e30a
+    type: String
+    name: AiJob
+    defaultLabel:
+      text: AI job
+  - id: 016b233d-6c41-42df-8646-e5be3118d14c
+    type: String
+    name: AiJobState
+    defaultLabel:
+      text: AI job state
+  - id: 8aa586ec-48a9-4d91-b6a8-ed894fa5536f
+    type: String
+    name: AiJobMessage
+    stringKind: Multiline
+    defaultLabel:
+      text: AI job result
+  - id: 02c15bb5-e790-4316-9b87-088025b55470
+    type: DateTime
+    name: AiJobAt
+    nullable: true
+    defaultLabel:
+      text: AI job started
+  - id: b60a3dcd-723b-48d4-9632-fd2676816116
+    type: String
+    name: Feedback
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Feedback on the meeting
+  - id: 2e69d826-5833-4121-8a10-919f5c9deedb
+    type: DateTime
+    name: FeedbackAt
+    nullable: true
+    defaultLabel:
+      text: Feedback written
+  - id: a2e6f7d4-3c0a-4b1e-d456-7c8d9e0f1a95
+    type: DateTime
+    name: ReviewedAt
+    nullable: true
+    defaultLabel:
+      text: Reviewed
+references:
+  - id: b3f7a8e5-4d1b-4c2f-e567-8d9e0f1a2b06
+    type: DirectNullable
+    name: ReviewedBy
+    defaultLabel:
+      text: Reviewed by
+    entity: Employee
+  - id: 67e64c73-e9b9-4f08-8fc2-2477e322fc14
+    type: DirectNullable
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Primary project
+  - id: ce0e0e55-08a2-4607-b006-df97cce254c4
+    type: EntityManyToMany
+    name: Projects
+    entity: Case
+    defaultLabel:
+      text: Projects
+  - id: b9cd547d-ac15-48b1-b2c4-bbe14edfd121
+    type: EntityManyToMany
+    name: Participants
+    entity: Employee
+    defaultLabel:
+      text: Participants
+  - id: d2f1f1f9-7c19-465d-b99f-27910a9bf308
+    type: EntityManyToMany
+    name: ContactParticipants
+    entity: Contact
+    defaultLabel:
+      text: Participants (contacts)
+  - id: 39e03485-aed5-433f-874b-ef4530eae72d
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 7cc232d0-18fa-40b6-8d80-cb73ffb1debe
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+  - id: fccbc635-3920-44e2-b71c-e8ef6672690f
+    type: DirectNullable
+    name: AiJobBy
+    defaultLabel:
+      text: AI job started by
+    entity: Employee
+  - id: 30025c97-e22e-41b6-b5f2-613b800b1287
+    type: EntityAggregation
+    name: Attachments
+    entity: Attachment
+    complementary: Meeting
+    defaultLabel:
+      text: Attachments
+searchIndexes:
+  - name: Meetings
+    entity: Meeting
+    detailPage: Meeting detail
+    title: (m, db, ctx) => m.Name
+    description: (m, db, ctx) => Lang.Date(m.Date)
+    attributes:
+      - Name

@@ -1,0 +1,360 @@
+id: 5a5a97a8-4bf2-44f7-824b-f2448a34a23b
+displayName:
+  text: Daily work report
+displayNamePlural:
+  text: Daily work report
+icon: AlarmClock
+attributes:
+  - type: Decimal
+    id: 159f163e-9d00-4bac-878e-600ce9c0a4ea
+    name: _2_
+    defaultLabel: "2."
+  - type: Decimal
+    id: f9fd3c61-cdae-4263-bda5-dfc68d00c04d
+    name: _3_
+    defaultLabel: "3."
+  - type: Decimal
+    id: 802440ff-0a2a-4f60-a936-870cc3295fd3
+    name: _4_
+    defaultLabel: "4."
+  - type: Decimal
+    id: 48023d58-7ada-4509-b953-41337086d568
+    name: _5_
+    defaultLabel: "5."
+  - type: Decimal
+    id: e271045b-e3aa-41fa-bc3d-88e61fcd2d48
+    name: _6_
+    defaultLabel: "6."
+  - type: Decimal
+    id: 9e9afece-c57f-4a66-a46c-82ecf09e629c
+    name: _7_
+    defaultLabel: "7."
+  - type: Decimal
+    id: 05732366-7112-4101-b435-7152c935be95
+    name: _8_
+    defaultLabel: "8."
+  - type: Decimal
+    id: 08e89255-3e22-4fb7-a207-78820f26c43b
+    name: _9_
+    defaultLabel: "9."
+  - type: Decimal
+    id: cda05d71-59a5-4e4d-b6bb-f2a2468ac081
+    name: _10_
+    defaultLabel: "10."
+  - type: Decimal
+    id: 0f8fca75-b988-48e8-a3f6-40eb9e7d4ae1
+    name: _11_
+    defaultLabel: "11."
+  - type: Decimal
+    id: 12f73a6f-ff63-402c-96e0-0bb334f29bde
+    name: _12_
+    defaultLabel: "12."
+  - type: Decimal
+    id: d77de31d-ff45-42ca-b726-a0a79bd86f99
+    name: _13_
+    defaultLabel: "13."
+  - type: Decimal
+    id: 7065d49d-e928-430f-9b23-cb39e06a4000
+    name: _14_
+    defaultLabel: "14."
+  - type: Decimal
+    id: ee9ab90b-8f8c-4379-bd98-40de3be6a9c4
+    name: _15_
+    defaultLabel: "15."
+  - type: Decimal
+    id: 5a87f8c4-2749-4d06-a21b-09dfece7cc1b
+    name: _16_
+    defaultLabel: "16."
+  - type: Decimal
+    id: 0ee81280-b90c-45bb-bbfb-813862036425
+    name: _17_
+    defaultLabel: "17."
+  - type: Decimal
+    id: 06054d80-25d5-4fc9-a617-3966f871d5af
+    name: _18_
+    defaultLabel: "18."
+  - type: Decimal
+    id: 7212347e-9938-4652-aa89-b984c69183c9
+    name: _19_
+    defaultLabel: "19."
+  - type: Decimal
+    id: 635e80a0-3ae2-425d-9d9f-f3290447bada
+    name: _20_
+    defaultLabel: "20."
+  - type: Decimal
+    id: 63ded8c4-6ac7-4e08-99b9-9644481dd267
+    name: _21_
+    defaultLabel: "21."
+  - type: Decimal
+    id: 4e273e9e-4503-40ef-a1ba-989feed17030
+    name: _22_
+    defaultLabel: "22."
+  - type: Decimal
+    id: eeb364f6-d524-48f8-bee4-a0abcc898625
+    name: _23_
+    defaultLabel: "23."
+  - type: Decimal
+    id: 49d35718-fa42-4d01-9794-2a25294aa681
+    name: _24_
+    defaultLabel: "24."
+  - type: Decimal
+    id: 7f2e4ef0-b524-4bc7-ba90-18bc1b06d3ed
+    name: _25_
+    defaultLabel: "25."
+  - type: Decimal
+    id: 66dbb743-c541-43ff-aafb-612f27e771fd
+    name: _26_
+    defaultLabel: "26."
+  - type: Decimal
+    id: de4e75cb-25eb-413e-bf3f-318e84ed87d0
+    name: _27_
+    defaultLabel: "27."
+  - type: Decimal
+    id: 143e9768-048a-492e-8176-aeadb79cbd2f
+    name: _28_
+    defaultLabel: "28."
+  - type: Decimal
+    id: d773cf07-91c3-4d8c-b2de-48cee4d96604
+    name: _29_
+    defaultLabel: "29."
+  - type: Decimal
+    id: d8bacb92-1c69-4777-a6fd-59e91649229f
+    name: _30_
+    defaultLabel: "30."
+  - type: Decimal
+    id: 4107761a-2167-487c-9f5b-6388d281d56f
+    name: _31_
+    defaultLabel: "31."
+  - type: Decimal
+    id: f8a41e31-1d1c-40c4-94a2-bccf68505744
+    name: _1_
+    defaultLabel: "1."
+  - type: String
+    id: fb4cbc8e-4897-410f-b744-95ec6b1efe06
+    name: CustomOrder
+    stringKind: Plain
+    defaultLabel:
+      text: Custom Order
+  - type: String
+    id: d1c698b1-e991-42cd-83db-3a2f7036afd0
+    name: Description
+    stringKind: Plain
+    defaultLabel:
+      text: Description
+  - type: String
+    id: fd376b6f-2b5e-4140-abca-ea11b00793ca
+    name: _1_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 1 label
+  - type: String
+    id: 20efe643-33b9-4eca-b486-d45c1f8c874f
+    name: _2_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 2 label
+  - type: String
+    id: bf663cf9-2b2d-4411-9c90-3aad68531809
+    name: _3_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 3 label
+  - type: String
+    id: 6f2d13c2-5870-461c-ba73-33ee1320534e
+    name: _4_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 4 label
+  - type: String
+    id: 19749d59-6180-4551-a1f4-d30576161099
+    name: _5_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 5 label
+  - type: String
+    id: 77006866-a932-4023-8bcd-05531bfbaccd
+    name: _6_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 6 label
+  - type: String
+    id: b93b63d5-127b-4088-9701-4047404ebc84
+    name: _7_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 7 label
+  - type: String
+    id: cca9cd44-f0ec-4f3a-ade9-5fbd85b47c2a
+    name: _8_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 8 label
+  - type: String
+    id: 70088294-e6d6-4f24-a515-dd1d36fea4d7
+    name: _9_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 9 label
+  - type: String
+    id: 22ce6b1f-9363-449c-9573-f29cc3d27391
+    name: _10_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 10 label
+  - type: String
+    id: b3838da1-ba0a-4f75-84cd-25e091128b98
+    name: _11_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 11 label
+  - type: String
+    id: b0c22e75-1f6a-44e1-a38a-c3b0e3a59ee1
+    name: _12_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 12 label
+  - type: String
+    id: 71a665bf-f7c8-4b07-a0cc-020abcf80c8b
+    name: _13_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 13 label
+  - type: String
+    id: 3aae4adb-518e-4845-9f8b-30137b82d141
+    name: _14_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 14 label
+  - type: String
+    id: da0002a0-aefc-4dc0-9ca3-e8f0ddd76edc
+    name: _15_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 15 label
+  - type: String
+    id: d9572dc6-842d-45c1-8cf9-4aa5b79f18bc
+    name: _16_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 16 label
+  - type: String
+    id: 35618d4b-2907-49f7-9c93-b9627b92aa02
+    name: _17_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 17 label
+  - type: String
+    id: 42fc70f9-5437-48a1-ad66-a716d95be53d
+    name: _18_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 18 label
+  - type: String
+    id: 52d40b78-d8c5-4b94-a936-6b914e995071
+    name: _19_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 19 label
+  - type: String
+    id: 8579a063-efb6-4f93-a109-abcc1dca0b4f
+    name: _20_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 20 label
+  - type: String
+    id: 8742bd8b-2155-46c4-8507-cc4e5014afc2
+    name: _21_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 21 label
+  - type: String
+    id: a490a5a6-7a38-4017-836c-3812aef82b71
+    name: _22_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 22 label
+  - type: String
+    id: 29dfb1fc-2ab9-42ec-a77f-f72e9dcda675
+    name: _23_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 23 label
+  - type: String
+    id: 1c934f14-afe3-44fc-89ca-de950f60de42
+    name: _24_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 24 label
+  - type: String
+    id: 471f1a71-fe01-4179-958a-7abb1f0861cf
+    name: _25_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 25 label
+  - type: String
+    id: 198472ee-2981-4e08-974a-5b581c6765e2
+    name: _26_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 26 label
+  - type: String
+    id: 745802aa-d239-4bce-8d1a-3a10dd1a4af4
+    name: _27_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 27 label
+  - type: String
+    id: bb6b7a6e-63f1-4303-90a6-eb35fcf19ad1
+    name: _28_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 28 label
+  - type: String
+    id: 08fb8dba-52ec-4f1c-8897-3db3ae9c24b8
+    name: _29_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 29 label
+  - type: String
+    id: 52307f6b-e69b-4608-b225-26223a3189ff
+    name: _30_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 30 label
+  - type: String
+    id: b0bd67cd-1358-4948-aa94-88e81573402d
+    name: _31_label
+    stringKind: Plain
+    defaultLabel:
+      text: Column 31 label
+  - type: DateTime
+    id: 6e038984-36ef-454b-abbb-3e1d465c1bfc
+    name: MonthDate
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Month
+  - type: String
+    id: 84a7575b-b4f3-49a5-8428-a5d8a5e76d14
+    name: Summary
+    stringKind: Plain
+    defaultLabel:
+      text: Summary
+references:
+  - type: DirectNullable
+    id: b579e1cd-d2d6-4d60-b405-d31e8c5e73b0
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Employee
+  - type: DirectNullable
+    id: b25cdb02-cacd-40bb-b760-d0c57b177a79
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: DirectNullable
+    id: 8b23855f-7b32-4592-b1cf-b219070776e5
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project

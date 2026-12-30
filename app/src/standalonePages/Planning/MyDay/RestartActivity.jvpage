@@ -1,0 +1,15 @@
+command: RestartActivity
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entity != null && model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User && model.Entity.Case != null && Scope.CanView(db, ctx, model.Entity.Case)
+elements:
+  - type: PageHeader
+    title:
+      text: Start again?
+    subtitle: (model, db, ctx) => MyDayHtml.LogText(model.Entity)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Start again
+        icon: AlarmClock

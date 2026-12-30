@@ -1,0 +1,76 @@
+id: 636c31a2-fcd8-45c0-8aee-9898aba743e3
+displayName:
+  text: Load
+displayNamePlural:
+  text: Load
+display: '(item) => (item.Discipline != null ? item.Discipline.Name : item.Employee != null ? item.Employee.Name : "") + " KT" + item.IsoWeek'
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 53715a87-28d0-4f4d-be00-8e06ae52f52b
+    type: Long
+    name: IsoYear
+    defaultLabel:
+      text: ISO year
+  - id: 892ead53-a1ee-42aa-b286-a92896cf854a
+    type: Long
+    name: IsoWeek
+    defaultLabel:
+      text: Week
+  - id: 700e8461-fd2c-408d-9f0c-9d41de069efa
+    type: DateTime
+    name: WeekStart
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Week from
+  - id: 2cd758c8-134a-477d-8c3d-ede7f4b05536
+    type: Decimal
+    name: Hours
+    defaultLabel:
+      text: Planned hours
+  - id: 2e40dead-588b-4733-b9d8-08247f378b33
+    type: Decimal
+    name: Capacity
+    defaultLabel:
+      text: Capacity
+  - id: 288afe09-5513-4ae4-a038-5d58e54f273f
+    type: Decimal
+    name: Percent
+    defaultLabel:
+      text: Load %
+  - id: e88c6402-8345-4e02-b2c2-c0f898635cf9
+    type: String
+    name: Cases
+    stringKind: Multiline
+    defaultLabel:
+      text: Projects
+  - id: d7d4741d-41e0-4e69-a542-1055553d9bca
+    type: DateTime
+    name: ComputedAt
+    defaultLabel:
+      text: Computed at
+references:
+  - id: 3b9c4a58-6277-4273-b328-52304b5ac954
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: f66b8786-d0ca-4f46-9f19-dfbab0b43ba9
+    type: DirectNullable
+    name: Discipline
+    defaultLabel:
+      text: Discipline
+    entity: Discipline
+  - id: a7f8b38d-2a9c-401a-8ff8-baa209f0c87c
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Employee
+    entity: Employee
+indexes:
+  - members:
+      - Tenant
+      - IsoYear
+      - IsoWeek

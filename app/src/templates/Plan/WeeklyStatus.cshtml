@@ -1,0 +1,106 @@
+@namespace AppTemplates
+@model StatusReports.StatusModel
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>@Model.Project – @Model.Title</title>
+    <style>
+        @@page { size: A4 landscape; margin: 10mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #111; margin: 0; }
+        .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6px; }
+        .head h1 { font-size: 14pt; margin: 0; }
+        .head .sub { color: #555; font-size: 8pt; }
+        .today { font-size: 12pt; font-weight: bold; border: 2px solid #2563eb; padding: 2px 8px; }
+        table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+        th, td { border: 1px solid #9ca3af; padding: 2px 3px; vertical-align: top; overflow: hidden; }
+        th { background: #e5e7eb; font-weight: bold; text-align: left; }
+        th.w, td.w { width: 18px; padding: 0; text-align: center; }
+        th.w { font-size: 7pt; text-align: center; }
+        th.now { background: #2563eb; color: #fff; }
+        td.now { border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+        td.plan { background: #f59e0b; }
+        td.ext { background: #fde047; }
+        td.late { background: #f87171; }
+        tr.done td.t { background: #bbf7d0; }
+        tr.canceled td.t { background: #e5e7eb; color: #6b7280; }
+        .code { width: 34px; }
+        .name { width: auto; }
+        .prio { width: 34px; text-align: center; }
+        .resp { width: 54px; }
+        .term { width: 40px; }
+        .status { width: 150px; }
+        .legend { margin-top: 6px; font-size: 7.5pt; color: #444; }
+        .legend span { display: inline-block; width: 12px; height: 9px; border: 1px solid #9ca3af; vertical-align: middle; margin: 0 3px 0 10px; }
+        .team { margin-top: 10px; width: auto; }
+        .team td, .team th { padding: 2px 8px; }
+        .foot { margin-top: 6px; font-size: 7pt; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="head">
+        <div>
+            <h1>@Model.Project</h1>
+            <div class="sub">@Model.Title@(string.IsNullOrEmpty(Model.Number) ? "" : " · " + Model.Number)@(string.IsNullOrEmpty(Model.Company) ? "" : " · " + Model.Company)@(string.IsNullOrEmpty(Model.Owner) ? "" : " · project lead " + Model.Owner)</div>
+        </div>
+        <div class="today">@Model.TodayLabel</div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th class="code">No.</th>
+                <th class="name">Task</th>
+                <th class="prio">Priority</th>
+                <th class="resp">Owner</th>
+                <th class="term">Due date</th>
+                <th class="term">New due date</th>
+                <th class="status">Status</th>
+                @for (var i = 0; i < Model.Weeks.Count; i++)
+                {
+                    <th class="w @(i == Model.CurrentIndex ? "now" : "")">@Model.Weeks[i]</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr class="@r.RowKind">
+                    <td class="t code">@r.Code</td>
+                    <td class="t name">@r.Name</td>
+                    <td class="t prio">@r.Priority</td>
+                    <td class="t resp">@r.Responsible</td>
+                    <td class="t term">@if (r.Moved) { <s>@r.Term</s> } else { @r.Term }</td>
+                    <td class="t term">@r.NewTerm</td>
+                    <td class="t status">@r.Status</td>
+                    @for (var i = 0; i < r.Cells.Count; i++)
+                    {
+                        <td class="w @r.Cells[i] @(i == Model.CurrentIndex ? "now" : "")"></td>
+                    }
+                </tr>
+            }
+            @if (Model.Rows.Count == 0)
+            {
+                <tr><td colspan="@(7 + Model.Weeks.Count)">No tasks have a priority yet.</td></tr>
+            }
+        </tbody>
+    </table>
+    <div class="legend">
+        <span style="background:#f59e0b"></span>plan
+        <span style="background:#fde047"></span>extension
+        <span style="background:#f87171"></span>overdue
+        <span style="background:#bbf7d0"></span>done this week
+        <span style="background:#e5e7eb"></span>cancelled
+    </div>
+    <table class="team">
+        <thead><tr><th>Team</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var p in Model.Team)
+            {
+                <tr><td>@p.Name</td><td>@p.Short</td></tr>
+            }
+        </tbody>
+    </table>
+    <div class="foot">@Model.Absence · Created with Makej @Model.Generated</div>
+</body>
+</html>

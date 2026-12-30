@@ -1,0 +1,865 @@
+entity: Meeting
+entityPage: Detail
+address: meeting
+elements:
+  - type: PageView
+    name: Staff part
+    entity: Meeting
+    value: (m, db, ctx) => CustomerAccess.Staff(db, ctx, m)
+    visible: (m, db, ctx) => !Access.IsCustomer(db, ctx)
+    elements:
+      - type: PageHeader
+        title: (m, db, ctx) => m.Name
+        subtitle: (m, db, ctx) => ProjectsUi.MeetingSubtitle(m)
+        endActions:
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: TranscribeMeeting
+            invokeMode: ValidateAndSubmit
+            label:
+              text: Transcribe the recording
+            icon: Comments
+            visible: (m, db, ctx) => m.Audio != null && m.Audio.HasAnyRevision() && !MeetingJobs.Busy(m)
+            parameters:
+              Meeting: (m, db, ctx) => m
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: DigestMeeting
+            invokeMode: ValidateAndSubmit
+            label:
+              text: Process with AI
+            icon: Magic
+            visible: (m, db, ctx) => !MeetingJobs.Busy(m) && !string.IsNullOrWhiteSpace(m.Transcript)
+            parameters:
+              Meeting: (m, db, ctx) => m
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: Meeting detail
+            entity: (m, db, ctx) => m
+            label:
+              text: Refresh
+            icon: History
+            visible: (m, db, ctx) => MeetingJobs.Busy(m)
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: MarkMeetingReviewed
+            invokeMode: ExecuteWithoutValidation
+            completion: Stay
+            label:
+              text: Mark as reviewed
+            icon: CheckCircle
+            visible: (m, db, ctx) => AssistantMemory.CanMarkReviewed(db, ctx, m) && (m.DigestedAt.HasValue || !string.IsNullOrWhiteSpace(m.Summary))
+            parameters:
+              Meeting: (m, db, ctx) => m
+          - type: Button
+            action: Submit
+            style: Primary
+      - type: PageContent
+        elements:
+          - type: DataGrid
+            pageSize: 15
+            entity: Meeting
+            visible: (m, db, ctx) => MeetingJobs.Busy(m)
+            clientEvaluation: true
+            autoRefresh: true
+            displayMode: Compact
+            dataSource: (m, db, ctx) => CustomerAccess.StaffRows(m, () => (db.MeetingSet.Where(x => x.Id == m.Id)).ToList().AsQueryable())
+            highlights:
+              - name:
+                  text: The AI is working
+                shading: Info
+                when: (row, m, db, ctx) => MeetingJobs.Busy(row)
+              - name:
+                  text: Done
+                shading: Success
+                when: (row, m, db, ctx) => row.AiJobState == MeetingJobs.Done
+              - name:
+                  text: Failed
+                shading: Danger
+                when: (row, m, db, ctx) => row.AiJobState == MeetingJobs.Error
+            columns:
+              - type: RichText
+                name: State
+                label:
+                  text: AI
+                value: (row, m, db, ctx) => MeetingFlow.LiveState(row)
+                sortable: false
+              - type: RichText
+                name: Result
+                label:
+                  text: Result
+                value: (row, m, db, ctx) => MeetingFlow.LiveResult(row)
+                maxContentHeight: 40em
+                sortable: false
+          - type: NotificationBox
+            notificationBoxType: Info
+            visible: (m, db, ctx) => m.ReviewedAt.HasValue
+            content: (m, db, ctx) => AssistantMemory.ReviewedBanner(m)
+          - type: NotificationBox
+            notificationBoxType: Simple
+            visible: (m, db, ctx) => m.AiJobState == MeetingJobs.Done && !m.ReviewedAt.HasValue
+            content: (m, db, ctx) => MeetingJobs.StateText(m)
+          - type: Text
+            style: Important
+            visible: (m, db, ctx) => m.AiJobState == MeetingJobs.Error || ((m.AiJobState == MeetingJobs.Queued || m.AiJobState == MeetingJobs.Running) && !MeetingJobs.Busy(m))
+            content: (m, db, ctx) => MeetingJobs.StateText(m)
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Date
+                    - type: Field
+                      property: Projects
+                      options: (m, db, ctx) => MeetingCases.Options(db, ctx, m)
+                      tooltip:
+                        text: Empty = a general meeting; a project joins when a proposal for it is accepted.
+                  - - type: Field
+                      property: Participants
+                      options: (m, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                    - type: Field
+                      property: ContactParticipants
+                      visible: (m, db, ctx) => !MyDayFocus.Simple(db, ctx) || m.ContactParticipants.Any()
+                      options: (m, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+                    - type: Field
+                      property: Audio
+                      visible: (m, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Meetings)
+          - type: TabContainer
+            tabs:
+              - label:
+                  text: Briefing
+                icon: Edit
+                visible: (m, db, ctx) => MeetingScript.CanCreate(db, ctx, m) || MeetingScript.Of(db, m).Any()
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Primary
+                            command: PrepareMeetingScript
+                            invokeMode: ExecuteWithoutValidation
+                            label:
+                              text: Prepare briefing
+                            icon: Magic
+                            visible: (m, db, ctx) => MeetingScript.CanCreate(db, ctx, m)
+                            parameters:
+                              Meeting: (m, db, ctx) => m
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: CaseDocument detail
+                            entity: (m, db, ctx) => AssistantMemory.LatestBriefing(db, m)
+                            label:
+                              text: Open / Edit
+                            icon: Edit
+                            visible: (m, db, ctx) => AssistantMemory.HasBriefing(db, m)
+                  - type: NotificationBox
+                    notificationBoxType: Simple
+                    visible: (m, db, ctx) => !MeetingScript.Of(db, m).Any()
+                    content: (m, db, ctx) => MeetingScript.EmptyHint(db, m)
+                  - type: Box
+                    surface: Surface
+                    border: true
+                    radius: Md
+                    padding: Lg
+                    visible: (m, db, ctx) => AssistantMemory.HasBriefing(db, m)
+                    elements:
+                      - type: HtmlBox
+                        htmlContent: (m, db, ctx) => AssistantMemory.BriefingHtml(db, m)
+                        stylesheet: (m, db, ctx) => AssistantMemory.BriefingCss(db, m)
+              - label:
+                  text: Transcript
+                icon: Comments
+                elements:
+                  - type: Field
+                    property: Transcript
+                    visible: (m, db, ctx) => !(MeetingJobs.Busy(m) && m.AiJob == MeetingJobs.Transcribe)
+              - label:
+                  text: After the meeting
+                icon: Info
+                elements:
+                  - type: Stack
+                    gap: Sm
+                    visible: (m, db, ctx) => !MeetingJobs.Busy(m)
+                    elements:
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 0) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 0)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 1) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 1)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 2) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 2)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 3) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 3)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 4) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 4)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 5) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 5)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 6) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 6)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 7) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 7)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 8) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 8)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 9) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 9)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 10) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 10)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 11) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 11)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 12) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 12)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 13) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 13)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingSummaryText.At(m, 14) != ""
+                        content: (m, db, ctx) => MeetingSummaryText.At(m, 14)
+                  - type: PageView
+                    visible: (m, db, ctx) => MeetingJobs.Busy(m) || db.ProposalSet.Any(p => p.Meeting.Id == m.Id)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Sort into project memory
+                        description:
+                          text: "Pick where each point belongs: your private notes, the shared project document, or both."
+                      - type: DataGrid
+                        entity: Proposal
+                        visible: (m, db, ctx) => MeetingJobs.Busy(m) || db.ProposalSet.Any(p => p.Meeting.Id == m.Id)
+                        dataSource: (m, db, ctx) => CustomerAccess.StaffRows(m, () => MeetingCases.Proposals(db, ctx, m))
+                        clientEvaluation: true
+                        autoRefresh: true
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        columns:
+                          - type: RichText
+                            name: Title
+                            label:
+                              text: Point
+                            value: (row, m, db, ctx) => ProposalWindow.Link(db, ctx, row, "meeting")
+                            customSort: (row, m, db, ctx) => row.Title
+                          - type: Text
+                            name: Project
+                            label:
+                              text: Project
+                            value: '(row, m, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                          - type: Text
+                            name: State
+                            label:
+                              text: State
+                            value: (row, m, db, ctx) => row.State.Name
+                          - type: Text
+                            name: Quote
+                            label:
+                              text: Quote
+                            value: (row, m, db, ctx) => row.Quote
+                          - type: Action
+                            name: RouteActions
+                            actions:
+                              - actionType: ExecuteCommand
+                                command: RouteProposal
+                                label:
+                                  text: + My notes
+                                icon: Edit
+                                visible: (row, m, db, ctx) => AssistantMemory.CanRouteToMemory(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                                  Target: '"notes"'
+                              - actionType: ExecuteCommand
+                                command: RouteProposal
+                                label:
+                                  text: + Shared doc
+                                icon: BlankFile
+                                visible: (row, m, db, ctx) => AssistantMemory.CanRouteToMemory(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                                  Target: '"shared"'
+                              - actionType: ExecuteCommand
+                                command: RouteProposal
+                                label:
+                                  text: + Both
+                                icon: CheckCircle
+                                visible: (row, m, db, ctx) => AssistantMemory.CanRouteToMemory(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                                  Target: '"both"'
+                              - actionType: ExecuteCommand
+                                command: AcceptProposal
+                                label:
+                                  text: Accept
+                                icon: CheckCircle
+                                visible: (row, m, db, ctx) => AssistantMemory.CanAcceptDirect(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                              - actionType: ExecuteCommand
+                                command: RouteProposal
+                                label:
+                                  text: Skip
+                                icon: Delete
+                                visible: (row, m, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                                  Target: '"skip"'
+              - label:
+                  text: Proposals
+                icon: CheckCircle
+                visible: (m, db, ctx) => !TenantModules.AssistantOnly(db, m) && (MeetingJobs.Busy(m) || db.ProposalSet.Any(p => p.Meeting.Id == m.Id))
+                elements:
+                  - type: PageView
+                    visible: (m, db, ctx) => MeetingJobs.Busy(m) || db.ProposalSet.Any(p => p.Meeting.Id == m.Id)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Proposals
+                        actions:
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Normal
+                            command: AcceptAllProposals
+                            invokeMode: ExecuteWithoutValidation
+                            label:
+                              text: Accept all proposals
+                            icon: CheckCircle
+                            visible: (m, db, ctx) => MeetingCases.CanDecideAny(db, ctx, m)
+                            parameters:
+                              Meeting: (m, db, ctx) => m
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Proposal
+                        visible: (m, db, ctx) => MeetingJobs.Busy(m) || db.ProposalSet.Any(p => p.Meeting.Id == m.Id)
+                        dataSource: (m, db, ctx) => CustomerAccess.StaffRows(m, () => MeetingCases.Proposals(db, ctx, m))
+                        clientEvaluation: true
+                        autoRefresh: true
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        columns:
+                          - type: RichText
+                            name: Title
+                            label:
+                              text: Title
+                            value: (row, m, db, ctx) => ProposalWindow.Link(db, ctx, row, "meeting")
+                            customSort: (row, m, db, ctx) => row.Title
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (row, m, db, ctx) => row.Kind.Name
+                          - type: Text
+                            name: State
+                            label:
+                              text: State
+                            value: (row, m, db, ctx) => row.State.Name
+                          - type: Text
+                            name: Quote
+                            label:
+                              text: Quote
+                            value: (row, m, db, ctx) => row.Quote
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                command: AcceptProposal
+                                label:
+                                  text: Accept
+                                icon: CheckCircle
+                                visible: (row, m, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+                              - actionType: OpenPage
+                                page: DecideProposal
+                                openTarget: Modal
+                                label:
+                                  text: Reject
+                                icon: Delete
+                                visible: (row, m, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                                parameters:
+                                  Proposal: (row, m, db, ctx) => row
+              - label:
+                  text: Feedback
+                icon: Star
+                visible: (m, db, ctx) => MeetingFeedback.Show(db, ctx, m)
+                elements:
+                  - type: Stack
+                    gap: Xs
+                    elements:
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 0, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 0, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 0, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 0, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 1, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 1, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 1, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 1, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 2, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 2, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 2, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 2, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 3, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 3, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 3, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 3, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 4, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 4, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 4, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 4, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 5, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 5, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 5, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 5, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 6, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 6, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 6, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 6, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 7, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 7, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 7, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 7, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 8, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 8, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 8, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 8, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 9, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 9, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 9, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 9, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 10, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 10, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 10, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 10, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 11, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 11, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 11, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 11, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 12, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 12, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 12, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 12, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 13, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 13, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 13, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 13, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 14, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 14, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 14, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 14, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 15, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 15, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 15, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 15, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 16, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 16, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 16, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 16, false)
+                      - type: Text
+                        style: Important
+                        margin:
+                          top: Sm
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 17, true) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 17, true)
+                      - type: Text
+                        visible: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 17, false) != ""
+                        content: (m, db, ctx) => MeetingFeedback.Line(db, ctx, m, 17, false)
+              - label:
+                  text: Minutes
+                icon: BlankFile
+                visible: (m, db, ctx) => !MeetingCases.IsGeneral(m) || MeetingMinutes.CanCreate(db, ctx, m) || db.CaseDocumentSet.Any(d => d.Meeting != null && d.Meeting.Id == m.Id && d.Kind != "MEETING_SCRIPT")
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: CreateMeetingMinutes
+                        invokeMode: ExecuteWithoutValidation
+                        label:
+                          text: Create meeting minutes
+                        icon: BlankFile
+                        visible: (m, db, ctx) => MeetingMinutes.CanCreate(db, ctx, m)
+                        parameters:
+                          Meeting: (m, db, ctx) => m
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: CaseDocument
+                    clientEvaluation: true
+                    dataSource: (m, db, ctx) => CustomerAccess.StaffRows(m, () => db.CaseDocumentSet.Where(d => d.Meeting != null && d.Meeting.Id == m.Id && (d.Kind == null || d.Kind != "MEETING_SCRIPT")).ToList().Where(d => Scope.CanView(db, ctx, d)).AsQueryable())
+                    defaultSortColumn: Created
+                    defaultSortDirection: Desc
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    columns:
+                      - type: Entity
+                        name: Document
+                        label:
+                          text: Document
+                        value: (row, m, db, ctx) => row
+                        display: (row, m, db, ctx) => row.Number + " " + row.Name
+                        detailPage: CaseDocument detail
+                        openTarget: SameTab
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, m, db, ctx) => row.State.Name
+                        customSort: (row, m, db, ctx) => row.State.Code
+                      - type: Text
+                        name: SentAt
+                        label:
+                          text: Sent
+                        value: '(row, m, db, ctx) => row.SentAt.HasValue ? Lang.Stamp(row.SentAt.Value) + " – " + row.SentTo + (string.IsNullOrWhiteSpace(row.SentCc) ? "" : " (cc " + row.SentCc + ")") : ""'
+                        customSort: (row, m, db, ctx) => row.SentAt
+                      - type: Text
+                        name: Created
+                        label:
+                          text: Created
+                        value: (row, m, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, m, db, ctx) => row.CreatedDate
+              - label:
+                  text: Attachments
+                icon: FileAlt
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: Attachment add
+                        openTarget: Modal
+                        label:
+                          text: Add an attachment
+                        icon: Create
+                        visible: (item, db, ctx) => Attachments.CanAddTo(db, ctx, item)
+                        parameters:
+                          Meeting: (item, db, ctx) => item
+                          Case: (item, db, ctx) => MeetingCases.Single(item)
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Attachment
+                    dataSource: (item, db, ctx) => CustomerAccess.StaffRows(item, () => (db.AttachmentSet.Where(a => a.Meeting != null && a.Meeting.Id == item.Id)).ToList().AsQueryable())
+                    clientEvaluation: true
+                    defaultSortColumn: When
+                    defaultSortDirection: Desc
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    columns:
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (row, item, db, ctx) => row.File
+                        display: '(rev) => rev == null ? "" : rev.FileName'
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: (row, item, db, ctx) => row.Kind.Name
+                      - type: Text
+                        name: Note
+                        label:
+                          text: Note
+                        value: (row, item, db, ctx) => row.Note
+                      - type: Text
+                        name: UploadedBy
+                        label:
+                          text: Uploaded by
+                        value: '(row, item, db, ctx) => row.CreatedBy == null ? "" : row.CreatedBy.Name'
+                      - type: Text
+                        name: When
+                        label:
+                          text: Uploaded
+                        value: (row, item, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, item, db, ctx) => row.CreatedDate
+                      - type: Action
+                        name: Actions
+                        label:
+                          text: Actions
+                        actions:
+                          - actionType: EntityDelete
+                            label:
+                              text: Remove
+                            icon: Delete
+                            visible: (row, item, db, ctx) => Attachments.CanEdit(db, ctx, row)
+                            confirmationQuestion:
+                              text: Remove the attachment?
+  - type: PageView
+    name: Customer part
+    entity: Meeting
+    value: (meeting, db, ctx) => CustomerAccess.Mine(db, ctx, meeting)
+    visible: (meeting, db, ctx) => Access.IsCustomer(db, ctx)
+    elements:
+      - type: PageHeader
+        title: '(meeting, db, ctx) => meeting == null ? "" : meeting.Name'
+        subtitle: '(meeting, db, ctx) => meeting == null ? "" : ProjectsUi.Join(Lang.Stamp(meeting.Date), MeetingCases.Label(meeting))'
+        endActions:
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: CustomerAddFile
+            openTarget: Modal
+            label:
+              text: New document
+            icon: UploadFile
+            parameters:
+              Meeting: (meeting, db, ctx) => meeting
+      - type: PageContent
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            margin:
+              bottom: Md
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Text
+                      content: '(meeting, db, ctx) => "Date and time: " + CustomerAccess.MeetingWhen(db, ctx, meeting)'
+                    - type: Text
+                      content: '(meeting, db, ctx) => "Projects: " + CustomerAccess.MeetingProjectNames(db, ctx, meeting)'
+                  - - type: Text
+                      content: '(meeting, db, ctx) => "Participants: " + CustomerAccess.MeetingParticipantNames(db, ctx, meeting)'
+          - type: TabContainer
+            tabs:
+              - label:
+                  text: Summary
+                icon: Info
+                elements:
+                  - type: Stack
+                    gap: Sm
+                    visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 0) != ""
+                    elements:
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 0) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 0)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 1) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 1)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 2) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 2)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 3) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 3)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 4) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 4)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 5) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 5)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 6) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 6)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 7) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 7)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 8) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 8)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 9) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 9)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 10) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 10)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 11) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 11)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 12) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 12)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 13) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 13)
+                      - type: Text
+                        visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 14) != ""
+                        content: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 14)
+                  - type: Text
+                    visible: (meeting, db, ctx) => CustomerAccess.MeetingSummary(db, ctx, meeting, 0) == ""
+                    content:
+                      text: The summary is not ready yet.
+              - label:
+                  text: Documents
+                icon: BlankFile
+                elements:
+                  - type: Text
+                    style: Quoted
+                    visible: (meeting, db, ctx) => !CustomerAccess.Minutes(db, ctx, meeting).Any()
+                    content:
+                      text: No document yet.
+                  - type: DataGrid
+                    entity: CaseDocument
+                    displayMode: Compact
+                    clientEvaluation: true
+                    visible: (meeting, db, ctx) => CustomerAccess.Minutes(db, ctx, meeting).Any()
+                    dataSource: (meeting, db, ctx) => CustomerAccess.Minutes(db, ctx, meeting)
+                    columns:
+                      - type: Text
+                        name: Name
+                        label:
+                          text: Document
+                        value: (row, meeting, db, ctx) => row.Name
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (row, meeting, db, ctx) => row.File
+                        display: '(rev) => rev == null ? "" : rev.FileName'
+                        emptyPlaceholder: "-"
+              - label:
+                  text: Attachments
+                icon: FileAlt
+                elements:
+                  - type: DataGrid
+                    entity: Attachment
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (meeting, db, ctx) => CustomerAccess.MeetingFiles(db, ctx, db.AttachmentSet, meeting)
+                    columns:
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (row, meeting, db, ctx) => row.File
+                        display: '(rev) => rev == null ? "" : rev.FileName'
+                      - type: Text
+                        name: Note
+                        label:
+                          text: Note
+                        value: (row, meeting, db, ctx) => row.Note
+                      - type: Text
+                        name: When
+                        label:
+                          text: Uploaded
+                        value: (row, meeting, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, meeting, db, ctx) => row.CreatedDate
+accessCondition: (m, db, ctx) => Scope.CanView(db, ctx, m) || CustomerAccess.CanView(db, ctx, m)

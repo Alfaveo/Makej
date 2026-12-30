@@ -1,0 +1,51 @@
+entity: Tenant
+elements:
+  - type: SectionHeader
+    title:
+      text: Identification
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+        - type: Field
+          property: IdentificationNumber
+      - - type: Field
+          property: Code
+        - type: Field
+          property: VatIdentificationNumber
+  - type: Field
+    property: Logo
+  - type: SectionHeader
+    title:
+      text: Address
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Street
+        - type: Field
+          property: PostalCode
+      - - type: Field
+          property: City
+        - type: Field
+          property: Country
+  - type: SectionHeader
+    title:
+      text: Defaults
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: DefaultLanguage
+      - - type: Field
+          property: DefaultCurrency
+  - type: SectionHeader
+    title:
+      text: Administration
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Active
+      - []
+  - type: Text
+    content: '(item, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx) ? string.Format(App.Translations.UiDeleteTenantBlocked, TenantAdmin.WhyNotDelete(db, item) ?? "") : ""'
+    visible: (item, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx) && TenantAdmin.WhyNotDelete(db, item) != null
+    style: Quoted

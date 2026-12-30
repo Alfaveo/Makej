@@ -1,0 +1,27 @@
+id: 144a687a-2abf-4f07-97a1-1a15c18dae8f
+displayName: Company relation
+displayNamePlural: Company relations
+display: (item) => item.Name
+attributes:
+  - id: 4f5ba1d3-5f29-4646-8193-ee4174cde951
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: e4c2fdb2-6dd7-4376-8ed5-a432cc48602e
+    code: CUSTOMER
+    Name:
+      text: Customer
+  - id: aa77da51-f4ba-4ab9-ae5f-3fc2497d1526
+    code: SUPPLIER
+    Name:
+      text: Supplier
+  - id: fbe3c1f1-7f66-449b-bd8e-8ebc0c873b09
+    code: PARTNER
+    Name:
+      text: Partner
+  - id: d4bcc4b6-f549-4007-8277-de51a02fcd28
+    code: OWN
+    Name:
+      text: Own company

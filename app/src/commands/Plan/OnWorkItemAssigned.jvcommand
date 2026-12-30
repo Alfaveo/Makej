@@ -1,0 +1,18 @@
+title:
+  text: On task assigned
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var w = model.Entity;
+      if (w == null || w.Assignee == null) return;
+      w.AssignedAt = DateTime.Now;
+      db.SaveChanges();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

@@ -1,0 +1,33 @@
+id: e23884f0-29d0-4e5d-9e21-af552d7d3637
+displayName: Persona Type
+displayNamePlural: Persona Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: bb70fba4-a71b-4436-be21-07f6d0d8e9fc
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: cd32ca52-bed5-4a82-a8bd-1309f213ebc1
+    name: Short
+    defaultLabel:
+      text: Short name
+    stringKind: Plain
+entries:
+  - id: 046015da-d85c-4e44-a8d2-1735b38f4746
+    code: INTERNAL
+    Name:
+      text: Internal
+    Short: Int
+  - id: 2aff2b6e-4d66-4bf1-b9bf-9931498703c9
+    code: CUSTOMERS
+    Name:
+      text: Customers
+    Short: Cust
+  - id: 2f00ac05-f9f1-4823-9e98-89d0049e942e
+    code: CONTRACTORS
+    Name:
+      text: Contractors
+    Short: Cont

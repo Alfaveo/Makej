@@ -1,0 +1,27 @@
+title:
+  text: On project message created
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var projectMessage = model.Entity;
+
+      if (DataImport.IsImported(projectMessage.Id)) return;
+
+      Intake.OnMessageCreated(db, projectMessage);
+
+      if (projectMessage.Type == MessageType.CUSTOMER && projectMessage.Case != null && projectMessage.Case.Owner != null && projectMessage.Case.Owner.Account != null)
+      {
+
+          var mailer = Util.SmtpMailer.OrWarn(Scope.TenantOf(db, projectMessage.Case), "New customer message on " + projectMessage.Case.Number);
+          var template = AppTemplates.MasterTemplate.Render(AppTemplates.Helpdesk.TicketCustomerReplied.Render(projectMessage.Case));
+          mailer?.SendHtmlEmail(projectMessage.Case.Owner.Account.Email, $"{CustomerComms.Subject(projectMessage.Case)} - new message from customer", template);
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: CaseMessage

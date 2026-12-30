@@ -1,0 +1,30 @@
+title:
+  text: Change promised date
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Scope.CanView(db, ctx, model.Case) && (DbHelper.CanEditProject(db, ctx, model.Case) || Access.IsManager(db, ctx))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      PromisedDates.Change(db, ctx, model.Case, model.Date, model.Reason);
+      return new CommandResult(true, $"{model.Case.Name}: promised date {(model.Date.HasValue ? Lang.Date(false, model.Date.Value) : "–")}.");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Date
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Promised date
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

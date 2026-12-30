@@ -1,0 +1,246 @@
+address: standalone/setup-wizard
+wide: true
+accessCondition: (m, db, ctx) => SetupWizard.CanOpen(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Initial setup with AI
+    subtitle:
+      text: Set up your company profile, modules and team defaults in three quick steps.
+  - type: PageView
+    name: Setup wizard tenant
+    entity: Tenant
+    value: (m, db, ctx) => SetupWizard.CurrentTenant(db, ctx)
+    elements:
+      - type: Stack
+        align: Center
+        padding: Lg
+        elements:
+          - type: Box
+            width: 880px
+            gap: Lg
+            elements:
+              - type: HtmlBox
+                htmlContent: (tenant, db, ctx) => SetupWizard.StepsHtml(tenant)
+                stylesheet: |-
+                  .sw-steps { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0; }
+                  .sw-step { display: flex; align-items: center; gap: 8px; color: #5b6475; font-size: 14px; }
+                  .sw-dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; border: 2px solid #d5dae1; }
+                  .sw-current { color: #2a1c17; font-weight: 700; }
+                  .sw-current .sw-dot { background: #2a1c17; border-color: #2a1c17; color: #ffffff; box-shadow: 0 0 0 4px #f35b0b33; }
+                  .sw-done .sw-dot { background: #f35b0b; border-color: #f35b0b; color: #ffffff; }
+                  .sw-line { width: 56px; height: 2px; background: #d5dae1; }
+                  .sw-line-done { background: #f35b0b; }
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Lg
+                padding: Xl
+                gap: Md
+                visible: (tenant, db, ctx) => SetupWizard.IsStep(tenant, 1)
+                elements:
+                  - type: Text
+                    style: Heading2
+                    content:
+                      text: 1. Company details
+                  - type: Text
+                    content:
+                      text: Enter your registration number (company ID) and load official company details from ARES, or fill them in manually.
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    align: End
+                    wrap: true
+                    elements:
+                      - type: Field
+                        property: IdentificationNumber
+                        width: 240px
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ValidateAndSubmit
+                        style: Normal
+                        icon: Search
+                        completion: Stay
+                        label:
+                          text: Load from ARES
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: ares
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: Name
+                        - type: Field
+                          property: VatIdentificationNumber
+                        - type: Field
+                          property: DefaultCurrency
+                      - - type: Field
+                          property: Street
+                        - type: Field
+                          property: City
+                        - type: Field
+                          property: PostalCode
+                        - type: Field
+                          property: Country
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    elements:
+                      - type: Button
+                        action: Submit
+                        style: Normal
+                        icon: Save
+                        label:
+                          text: Save
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ValidateAndSubmit
+                        style: Primary
+                        completion: Stay
+                        label:
+                          text: Continue to AI setup →
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: step2
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Lg
+                padding: Xl
+                gap: Md
+                visible: (tenant, db, ctx) => SetupWizard.IsStep(tenant, 2)
+                elements:
+                  - type: Text
+                    style: Heading2
+                    content:
+                      text: 2. Describe your team and work for AI
+                  - type: Text
+                    content:
+                      text: In 2–4 sentences, describe your team, whether you manage client projects, helpdesk tickets, billable hours, or regular team meetings.
+                  - type: Field
+                    property: SetupNotes
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    wrap: true
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ExecuteWithoutValidation
+                        style: Normal
+                        completion: Stay
+                        label:
+                          text: ← Back
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: step1
+                      - type: Button
+                        action: Submit
+                        style: Normal
+                        icon: Save
+                        label:
+                          text: Save
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ValidateAndSubmit
+                        style: Primary
+                        icon: Magic
+                        completion: Stay
+                        label:
+                          text: Propose setup with AI
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: ai
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ExecuteWithoutValidation
+                        style: Link
+                        completion: Stay
+                        label:
+                          text: Skip AI and review manually
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: step3
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Lg
+                padding: Xl
+                gap: Md
+                visible: (tenant, db, ctx) => SetupWizard.IsStep(tenant, 3)
+                elements:
+                  - type: Text
+                    style: Heading2
+                    content:
+                      text: 3. Review modules and finish
+                  - type: HtmlBox
+                    htmlContent: (tenant, db, ctx) => SetupWizard.AiSummaryHtml(tenant)
+                    stylesheet: |-
+                      .sw-ai-box { background: #fff1e8; border-left: 4px solid #f35b0b; border-radius: 10px; padding: 16px 20px; color: #2a1c17; }
+                      .sw-ai-title { font-weight: 700; margin-bottom: 8px; }
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Field
+                          property: ModulePlan
+                        - type: Field
+                          property: ModuleTime
+                        - type: Field
+                          property: ModuleHelpdesk
+                        - type: Field
+                          property: ModuleBilling
+                      - - type: Field
+                          property: ModuleMeetings
+                        - type: Field
+                          property: ModuleReports
+                        - type: Field
+                          property: DefaultWeeklyHours
+                        - type: Field
+                          property: OverloadPercent
+                  - type: HtmlBox
+                    htmlContent: (tenant, db, ctx) => SetupWizard.GuidesHtml()
+                    stylesheet: |-
+                      .sw-guides { margin-top: 8px; }
+                      .sw-guides-title { font-weight: 700; font-size: 14px; color: #2a1c17; margin-bottom: 10px; }
+                      .sw-guides-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+                      .sw-guide-card { display: block; padding: 12px 14px; border: 1px solid #ebe1da; border-radius: 10px; text-decoration: none; color: #2a1c17; background: #fcf8f5; }
+                      .sw-guide-card:hover { border-color: #f35b0b; background: #fff1e8; }
+                      .sw-guide-card b { display: block; font-size: 14px; margin-bottom: 4px; }
+                      .sw-guide-card span { display: block; font-size: 12.5px; color: #5b6475; line-height: 1.4; }
+                  - type: Box
+                    direction: Horizontal
+                    gap: Sm
+                    wrap: true
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ExecuteWithoutValidation
+                        style: Normal
+                        completion: Stay
+                        label:
+                          text: ← Back
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: step2
+                      - type: Button
+                        action: Submit
+                        style: Normal
+                        icon: Save
+                        label:
+                          text: Save
+                      - type: Button
+                        action: ExecuteCommand
+                        command: SetupWizardAction
+                        invokeMode: ValidateAndSubmit
+                        style: Primary
+                        icon: CheckCircle
+                        label:
+                          text: Finish setup and open Makej.ai
+                        parameters:
+                          Tenant: (tenant, db, ctx) => tenant
+                          Action: finish

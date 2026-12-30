@@ -1,0 +1,122 @@
+id: 7af08528-746f-4096-b126-e0cc2ba7ba57
+displayName:
+  text: Process
+displayNamePlural:
+  text: Processes
+display: (item) => item.Name
+icon: Cogs
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) && Scope.CanView(db, ctx, item)
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - id: 4fc2b12a-d37b-43ef-acd3-dc9685ab87c2
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 546118df-b03d-4d9d-834d-748902b18558
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 4509557f-5e90-4d18-9cff-e783e8dd5773
+    type: String
+    name: Description
+    stringKind: Multiline
+    defaultLabel:
+      text: Description
+  - id: 292eb7ae-b7b1-41cc-820c-baeea89d6ca3
+    type: Bool
+    name: IsTemplate
+    default: (e, db, ctx) => e.BasedOn == null
+    defaultLabel:
+      text: Template
+  - id: 6b6a27e4-3fe4-46cf-8b1d-56dcc6f6732d
+    type: Bool
+    name: Testing
+    default: "(e, db, ctx) => e.BasedOn != null ? e.BasedOn.Testing : !e.ProjectManagement"
+    defaultLabel:
+      text: Testing
+  - id: 5a592fda-207c-41a0-b421-d1f227dbc9d1
+    type: Decimal
+    name: LimitBeforeApprovalHours
+    default: 2
+    defaultLabel:
+      text: Hours before approval
+  - id: 183ff27f-3d9e-422e-ac66-9302e09221b1
+    type: Decimal
+    name: LimitOverEstimatePercent
+    default: 20
+    defaultLabel:
+      text: Tolerance over estimate (%)
+  - id: db571251-b607-444f-9044-23bcd80c08b0
+    type: Bool
+    name: DeadlineRequired
+    defaultLabel:
+      text: Deadline required
+  - id: c70ec9bf-d67d-441d-a45a-50f2e609b00a
+    type: Bool
+    name: ProjectManagement
+    defaultLabel:
+      text: Project management (gates, milestones, risks)
+  - id: af21673a-3092-4661-88a0-595f02331eee
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: 9c8bfea3-c463-4852-8047-846c4a773470
+    type: Bool
+    name: CustomerVisible
+    default: true
+    defaultLabel:
+      text: Visible to the customer
+references:
+  - id: 52b22f9a-39cb-421c-9529-7217bcc5bbe6
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 892c5b01-fe7c-4213-aeef-75f8798ce436
+    type: DirectNullable
+    name: BasedOn
+    entity: CaseProcess
+    defaultLabel:
+      text: Based on template
+  - id: f2c7d490-59b5-40f8-813a-8e51d3fadf2d
+    type: Codebook
+    name: EstimateMode
+    codebook: EstimateMode
+    defaultCodebookEntry: HOURS
+    defaultLabel:
+      text: Estimate
+  - id: dd82188d-42bc-4360-9826-aa68c168a0c8
+    type: Codebook
+    name: TaskEstimate
+    codebook: TaskEstimateMode
+    defaultCodebookEntry: ALL
+    defaultLabel:
+      text: Task estimate
+  - id: bcc5c989-282b-4cb1-9f1c-a4b25afc2a82
+    type: Codebook
+    name: DefaultBilling
+    codebook: ProjectBilling
+    defaultCodebookEntry: ESTIMATE
+    defaultLabel:
+      text: Billing
+  - id: c955c148-cee7-470d-8a3d-6ba5a54539a4
+    type: Codebook
+    name: DefaultApproval
+    codebook: FinancialApproval
+    defaultCodebookEntry: CUSTOMER
+    defaultLabel:
+      text: Approval
+  - id: ba3cdbd0-7d4f-482b-b788-b72f18962784
+    type: EntityComposition
+    name: Gates
+    entity: ProcessGate
+    complementary: Process
+    defaultLabel:
+      text: Default gates

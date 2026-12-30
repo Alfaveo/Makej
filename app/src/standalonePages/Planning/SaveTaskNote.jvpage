@@ -1,0 +1,17 @@
+command: SaveTaskNote
+accessCondition: (model, db, ctx) => model.Task == null || PersonalNotes.CanWriteOn(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Text
+    label: ""
+    height: 160px
+modalWindowSize: Small

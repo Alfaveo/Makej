@@ -1,0 +1,17 @@
+title:
+  text: Send again
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity) && ApprovalAgain.Shows(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, ApprovalAgain.Send(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

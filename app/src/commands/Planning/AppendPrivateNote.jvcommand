@@ -1,0 +1,29 @@
+title:
+  text: Private note
+resultType: Any
+executeCondition: (model, db, ctx) => (model.Task != null && Scope.CanView(db, ctx, model.Task) && PersonalNotes.CanWriteOn(db, ctx, model.Task)) || (model.Task == null && model.Case != null && Scope.CanView(db, ctx, model.Case) && PersonalNotes.CanWrite(db, ctx, model.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Task != null) PersonalNotes.AppendOn(db, ctx, model.Task, model.Text);
+      else PersonalNotes.Append(db, ctx, model.Case, model.Text);
+      return new CommandResult(true, "Note added.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Note (only you see it)
+  references:
+    - type: DirectNullable
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

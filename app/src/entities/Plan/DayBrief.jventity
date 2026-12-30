@@ -1,0 +1,98 @@
+id: 764bffda-9171-46a0-aea4-6c28886bc490
+displayName:
+  text: Day brief
+displayNamePlural:
+  text: Day briefs
+display: (item) => item.Day.ToString("d. M. yyyy")
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: aaac3f24-fba7-4bcd-8f6f-2f9e217304fa
+    type: DateTime
+    name: Day
+    dateTimeKind: DateOnly
+    defaultLabel:
+      text: Day
+  - id: 994045cf-f4a5-4d9e-bcb6-3021654b762f
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: Brief
+  - id: 02fc5888-e6d5-40b2-a944-ddc4b24d2e63
+    type: String
+    name: Facts
+    stringKind: Multiline
+    defaultLabel:
+      text: Facts sent to the AI
+  - id: 04f34010-d145-4194-ba25-d450596e1ede
+    type: String
+    name: Sources
+    stringKind: Multiline
+    defaultLabel:
+      text: Sources (task codes)
+  - id: efab073a-e253-45e5-adbd-ab32a61835d9
+    type: String
+    name: Language
+    defaultLabel:
+      text: Language
+  - id: 9b8113b6-0edc-4941-a52d-c2d6503f99b7
+    type: String
+    name: State
+    defaultLabel:
+      text: State
+  - id: f0b7aba3-4659-4e4b-a8ee-0d089dcd4397
+    type: String
+    name: Message
+    stringKind: Multiline
+    defaultLabel:
+      text: Message
+  - id: 9666738a-abaf-482a-beec-367573ed966b
+    type: DateTime
+    name: QueuedAt
+    nullable: true
+    defaultLabel:
+      text: Requested
+  - id: 7c7e452c-e316-4d0a-a665-d8b673a47725
+    type: DateTime
+    name: GeneratedAt
+    nullable: true
+    defaultLabel:
+      text: Generated
+  - id: ad7891e2-ff6d-4533-9bf0-a61b98aa2015
+    type: String
+    name: Kind
+    defaultLabel:
+      text: Kind (empty = My day, LEAD = the company for management)
+  - id: 225b0409-9097-42cb-b5c0-7b4e013cf3ae
+    type: Bool
+    name: Closed
+    default: false
+    defaultLabel:
+      text: Closed on My day
+references:
+  - id: 2489350d-8df0-4de0-ac65-0af4b2ebecdc
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Person
+    entity: Employee
+  - id: 24a80940-38d0-4b41-b444-a1b36389ff63
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 2ee20a1b-133d-4de6-974e-6043e63b8aae
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog
+indexes:
+  - members:
+      - Employee
+      - Day

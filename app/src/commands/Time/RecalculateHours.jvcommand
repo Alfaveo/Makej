@@ -1,0 +1,26 @@
+title:
+  text: Recalculate hours
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      if (DataImport.IsImported(activity.Id)) return;
+
+      if (activity.ActivityStatus != ActivityStatus.START)
+      {
+          var totalHoursOnProject = db.ActivitySet.Where(x => x.Case == activity.Case && x.ActivityStatus != ActivityStatus.START).Sum(x => x.Hours);
+          activity.Case.ActualHours = totalHoursOnProject;
+
+          WorkItemInbox.AfterActivity(db, activity.Case, DateTime.Now);
+
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

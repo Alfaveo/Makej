@@ -1,0 +1,115 @@
+id: 4da0401c-dd7d-408e-a0f8-9d0f888ba718
+displayName: Permission
+displayNamePlural: Permissions
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 05982610-9eb3-4a52-ac9c-a133eb72e853
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: f97bef27-b039-4092-9446-466d9f47a87c
+    code: TenantManage
+    Name:
+      text: Tenant Manage
+  - id: 0897d696-82af-473b-bb54-0d4ffb7bc3ab
+    code: MembersManage
+    Name:
+      text: Members Manage
+  - id: 6d9fdcf0-03b3-4900-90bd-b3b1eff3238c
+    code: IntegrationsManage
+    Name:
+      text: Integrations Manage
+  - id: 75ff0b94-0ed8-4ef4-88e6-936d55ba8630
+    code: ConfigImport
+    Name:
+      text: Config Import
+  - id: 469aa011-1798-41d3-87aa-eb3deffb64fd
+    code: InvoiceIssue
+    Name:
+      text: Invoice Issue
+  - id: 6faed0a9-74d9-40f9-8daf-bfd41ae7979d
+    code: InvoiceCancel
+    Name:
+      text: Invoice Cancel
+  - id: 0a697731-19c6-4712-acdf-90091621464e
+    code: OrderConfirm
+    Name:
+      text: Order Confirm
+  - id: 7fb37e9d-2aef-4162-bcc8-7723e4f2d00c
+    code: OrderCancel
+    Name:
+      text: Order Cancel
+  - id: 55c61cb4-df3d-414c-b355-b837733ec765
+    code: OfferSend
+    Name:
+      text: Offer Send
+  - id: 07f9d0c6-6105-4fe6-bed6-e5fd0938a0a2
+    code: ErpExport
+    Name:
+      text: Erp Export
+  - id: ebfcf661-92d6-4d6a-8862-2af4d72a6866
+    code: ApiStepConfirm
+    Name:
+      text: Api Step Confirm
+  - id: deb56b37-5bb4-4cc3-b1d4-926372f1a8d6
+    code: EstimateApprove
+    Name:
+      text: Estimate Approve
+  - id: 25661a35-9051-4f29-90f6-f5b121432ffb
+    code: ProjectClose
+    Name:
+      text: Project Close
+  - id: bd8b5a5f-0c84-425e-8aa8-b0227ae01765
+    code: PricesView
+    Name:
+      text: Prices View
+  - id: f9e054cd-562d-4ce9-9c90-3f270e9f8a41
+    code: CostsView
+    Name:
+      text: Costs View
+  - id: 310260af-c7e2-479b-a989-3e7f70231660
+    code: SecretsView
+    Name:
+      text: Secrets View
+  - id: de687088-8f2e-4f80-b037-3de8b1eb2009
+    code: ReportsView
+    Name:
+      text: Reports View
+  - id: 66e2dfb3-7262-4d5c-a360-3f80e6962f63
+    code: ProductionPlan
+    Name:
+      text: Production Plan
+  - id: 96b1812e-4214-4744-a7f8-503adf909fe8
+    code: OperationRun
+    Name:
+      text: Operation Run
+  - id: b354c0ab-801f-4c8b-af0f-fdb4bdcb6bbc
+    code: DeviationApprove
+    Name:
+      text: Deviation Approve
+  - id: 7abf75f5-a4f7-4df8-8b6c-41e18087ec52
+    code: ModulesManage
+    Name:
+      text: Modules Manage
+  - id: 1a3eb2db-1a8c-45a8-b026-54cc8f5adb96
+    code: ProcessManage
+    Name:
+      text: Process Manage
+  - id: b77f99bd-a6f7-4d1b-9648-55d242ee4a29
+    code: PortfolioView
+    Name:
+      text: Portfolio View
+  - id: 26b8996d-4db1-409f-b981-51199d88f887
+    code: CapacityView
+    Name:
+      text: Capacity View
+  - id: 6e2146d4-1bf9-4786-8cf5-3fd9a86842fa
+    code: GatePass
+    Name:
+      text: Gate Pass
+  - id: 964be859-c5a3-4f05-87fb-083a31df3ad4
+    code: PlanWrite
+    Name:
+      text: Plan Write

@@ -1,0 +1,31 @@
+entity: Attachment
+entityPage: Detail
+address: attachment-detail
+elements:
+  - type: PageHeader
+    title: (attachment, db, ctx) => attachment.Name
+    subtitle: (attachment, db, ctx) => ProjectsUi.AttachmentSubtitle(attachment)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Attachment list
+        label:
+          text: List
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Attachment
+        sharedView: Attachment view
+      - type: Stack
+        elements:
+          - type: Stack
+            elements:
+              - type: DocumentViewer
+                documentAttribute: File
+                height: 50vh
+accessCondition: (attachment, db, ctx) => Attachments.CanView(db, ctx, attachment)
+modalWindowSize: Medium

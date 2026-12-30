@@ -1,0 +1,21 @@
+title:
+  text: Add the note
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return TaskLinks.AddNote(db, model.Token, model.Note);
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: String
+      name: Note
+      stringKind: Multiline
+      defaultLabel:
+        text: Note

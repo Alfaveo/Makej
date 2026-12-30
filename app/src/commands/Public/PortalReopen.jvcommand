@@ -1,0 +1,36 @@
+title:
+  text: Reopen
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerComms.PortalReopen(db, model.Project, model.Token, model.Message, model.Name, model.Email));
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: String
+      name: Message
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Message
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Your name
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Your e-mail
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

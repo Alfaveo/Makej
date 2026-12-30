@@ -1,0 +1,25 @@
+title:
+  text: Confirm time logs
+resultType: Any
+executeCondition: (model, db, ctx) => Access.CanWrite(db, ctx) && (model.WorkItem == null || WorkItemInbox.CanAct(db, ctx, model.WorkItem))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MorningOverview.Forget(ctx);
+      return new CommandResult(true, MonthClose.Confirm(db, ctx, model.WorkItem, model.Month));
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month
+  references:
+    - type: DirectNullable
+      name: WorkItem
+      entity: WorkItem
+      defaultLabel:
+        text: Item

@@ -1,0 +1,24 @@
+command: SetTaskProgress
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || PersonalTasks.CanSetProgress(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title:
+      text: "% done"
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Progress
+    label: ""
+    rightAddon: "%"
+    validators:
+      - message:
+          text: A number from 0 to 100.
+        severity: Error
+        when: (model, db, ctx) => model.Progress >= 0 && model.Progress <= 100

@@ -1,0 +1,93 @@
+id: c5d1a84e-92c0-440f-8db3-7ca5dc9ffaf4
+displayName:
+  text: Invoice Item
+displayNamePlural:
+  text: Invoice Items
+display: (item) => item.Name
+icon: FileSpreadsheet
+updateCondition: (item, db, ctx) => Access.IsManager(db, ctx) || (item.Invoice.EmployeeGet != null && item.Invoice.EmployeeGet.Account == ctx.User)
+inherits:
+  - TimeStamp
+  - VAT
+attributes:
+  - type: String
+    id: 96abaecb-66e9-4cf4-92ea-280c6e7cf13e
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: ac25475c-f8ea-487b-aaec-3cb1ea994aa0
+    name: Count
+    defaultLabel:
+      text: Count
+  - type: Decimal
+    id: d166e2f4-4d47-4188-93a3-ca8356913f93
+    name: UnitAmount
+    defaultLabel:
+      text: Unit Amount
+  - type: Decimal
+    id: 615d4e31-3b54-40f5-bd8c-72d85ad59b74
+    name: Discount
+    defaultLabel:
+      text: Discount
+references:
+  - type: Direct
+    id: 7851f23f-ac2a-40eb-83c2-be936e14617d
+    name: Invoice
+    entity: Invoice
+    defaultLabel:
+      text: Invoice
+  - type: Codebook
+    id: 2bdd160b-ccfd-43d7-8a04-bbfcccbd66ad
+    name: Currency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Currency
+  - type: DirectNullable
+    id: dff15ccd-56ef-42dd-9b20-7a656505764d
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - type: Codebook
+    id: f772472a-6681-43cf-b1f2-239b1631eb93
+    name: InvoiceUnit
+    codebook: InvoiceUnit
+    defaultCodebookEntry: HOUR
+    defaultLabel:
+      text: Invoice unit
+  - type: Codebook
+    id: 0b48a441-6edb-45bd-9cb5-8e2da53d9d2c
+    name: TaxCategory
+    codebook: TaxCategory
+    defaultCodebookEntry: STANDARD_RATE_21
+    defaultLabel:
+      text: Tax category
+  - type: Codebook
+    id: 2cad2819-e720-45c3-8fbd-096352fada7d
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: CZ_VAT_STANDARD
+    defaultLabel:
+      text: Tax type
+businessEvents:
+  - command: OnItemChangeUpdateInvoice
+    triggers:
+      - type: EntityPropertyUpdated
+        property: InvoiceUnit
+      - type: EntityPropertyUpdated
+        property: Count
+      - type: EntityPropertyUpdated
+        property: UnitAmount
+      - type: EntityPropertyUpdated
+        property: Discount
+      - type: EntityPropertyUpdated
+        property: TotalAmountWithoutVAT
+      - type: EntityPropertyUpdated
+        property: TotalAmountWithVAT
+      - type: EntityPropertyUpdated
+        property: TotalVAT
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

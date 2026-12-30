@@ -1,0 +1,47 @@
+entity: Company
+elements:
+  - type: Stack
+    elements:
+      - type: DataGrid
+        displayMode: Compact
+        dataSource: (company, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, company)
+        entity: Product
+        columns:
+          - type: Entity
+            name: Application
+            label:
+              text: Product
+            value: (item, model, db, ctx) => item
+            display: (item, model, db, ctx) => item.Name
+            detailPage: Product detail
+          - type: Text
+            name: AppStatus
+            label:
+              text: App Status
+            value: (application, model, db, ctx) => application.AppStatus.Name
+          - type: Entity
+            name: Owner
+            label:
+              text: Owner
+            value: (application, model, db, ctx) => application.Owner
+            display: (application, model, db, ctx) => application.Owner.Name
+            detailPage: Employee detail
+        highlights:
+          - name:
+              text: Product is prod
+            shading: Success
+            when: (application, model, db, ctx) => application.AppStatus == AppStatus.ACTIVE
+          - name:
+              text: Product is test
+            shading: Danger
+            when: (application, model, db, ctx) => application.AppStatus == AppStatus.CLOSED
+          - name:
+              text: Product is mvp
+            shading: Primary
+            when: (application, model, db, ctx) => application.AppStatus == AppStatus.NEW
+        filtersView:
+          elements:
+            - type: Stack
+        density: Comfortable
+        editMode: FocusToEdit
+        pageSize: 50

@@ -1,0 +1,32 @@
+command: SendSupplierMessage
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: Message to supplier
+    subtitle: "(m, db, ctx) => FormsUi.MessageSubtitle(FormsUi.Seen(db, ctx, m.Case), m.FromTask ? FormsUi.Seen(db, ctx, m.Task) : null)"
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: Field
+    property: Task
+    visible: (m, db, ctx) => !m.FromTask || m.Task == null
+    options: |-
+      (m, db, ctx) => FormsUi.Seen(db, ctx, m.Case) == null ? db.WorkItemSet.Where(w => false)
+          : db.WorkItemSet.Where(w => w.Case.Id == m.Case.Id && w.Kind == WorkItemKind.WORK).OrderBy(w => w.Code)
+  - type: Field
+    property: To
+    tooltip:
+      text: Contacts of the suppliers and of the companies the project's tasks wait for.
+    options: (m, db, ctx) => FormsUi.SupplierContacts(db, ctx, m.Case)
+  - type: Field
+    property: Subject
+    value: '(m, db, ctx) => m.Task != null ? FormsUi.Task(m.Task) : ""'
+  - type: Field
+    property: Body
+    defaultRows: 8
+accessCondition: (model, db, ctx) => (model.Case == null || Scope.CanView(db, ctx, model.Case)) && (model.Task == null || Scope.CanView(db, ctx, model.Task)) && (model.To == null || Scope.CanViewContact(db, ctx, model.To))

@@ -1,0 +1,23 @@
+command: IngestSchedule
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title:
+      text: Update the plan from a document
+    subtitle: '(model, db, ctx) => FormsUi.Seen(db, ctx, model.Case) == null ? "" : FormsUi.Seen(db, ctx, model.Case).Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Propose changes
+        icon: InboxIn
+  - type: Field
+    property: File
+  - type: Field
+    property: Text
+    defaultRows: 4
+  - type: Text
+    content:
+      text: The AI reads the document in the background and proposes changes of the plan; the review of the changes opens at once. Nothing changes until you accept a proposal.
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

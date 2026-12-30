@@ -1,0 +1,31 @@
+title:
+  text: Gate passed
+resultType: Any
+executeCondition: (model, db, ctx) => model.Milestone != null && Access.Can(ctx, db, Permission.GatePass) && Scope.CanView(db, ctx, model.Milestone.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var m = model.Milestone;
+      if (m.CancelledAt != null) throw new BusinessException($"{m.Code} {m.Name} is cancelled: restore it first.");
+      if (model.WithReservation) Gates.OpenWithReservation(db, ctx, m, model.Reason);
+      else Gates.Pass(db, ctx, m);
+      return new CommandResult(true, $"{m.Code} {m.Name}: {(model.WithReservation ? "opened with a reservation" : "passed")}.");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: WithReservation
+      defaultLabel:
+        text: Open with reservation (items still open)
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reservation (required with a reservation)
+  references:
+    - type: Direct
+      name: Milestone
+      defaultLabel:
+        text: Milestone
+      entity: Milestone

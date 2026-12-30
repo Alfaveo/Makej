@@ -1,0 +1,187 @@
+address: time-month-close
+accessCondition: (model, db, ctx) => MonthClose.ShowPage(db, ctx)
+model:
+  attributes:
+    - type: DateTime
+      name: Month
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Month (any day of it; empty = the month to close)
+elements:
+  - type: PageHeader
+    title:
+      text: Month close
+    subtitle: (model, db, ctx) => MonthClose.Subtitle(db, ctx, model.Month)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: UnlockTimeMonth
+        openTarget: Modal
+        label:
+          text: Unlock the month
+        icon: Edit
+        visible: (model, db, ctx) => MonthClose.CanUnlock(db, ctx, model.Month)
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: GenerateMonthStatements
+        label:
+          text: Generate the statements of the month
+        icon: Magic
+        confirmationQuestion:
+          text: Generate the contractor statements of this locked month now and send them to the people's invoicing apps? What is on a statement already is not generated again.
+        visible: (model, db, ctx) => MonthClose.CanGenerate(db, ctx, model.Month)
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: RaiseTimeMonthItems
+        label:
+          text: Raise the items now (test)
+        icon: InboxIn
+        visible: (model, db, ctx) => MonthClose.CanRaise(db, ctx, model.Month)
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: ConfirmTimeMonth
+        label:
+          text: Confirm my time logs
+        icon: CheckCircle
+        visible: (model, db, ctx) => MonthClose.CanConfirm(db, ctx, model.Month) && Access.IsManager(db, ctx)
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+      - type: Button
+        action: ExecuteCommand
+        command: ConfirmTimeMonth
+        style: Primary
+        label:
+          text: Confirm my time logs
+        icon: CheckCircle
+        visible: (model, db, ctx) => MonthClose.CanConfirm(db, ctx, model.Month) && !Access.IsManager(db, ctx)
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+      - type: Button
+        action: OpenPage
+        page: LockTimeMonth
+        openTarget: Modal
+        style: Primary
+        label:
+          text: Lock the month
+        icon: Lock
+        visible: (model, db, ctx) => MonthClose.CanLock(db, ctx, model.Month)
+        parameters:
+          Month: (model, db, ctx) => MonthClose.MonthOf(db, ctx, model.Month)
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Md
+        elements:
+          - type: Field
+            property: Month
+          - type: Text
+            content: (model, db, ctx) => MonthClose.StateText(db, ctx, model.Month)
+            style: Important
+            visible: (model, db, ctx) => MonthClose.IsLocked(db, ctx, model.Month)
+          - type: Text
+            content: (model, db, ctx) => MonthClose.StateText(db, ctx, model.Month)
+            style: Quoted
+            visible: (model, db, ctx) => !MonthClose.IsLocked(db, ctx, model.Month)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Time logs of the month by person
+              - type: DataGrid
+                pageSize: 15
+                entity: Employee
+                displayMode: Compact
+                clientEvaluation: true
+                dataSource: (model, db, ctx) => MonthClose.People(db, ctx, db.EmployeeSet, model.Month).ToList().AsQueryable()
+                defaultSortColumn: Person
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 1
+                  visibleLastColumns: 1
+                columns:
+                  - type: Entity
+                    name: Person
+                    label:
+                      text: Person
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => row.Name
+                    detailPage: Employee detail
+                  - type: Long
+                    name: Logs
+                    label:
+                      text: Time logs
+                    value: (row, model, db, ctx) => MonthClose.LogsOf(db, ctx, row, model.Month)
+                  - type: Decimal
+                    name: Hours
+                    label:
+                      text: Hours
+                    value: (row, model, db, ctx) => MonthClose.HoursOf(db, ctx, row, model.Month)
+                    display: (row, model, db, ctx) => MonthClose.H(MonthClose.HoursOf(db, ctx, row, model.Month))
+                    summaryType: Sum
+                    summaryDisplay: (value) => MonthClose.H(value)
+                  - type: Text
+                    name: Confirmation
+                    label:
+                      text: Confirmation
+                    value: (row, model, db, ctx) => MonthClose.ConfirmationText(db, ctx, row, model.Month)
+                highlights:
+                  - name:
+                      text: Not confirmed
+                    shading: Warning
+                    when: (row, model, db, ctx) => MonthClose.NotConfirmed(db, ctx, row, model.Month)
+                    columns:
+                      - Confirmation
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: History of the lock
+              - type: DataGrid
+                pageSize: 15
+                entity: TimeMonthEvent
+                displayMode: Compact
+                clientEvaluation: true
+                dataSource: (model, db, ctx) => MonthClose.Events(db, ctx, db.TimeMonthEventSet, model.Month).ToList().AsQueryable()
+                defaultSortColumn: At
+                defaultSortDirection: Desc
+                columns:
+                  - type: Text
+                    name: At
+                    label:
+                      text: When
+                    value: (row, model, db, ctx) => Lang.Date(row.At) + row.At.ToString(" H:mm")
+                    customSort: (row, model, db, ctx) => row.At
+                  - type: Text
+                    name: What
+                    label:
+                      text: What
+                    value: (row, model, db, ctx) => MonthClose.EventText(row)
+                  - type: Text
+                    name: By
+                    label:
+                      text: Who
+                    value: (row, model, db, ctx) => row.By
+                  - type: Text
+                    name: Reason
+                    label:
+                      text: Reason
+                    value: (row, model, db, ctx) => row.Reason

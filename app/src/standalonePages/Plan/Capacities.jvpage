@@ -1,0 +1,276 @@
+address: capacities
+wide: true
+accessCondition: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From week
+    - type: DateTime
+      name: PastFrom
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Plan x actual from
+    - type: DateTime
+      name: PastTo
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To
+  references:
+    - type: DirectNullable
+      name: Project
+      entity: Case
+      options: (model, db, ctx) => Portfolio.Cases(db, ctx)
+      defaultLabel:
+        text: Project
+elements:
+  - type: PageHeader
+    title:
+      text: Capacities
+    subtitle: '(model, db, ctx) => LoadUi.RangeText(model.From ?? DateTime.Today) + (model.Project == null ? "" : " · " + model.Project.Name)'
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Vacation list
+        label:
+          text: Vacations
+        icon: IslandTropical
+        visible: (model, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Employee list
+        label:
+          text: People
+        icon: AddressBook
+        visible: (model, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager)
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Capacities
+        label:
+          text: ◀ 4 weeks back
+        parameters:
+          From: (model, db, ctx) => LoadUi.WindowStart(model.From ?? DateTime.Today).AddDays(-28)
+          Project: (model, db, ctx) => model.Project
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Capacities
+        label:
+          text: This week
+        parameters:
+          Project: (model, db, ctx) => model.Project
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Capacities
+        label:
+          text: 4 weeks forward ▶
+        parameters:
+          From: (model, db, ctx) => LoadUi.WindowStart(model.From ?? DateTime.Today).AddDays(28)
+          Project: (model, db, ctx) => model.Project
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: RecalculateLoad
+        invokeMode: ExecuteWithoutValidation
+        visible: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+        label:
+          text: Recalculate load
+        icon: History
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+          - - type: Field
+              property: Project
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Capacities
+            icon: Analytics
+            elements:
+              - type: HtmlBox
+                htmlContent: (model, db, ctx) => LoadUi.CapacitiesHtml(db, ctx, LoadUi.Visible(db, ctx, model.Project), model.From ?? DateTime.Today)
+                stylesheet: (model, db, ctx) => LoadUi.Css
+          - label:
+              text: People x days
+            icon: CalendarAlt
+            elements:
+              - type: Text
+                content:
+                  text: Two weeks from the chosen day, all people of the company (the project filter does not apply).
+              - type: HtmlBox
+                htmlContent: (model, db, ctx) => LoadUi.PeopleDaysHtml(db, ctx, model.From ?? DateTime.Today)
+                stylesheet: (model, db, ctx) => LoadUi.Css
+          - label:
+              text: Plan x actual
+            icon: AlarmClock
+            visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: PastFrom
+                  - - type: Field
+                      property: PastTo
+              - type: Text
+                style: Quoted
+                visible: (model, db, ctx) => !PlanActual.SeesAll(db, ctx)
+                content:
+                  text: Plan x actual compares the time of the whole company; it is shown only to those who see all its records (owner, administrator, read-only with the Manager claim). Your own time is in Time and statements › My Activities.
+              - type: Text
+                visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                content:
+                  text: "How it is counted: the plan of past days is not stored (the load is computed from today on), so it is today's plan laid over the period - the estimate of each task (done ones included) spread evenly over its working days from its start to its due date, on its current assignee; a project without tasks: its estimate between its planned start and finish, on its owner. Shifted dates, changed estimates and reassignments are not replayed. Logged = time logged in the period (not running). Of it on planned work = time logged on a day on a task or project that was planned for the person that day. The project filter above applies."
+              - type: Text
+                style: Important
+                visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                content: (model, db, ctx) => PlanActual.Summary(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)))
+              - type: PageView
+                visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Plan x actual by person
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Employee
+                    clientEvaluation: true
+                    visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                    dataSource: (model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).PeopleRows.AsQueryable()
+                    defaultSortColumn: Plan
+                    defaultSortDirection: Desc
+                    highlights:
+                      - name:
+                          text: Difference of 2 h and 25 % of the plan or more
+                        when: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Big
+                        shading: Warning
+                        columns:
+                          - Difference
+                          - Percent
+                    columns:
+                      - type: Entity
+                        name: Person
+                        label:
+                          text: Person
+                        value: (row, model, db, ctx) => row
+                        display: (row, model, db, ctx) => row.Name
+                        detailPage: Employee detail
+                      - type: Text
+                        name: Discipline
+                        label:
+                          text: Discipline
+                        value: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Name'
+                      - type: Decimal
+                        name: Plan
+                        label:
+                          text: Plan (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Plan
+                        display: (row, model, db, ctx) => PlanActual.H(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Plan)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Actual
+                        label:
+                          text: Logged (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Actual
+                        display: (row, model, db, ctx) => PlanActual.H(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Actual)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: OnPlanned
+                        label:
+                          text: Of it on planned work (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).OnPlanned
+                        display: (row, model, db, ctx) => PlanActual.H(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).OnPlanned)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Difference
+                        label:
+                          text: Difference (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Difference
+                        display: (row, model, db, ctx) => EstimateReport.SignedH(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Difference)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Percent
+                        label:
+                          text: Logged / plan (%)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Percent
+                        display: (row, model, db, ctx) => PlanActual.Pct(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row))
+              - type: PageView
+                visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Plan x actual by project
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Case
+                    clientEvaluation: true
+                    visible: (model, db, ctx) => PlanActual.SeesAll(db, ctx)
+                    dataSource: (model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).CaseRows.AsQueryable()
+                    defaultSortColumn: Plan
+                    defaultSortDirection: Desc
+                    highlights:
+                      - name:
+                          text: Difference of 2 h and 25 % of the plan or more
+                        when: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Big
+                        shading: Warning
+                        columns:
+                          - Difference
+                          - Percent
+                    columns:
+                      - type: Entity
+                        name: Project
+                        label:
+                          text: Project
+                        value: (row, model, db, ctx) => row
+                        display: (row, model, db, ctx) => row.Name
+                        detailPage: Case detail
+                      - type: Text
+                        name: Owner
+                        label:
+                          text: Owner
+                        value: '(row, model, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+                      - type: Decimal
+                        name: Plan
+                        label:
+                          text: Plan (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Plan
+                        display: (row, model, db, ctx) => PlanActual.H(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Plan)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Actual
+                        label:
+                          text: Logged (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Actual
+                        display: (row, model, db, ctx) => PlanActual.H(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Actual)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Difference
+                        label:
+                          text: Difference (h)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Difference
+                        display: (row, model, db, ctx) => EstimateReport.SignedH(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Difference)
+                        summaryType: Sum
+                        summaryDisplay: (value) => PlanActual.H(value)
+                      - type: Decimal
+                        name: Percent
+                        label:
+                          text: Logged / plan (%)
+                        value: (row, model, db, ctx) => PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row).Percent
+                        display: (row, model, db, ctx) => PlanActual.Pct(PlanActual.For(db, ctx, model.PastFrom, model.PastTo, LoadUi.Visible(db, ctx, model.Project)).Of(row))

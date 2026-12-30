@@ -1,0 +1,19 @@
+command: NewActivityFromCase
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entity != null && Scope.CanView(db, ctx, model.Entity) && (model.Task == null || (model.Task.Case != null && model.Task.Case.Id == model.Entity.Id))
+elements:
+  - type: PageHeader
+    title:
+      text: Start the timer?
+    subtitle: '(model, db, ctx) => (model.Entity == null ? "" : model.Entity.Name) + (model.Task == null ? "" : " · " + ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim())'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Start
+        icon: AlarmClock
+  - type: Text
+    style: Quoted
+    visible: (model, db, ctx) => MyDayAlfa.IsRunning(db, ctx)
+    content: '(model, db, ctx) => "Stops what runs now: " + MyDayAlfa.RunningText(db, ctx)'

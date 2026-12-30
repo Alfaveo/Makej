@@ -1,0 +1,18 @@
+title:
+  text: Download PDF
+resultType: Any
+executeCondition: (model, db, ctx) => model.Document != null && Scope.CanView(db, ctx, model.Document) && Access.Can(ctx, db, Permission.PlanWrite)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = StatusShare.MakePdf(db, model.Document);
+      return new CommandResult(true, text);
+  }
+model:
+  references:
+    - type: Direct
+      name: Document
+      defaultLabel:
+        text: Document
+      entity: CaseDocument

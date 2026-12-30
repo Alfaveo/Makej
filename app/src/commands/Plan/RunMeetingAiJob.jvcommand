@@ -1,0 +1,10 @@
+title:
+  text: Run the meetings' queued AI jobs
+resultType: None
+mode: AsyncRead
+code: |-
+  (model, db, ctx) =>
+  {
+
+      MeetingJobs.Drain(db);
+  }

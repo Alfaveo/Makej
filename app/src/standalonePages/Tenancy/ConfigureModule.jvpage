@@ -1,0 +1,850 @@
+command: ConfigureModule
+address: standalone/module
+modalWindowSize: Large
+accessCondition: (model, db, ctx) => model.Tenant != null && Scope.IsCurrentTenant(db, ctx, model.Tenant) && ModulesUi.CanOpen(db, ctx, model.Code)
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => ModulesUi.Title(model.Code)
+    subtitle: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.Name'
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        command: ConfigureModule
+        invokeMode: Validate
+        style: Primary
+        icon: Save
+        label:
+          text: Save
+        visible: (model, db, ctx) => ModulesUi.HasForm(model.Code) && ModulesUi.CanEditAny(db, ctx, model.Code)
+        parameters:
+          Enabled: (model, db, ctx) => ModulesUi.IsOn(model.Tenant, model.Code)
+  - type: PageContent
+    elements:
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        align: Center
+        wrap: true
+        elements:
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.LevelOf(db, ctx, model.Tenant, model.Code) == "On"
+            elements:
+              - type: Box
+                surface: Success
+                border: true
+                radius: Lg
+                padding:
+                  vertical: Xs
+                  horizontal: Md
+                elements:
+                  - type: Text
+                    style: Important
+                    content: (model, db, ctx) => "● " + ModulesUi.LevelLabel(model.Code, "On")
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.LevelOf(db, ctx, model.Tenant, model.Code) == "Missing"
+            elements:
+              - type: Box
+                surface: Warning
+                border: true
+                radius: Lg
+                padding:
+                  vertical: Xs
+                  horizontal: Md
+                elements:
+                  - type: Text
+                    style: Important
+                    content:
+                      text: ● Needs setup
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.LevelOf(db, ctx, model.Tenant, model.Code) == "Off"
+            elements:
+              - type: Box
+                surface: Surface
+                border: true
+                radius: Lg
+                padding:
+                  vertical: Xs
+                  horizontal: Md
+                elements:
+                  - type: Text
+                    style: Important
+                    content: (model, db, ctx) => "○ " + ModulesUi.LevelLabel(model.Code, ModulesUi.Off)
+          - type: Button
+            action: ExecuteCommand
+            command: ConfigureModule
+            invokeMode: Validate
+            style: Success
+            label:
+              text: Switch on
+            visible: (model, db, ctx) => ModulesUi.IsSwitchable(model.Code) && ModulesUi.CanSwitch(db, ctx) && !ModulesUi.IsOn(model.Tenant, model.Code)
+            parameters:
+              Enabled: true
+          - type: Button
+            action: ExecuteCommand
+            command: ConfigureModule
+            invokeMode: Validate
+            style: Danger
+            label:
+              text: Switch off
+            confirmationQuestion:
+              text: Switch the module off? Its settings stay saved.
+            visible: (model, db, ctx) => ModulesUi.IsSwitchable(model.Code) && ModulesUi.CanSwitch(db, ctx) && ModulesUi.IsOn(model.Tenant, model.Code)
+            parameters:
+              Enabled: false
+          - type: Button
+            action: ExecuteCommand
+            command: ConfigureModule
+            invokeMode: Validate
+            style: Success
+            label:
+              text: Switch on
+            visible: (model, db, ctx) => ModulesUi.CanSwitchOnSystem(db, ctx, model.Tenant, model.Code)
+            parameters:
+              Enabled: true
+              SwitchSystem: true
+          - type: Button
+            action: ExecuteCommand
+            command: ConfigureModule
+            invokeMode: Validate
+            style: Danger
+            label:
+              text: Switch off
+            confirmationQuestion:
+              text: Switch the connection off? Nothing goes to the system until you switch it on; the connection stays saved.
+            visible: (model, db, ctx) => ModulesUi.CanSwitchOffSystem(db, ctx, model.Tenant, model.Code)
+            parameters:
+              Enabled: false
+              SwitchSystem: true
+      - type: Text
+        content: (model, db, ctx) => ModulesUi.StateSentence(db, ctx, model.Tenant, model.Code)
+      - type: Box
+        backgroundColor: "#eef0f3"
+        textColor: "#1d2433"
+        radius: Md
+        padding: Md
+        elements:
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Info(model.Code)
+          - type: Text
+            style: Important
+            margin:
+              top: Sm
+            content:
+              text: How to set it up
+            visible: (model, db, ctx) => ModulesUi.Guide(model.Code) != ""
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Step(model.Code, 1)
+            visible: (model, db, ctx) => ModulesUi.Step(model.Code, 1) != ""
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Step(model.Code, 2)
+            visible: (model, db, ctx) => ModulesUi.Step(model.Code, 2) != ""
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Step(model.Code, 3)
+            visible: (model, db, ctx) => ModulesUi.Step(model.Code, 3) != ""
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Step(model.Code, 4)
+            visible: (model, db, ctx) => ModulesUi.Step(model.Code, 4) != ""
+          - type: Text
+            content: (model, db, ctx) => ModulesUi.Step(model.Code, 5)
+            visible: (model, db, ctx) => ModulesUi.Step(model.Code, 5) != ""
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "TIME")
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: TimeMonthClose
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.TimeMonthClose
+              - - null
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "MEETINGS")
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: MeetingFeedback
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => model.Tenant == null || !model.Tenant.MeetingFeedbackOff
+                  tooltip:
+                    text: When a meeting is processed with AI, the AI also writes feedback on how it was run (tab Feedback of the meeting, for who runs it, its project leaders and the managers). Off saves the AI call.
+              - - null
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "HELPDESK")
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: TriageAuto
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => model.Tenant == null || !model.Tenant.TriageAutoOff
+              - - null
+              - - null
+          - type: PageView
+            visible: (model, db, ctx) => Access.IsManager(db, ctx)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: SLA targets
+              - type: Stack
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: SLA target create
+                        openTarget: Modal
+                        label:
+                          text: Add SLA target
+                        icon: Create
+              - type: DataGrid
+                pageSize: 15
+                dataSource: "(model, db, ctx) => Access.IsManager(db, ctx) ? HelpdeskSettings.SlaTargets(db, ctx, db.SlaTargetSet) : db.SlaTargetSet.Where(x => false)"
+                entity: SlaTarget
+                columns:
+                  - type: Entity
+                    name: Level
+                    label:
+                      text: Level
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Level.Name
+                    detailPage: SLA target detail
+                    openTarget: Modal
+                  - type: Decimal
+                    name: Response_h_
+                    label:
+                      text: Response (h)
+                    value: (item, model, db, ctx) => item.ResponseHours
+                  - type: Decimal
+                    name: Resolution_h_
+                    label:
+                      text: Resolution (h)
+                    value: (item, model, db, ctx) => item.ResolutionHours
+                  - type: Decimal
+                    name: AtRisk_h_
+                    label:
+                      text: At risk (h)
+                    value: (item, model, db, ctx) => item.AtRiskHours
+                  - type: Text
+                    name: BusinessHours
+                    label:
+                      text: Business hours
+                    value: "(item, model, db, ctx) => item.BusinessHours ? App.Translations.UiYes : App.Translations.UiNo"
+                  - type: Text
+                    name: Tenant
+                    label:
+                      text: Tenant
+                    value: (item, model, db, ctx) => item.Tenant.Code
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "FLOWERP")
+        elements:
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.CanManageSystems(db, ctx)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Connection
+              - type: Stack
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: Tenant integration create
+                        openTarget: Modal
+                        label:
+                          text: Add connection
+                        icon: Create
+                        parameters:
+                          Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                          Partner: (model, db, ctx) => IntegrationPartner.FLOWERP
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => ModulesUi.Connections(db, ctx, "FLOWERP")
+                    entity: TenantIntegration
+                    columns:
+                      - type: Entity
+                        name: Url
+                        label:
+                          text: Address
+                        value: (item, model, db, ctx) => item
+                        display: "(item, model, db, ctx) => string.IsNullOrEmpty(item.Url) ? item.Partner.Name : item.Url"
+                        detailPage: Tenant integration detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Key
+                        label:
+                          text: Key
+                        value: '(item, model, db, ctx) => item.ApiKey != null && item.ApiKey != "" ? "********" : ""'
+                      - type: Text
+                        name: Enabled
+                        label:
+                          text: Enabled
+                        value: "(item, model, db, ctx) => item.Enabled ? App.Translations.UiYes : App.Translations.UiNo"
+                      - type: Text
+                        name: Note
+                        label:
+                          text: Note
+                        value: (item, model, db, ctx) => item.Note
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - type: SectionHeader
+            title:
+              text: Billing
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Billing
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.On(model.Tenant, TenantModule.Billing)
+              - - type: Field
+                  property: ApprovalStaleDays
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => (long)TenantModules.ApprovalStaleDays(model.Tenant)
+                  rightAddon: (model, db, ctx) => FieldAddon.OfString(FormsUi.Days)
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "PLAN")
+        elements:
+          - type: SectionHeader
+            title:
+              text: Project detail
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ProjectOverview
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => model.Tenant == null || model.Tenant.PlanProjectOverview
+              - - type: Field
+                  property: ProjectCapacities
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => model.Tenant == null || model.Tenant.PlanProjectCapacities
+              - - null
+          - type: SectionHeader
+            title:
+              text: Capacities
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: DefaultWeeklyHours
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.DefaultWeeklyHours(model.Tenant)
+                  rightAddon: h
+              - - type: Field
+                  property: OverloadPercent
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.OverloadPercent(model.Tenant)
+                  rightAddon: "%"
+              - - null
+          - type: SectionHeader
+            title:
+              text: Task sizes
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: SizeHoursS
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.S)
+                  rightAddon: h
+              - - type: Field
+                  property: SizeHoursM
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.M)
+                  rightAddon: h
+              - - type: Field
+                  property: SizeHoursL
+                  enabled: (model, db, ctx) => ModulesUi.CanSwitch(db, ctx)
+                  value: (model, db, ctx) => TenantModules.SizeHours(model.Tenant, TaskSize.L)
+                  rightAddon: h
+          - type: SectionHeader
+            title:
+              text: Daily summary and weekly statuses
+            actions:
+              - type: Button
+                action: ExecuteCommand
+                style: Normal
+                command: SendDailySummaryNow
+                label:
+                  text: Send the daily summary now
+                icon: Envelope
+                visible: (model, db, ctx) => Access.IsManager(db, ctx) && TenantContext.Current(db, ctx) != null && TenantContext.Current(db, ctx).DailySummary && TenancyUi.ShowsExpertSettings(db, ctx)
+                invokeMode: ExecuteWithoutValidation
+              - type: Button
+                action: ExecuteCommand
+                style: Normal
+                command: SendWeeklyStatusNow
+                label:
+                  text: Make the weekly status drafts now
+                icon: BlankFile
+                visible: (model, db, ctx) => Access.IsManager(db, ctx) && TenantContext.Current(db, ctx) != null && TenancyUi.ShowsExpertSettings(db, ctx)
+                invokeMode: ExecuteWithoutValidation
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: DailySummary
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummary
+                  tooltip:
+                    text: Once a day each person gets what changed in their work since the last summary.
+              - - type: Field
+                  property: DailySummaryHour
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  visible: (model, db, ctx) => model.DailySummary
+                  value: "(model, db, ctx) => model.Tenant == null ? (long?)null : model.Tenant.DailySummaryHour"
+              - - null
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: DailySummaryPrivateEmail
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  visible: (model, db, ctx) => model.DailySummary
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummaryPrivateEmail
+                  tooltip:
+                    text: People without a user account get the summary at their private e-mail.
+              - - type: Field
+                  property: DailySummaryTaskLinks
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  visible: (model, db, ctx) => model.DailySummary
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummaryTaskLinks
+                  tooltip:
+                    text: Each task in the summary gets the links Done and Note that work on the phone without signing in for 30 days.
+              - - null
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: TaskChangeMail
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.TaskChangeMail
+                  tooltip:
+                    text: The assignee gets a mail at once when somebody else moves the due date or assigns the task to them.
+              - - type: Field
+                  property: AutoSendStatus
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.AutoSendStatus
+                  tooltip:
+                    text: A weekly status goes out without review only in projects that have it on in their report settings too.
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "REPORTS")
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: DailyActivity
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.ReportDailyActivity
+                  tooltip:
+                    text: "Every day at 22:30 to the management (Manager, owner or admin of the company): across all customers who worked how long on which project that day, with the project's total, and the activity of the day. Needs the Time module."
+              - - type: Button
+                  action: ExecuteCommand
+                  style: Normal
+                  command: SendCustomerReportNow
+                  label:
+                    text: Send the daily summary now
+                  icon: Envelope
+                  visible: (model, db, ctx) => CustomerReports.CanSendNow(db, ctx)
+                  invokeMode: ExecuteWithoutValidation
+                  completion: Stay
+                  confirmationQuestion:
+                    text: Send the daily time summary of today to the management now?
+                  parameters:
+                    Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                    OpenProjects: false
+              - - null
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: OpenProjects
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: (model, db, ctx) => model.Tenant != null && model.Tenant.ReportOpenProjects
+                  tooltip:
+                    text: 'Monday and Friday at 8:30 to each project owner with "Notifications" ticked: their approved and open projects with hours and dates.'
+              - - type: Button
+                  action: ExecuteCommand
+                  style: Normal
+                  command: SendCustomerReportNow
+                  label:
+                    text: Send the projects report now
+                  icon: Envelope
+                  visible: (model, db, ctx) => CustomerReports.CanSendNow(db, ctx)
+                  invokeMode: ExecuteWithoutValidation
+                  completion: Stay
+                  confirmationQuestion:
+                    text: Send the open projects report to the project owners now?
+                  parameters:
+                    Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                    OpenProjects: true
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "MAIL")
+        elements:
+          - type: Stack
+            direction: Horizontal
+            gap: Sm
+            elements:
+              - type: Button
+                action: ExecuteCommand
+                style: Normal
+                command: TenantMailSendTest
+                label:
+                  text: Send a test mail
+                icon: Envelope
+                visible: (model, db, ctx) => TenantMail.CanEdit(db, ctx)
+                invokeMode: ExecuteWithoutValidation
+                parameters:
+                  Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: Mail Communication list
+                label:
+                  text: Mail communication
+                icon: EnvelopeOpen
+                visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk) && Access.IsManager(db, ctx)
+          - type: Text
+            content: (model, db, ctx) => TenantMail.OverrideInfo()
+            style: Quoted
+          - type: SectionHeader
+            title:
+              text: Sender
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: MailFromName
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.MailFromName'
+              - - type: Field
+                  property: MailFromEmail
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.MailFromEmail'
+              - - null
+          - type: SectionHeader
+            title:
+              text: Outgoing mail server (SMTP)
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: SmtpServer
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.SmtpServer'
+              - - type: Field
+                  property: SmtpPort
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: "(model, db, ctx) => model.Tenant == null ? (long?)null : model.Tenant.SmtpPort"
+              - - type: Field
+                  property: SmtpSecurity
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: "(model, db, ctx) => model.Tenant == null || model.Tenant.SmtpSecurity == null ? SmtpSecurity.AUTO : model.Tenant.SmtpSecurity"
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: SmtpLogin
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  value: '(model, db, ctx) => model.Tenant == null ? "" : model.Tenant.SmtpLogin'
+              - - type: Field
+                  property: SmtpPassword
+                  enabled: (model, db, ctx) => ModulesUi.CanSetUp(db, ctx)
+                  label:
+                    text: SMTP password
+                  tooltip:
+                    text: Saved and never shown again. Leave it empty to keep the saved password.
+              - - null
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "MAIL") && TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk) && Access.IsManager(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Helpdesk mailboxes
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: Mailbox create
+                openTarget: Modal
+                label:
+                  text: Add mailbox
+                icon: Create
+                visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk) && Access.IsManager(db, ctx)
+                parameters:
+                  Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+            description:
+              text: The mailboxes of this company. A mailbox takes mail only for the customers and projects of its company; replies to customers go from the mailbox of the project's company, otherwise through the SMTP above.
+          - type: Stack
+            elements:
+              - type: DataGrid
+                pageSize: 15
+                dataSource: "(model, db, ctx) => TenantMail.CanView(db, ctx) ? TenantMail.Mailboxes(db, ctx, db.MailboxSet) : db.MailboxSet.Where(x => false)"
+                entity: Mailbox
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Name
+                    value: (mailbox, model, db, ctx) => mailbox
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Mailbox detail
+                    openTarget: Modal
+                  - type: Text
+                    name: Company
+                    label:
+                      text: Company
+                    value: (mailbox, model, db, ctx) => mailbox.Tenant.Name
+                  - type: Text
+                    name: MailboxType
+                    label:
+                      text: Mailbox Type
+                    value: (mailbox, model, db, ctx) => mailbox.MailboxType.Name
+                  - type: Text
+                    name: Autoprocessing
+                    label:
+                      text: Autoprocessing
+                    value: "(mailbox, model, db, ctx) => mailbox.Autoprocessing ? App.Translations.UiYes : App.Translations.UiNo"
+                    customSort: (mailbox, model, db, ctx) => mailbox.Autoprocessing
+                  - type: Long
+                    name: TimeIntervalCheckInMinutes
+                    label:
+                      text: Time Interval Check in Minutes
+                    value: (mailbox, model, db, ctx) => mailbox.TimeIntervalCheckInMinutes
+                  - type: Text
+                    name: Email
+                    label:
+                      text: Email
+                    value: (mailbox, model, db, ctx) => mailbox.Email
+                  - type: Text
+                    name: LastChecked
+                    label:
+                      text: Last checked
+                    value: '(mailbox, model, db, ctx) => mailbox.LastCheckedAt.HasValue ? mailbox.LastCheckedAt.Value.ToShortDateString() + " " + mailbox.LastCheckedAt.Value.ToShortTimeString() : ""'
+                    customSort: (mailbox, model, db, ctx) => mailbox.LastCheckedAt
+                  - type: Text
+                    name: LastError
+                    label:
+                      text: Last error
+                    value: (mailbox, model, db, ctx) => mailbox.LastError
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "CLOSEVEO")
+        elements:
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.CanManageSystems(db, ctx)
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Connection
+              - type: Stack
+                elements:
+                  - type: Stack
+                    direction: Horizontal
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: Tenant integration create
+                        openTarget: Modal
+                        label:
+                          text: Add connection
+                        icon: Create
+                        parameters:
+                          Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+                          Partner: (model, db, ctx) => IntegrationPartner.CLOSEVEO
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => ModulesUi.Connections(db, ctx, "CLOSEVEO")
+                    entity: TenantIntegration
+                    columns:
+                      - type: Entity
+                        name: Url
+                        label:
+                          text: Address
+                        value: (item, model, db, ctx) => item
+                        display: "(item, model, db, ctx) => string.IsNullOrEmpty(item.Url) ? item.Partner.Name : item.Url"
+                        detailPage: Tenant integration detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Key
+                        label:
+                          text: Key
+                        value: '(item, model, db, ctx) => item.ApiKey != null && item.ApiKey != "" ? "********" : ""'
+                      - type: Text
+                        name: Enabled
+                        label:
+                          text: Enabled
+                        value: "(item, model, db, ctx) => item.Enabled ? App.Translations.UiYes : App.Translations.UiNo"
+                      - type: Text
+                        name: Note
+                        label:
+                          text: Note
+                        value: (item, model, db, ctx) => item.Note
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "FAKTAPP")
+        elements:
+          - type: SectionHeader
+            title:
+              text: People with FaktApp
+          - type: Stack
+            elements:
+              - type: DataGrid
+                pageSize: 15
+                dataSource: (model, db, ctx) => ModulesUi.FaktAppPeople(db, ctx)
+                entity: Employee
+                columns:
+                  - type: Entity
+                    name: Name
+                    label:
+                      text: Person
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: Employee detail
+                  - type: Text
+                    name: APIURL
+                    label:
+                      text: FaktApp address
+                    value: (item, model, db, ctx) => item.APIURL
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: PageView
+        visible: (model, db, ctx) => ModulesUi.Is(model.Code, "API")
+        elements:
+          - type: Stack
+            direction: Horizontal
+            gap: Sm
+            elements:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: IssueApiToken
+                openTarget: Modal
+                label:
+                  text: Issue API token
+                icon: Magic
+                visible: (model, db, ctx) => Access.Can(ctx, db, Permission.IntegrationsManage)
+                parameters:
+                  Tenant: (model, db, ctx) => TenantContext.Current(db, ctx)
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: API tokens
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => TenancyUi.Tokens(db, ctx, db.ApiTokenSet)
+                    entity: ApiToken
+                    columns:
+                      - type: Entity
+                        name: Name
+                        label:
+                          text: Name
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Name
+                        detailPage: API token detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Prefix
+                        label:
+                          text: Prefix
+                        value: (item, model, db, ctx) => item.Prefix
+                      - type: Text
+                        name: Type
+                        label:
+                          text: Type
+                        value: (item, model, db, ctx) => item.Type.Name
+                      - type: Text
+                        name: Active
+                        label:
+                          text: Active
+                        value: "(item, model, db, ctx) => item.Active ? App.Translations.UiYes : App.Translations.UiNo"
+                      - type: Text
+                        name: LastUsed
+                        label:
+                          text: Last used
+                        value: '(item, model, db, ctx) => item.LastUsedAt.HasValue ? item.LastUsedAt.Value.ToShortDateString() + " " + item.LastUsedAt.Value.ToShortTimeString() : ""'
+                        customSort: (item, model, db, ctx) => item.LastUsedAt
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit
+          - type: PageView
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Set by the instance administrator
+              - type: Stack
+                elements:
+                  - type: Text
+                    content: (model, db, ctx) => TenancyUi.InstanceFeatures()
+                    style: Quoted
+          - type: PageView
+            visible: (model, db, ctx) => ModulesUi.OtherConnections(db, ctx).Any()
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Other connections
+              - type: Stack
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    dataSource: (model, db, ctx) => ModulesUi.OtherConnections(db, ctx)
+                    entity: TenantIntegration
+                    columns:
+                      - type: Entity
+                        name: Partner
+                        label:
+                          text: Partner
+                        value: (item, model, db, ctx) => item
+                        display: (item, model, db, ctx) => item.Partner.Name
+                        detailPage: Tenant integration detail
+                        openTarget: Modal
+                      - type: Text
+                        name: URL
+                        label:
+                          text: URL
+                        value: (item, model, db, ctx) => item.Url
+                      - type: Text
+                        name: RemoteTenant
+                        label:
+                          text: Remote tenant
+                        value: (item, model, db, ctx) => item.RemoteTenantCode
+                      - type: Text
+                        name: Key
+                        label:
+                          text: Key
+                        value: '(item, model, db, ctx) => item.ApiKey != null && item.ApiKey != "" ? "********" : ""'
+                      - type: Text
+                        name: Enabled
+                        label:
+                          text: Enabled
+                        value: "(item, model, db, ctx) => item.Enabled ? App.Translations.UiYes : App.Translations.UiNo"
+                    filtersView:
+                      elements:
+                        - type: Stack
+                    density: Comfortable
+                    editMode: FocusToEdit

@@ -1,0 +1,20 @@
+title:
+  text: Done
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && WorkItems.IsWork(model.Task) && (WorkItems.CanEdit(db, ctx, model.Task) || (Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Task)))
+code: |-
+  (model, db, ctx) =>
+  {
+      var w = model.Task;
+      if (!WorkItems.IsOpen(w)) throw new BusinessException("The task is closed already (done or cancelled).");
+      WorkItems.SetState(db, ctx, w, WorkItemState.DONE, null);
+      MyDayAlfa.MarkSeen(w);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

@@ -1,0 +1,14 @@
+command: RemoveTaskTag
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || model.Tag == null || (PersonalTasks.CanMark(db, ctx, model.Task) && PersonalTasks.IsMine(db, ctx, model.Tag))
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => "Remove the tag " + (model.Tag == null ? "" : model.Tag.Name) + "?"'
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Remove
+        icon: Delete

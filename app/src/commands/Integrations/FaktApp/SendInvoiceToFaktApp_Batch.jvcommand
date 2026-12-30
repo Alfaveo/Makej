@@ -1,0 +1,24 @@
+title:
+  text: Send invoices to FaktApp
+resultType: Any
+executeCondition: (model, db, ctx) => model.Selection == null || model.Selection.All(i => Scope.CanView(db, ctx, i))
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.ErpExport);
+      var invoiceSet = model.Selection.Query();
+
+      foreach (var invoice in invoiceSet.ToList())
+      {
+          PersonalInvoicing.SendToFaktApp(db, invoice);
+          db.SaveChanges();
+      }
+      return new CommandResult(true, "");
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      defaultLabel:
+        text: Selection
+      entity: Invoice

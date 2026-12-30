@@ -1,0 +1,73 @@
+entity: Employee
+elements:
+  - type: Stack
+    elements:
+      - type: Text
+        content: (employee, db, ctx) => DeveloperRate.Describe(db, employee)
+        visible: (employee, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) && (Access.Can(ctx, db, Permission.CostsView) || (employee.Account != null && employee.Account == ctx.User))
+        style: Quoted
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: SectionHeader
+            title:
+              text: My details
+            actions:
+              - type: Button
+                action: Submit
+                style: Primary
+                label:
+                  text: Save
+                icon: Save
+                visible: (employee, db, ctx) => EmployeeRules.CanEdit(db, ctx, employee)
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: ShortName
+                - type: Field
+                  property: PrivateEmail
+                - type: Field
+                  property: Color
+              - - type: Field
+                  property: Discipline
+                  options: (employee, db, ctx) => TasksPage.Disciplines(db, ctx)
+                - type: Field
+                  property: WeeklyHours
+                - type: Field
+                  property: DailyProjectHours
+                - type: Field
+                  property: Account
+              - - type: Field
+                  property: EmployeeType
+                - type: Field
+                  property: StartDate
+                - type: Field
+                  property: EndDate
+          - type: Stack
+            visible: (employee, db, ctx) => employee.EmployeeType == EmployeeType.CONTRACTOR
+            margin:
+              top: Lg
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Billing details
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: ICO
+                  - - type: Field
+                      property: VAT
+                  - - type: Field
+                      property: PayVAT
+              - type: ColumnLayout
+                visible: (employee, db, ctx) => employee.EmployeeType == EmployeeType.CONTRACTOR && TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+                columns:
+                  - - type: Field
+                      property: InvoicingApp
+                  - - type: Field
+                      property: APIURL

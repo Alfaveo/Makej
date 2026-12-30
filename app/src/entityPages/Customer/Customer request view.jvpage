@@ -1,0 +1,60 @@
+entity: Request
+entityPage: Detail
+address: customer-request-view
+accessCondition: (request, db, ctx) => CustomerAccess.CanView(db, ctx, request)
+elements:
+  - type: PageHeader
+    title: (request, db, ctx) => request.Subject
+    subtitle: (request, db, ctx) => request.Number + " · " + CustomerAccess.RequestStateText(request)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Customer requests
+        label:
+          text: Requests
+        icon: ArrowLeft
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Case detail
+        entity: (request, db, ctx) => CustomerAccess.RequestProject(db, ctx, request)
+        label:
+          text: Project
+        icon: ChartBar
+        visible: (request, db, ctx) => CustomerAccess.RequestProject(db, ctx, request) != null
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: CustomerSetRequestPriority
+        openTarget: Modal
+        label:
+          text: Priority
+        icon: Edit
+        visible: (request, db, ctx) => CustomerAccess.CanOrder(db, ctx, request)
+        parameters:
+          Request: (request, db, ctx) => request
+          Priority: (request, db, ctx) => request.CustomerPriority
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Text
+              style: Quoted
+              content: '(request, db, ctx) => "State: " + CustomerAccess.RequestStateText(request)'
+          - - type: Text
+              style: Quoted
+              content: '(request, db, ctx) => "Your priority: " + (request.CustomerPriority == null ? "-" : request.CustomerPriority.Name)'
+          - - type: Text
+              style: Quoted
+              content: '(request, db, ctx) => "Your order: " + (request.CustomerRank.HasValue ? request.CustomerRank.Value.ToString() : "-")'
+          - - type: Text
+              style: Quoted
+              content: '(request, db, ctx) => "Received: " + Lang.Stamp(request.ReceivedAt)'
+      - type: SectionHeader
+        margin:
+          top: Lg
+        title:
+          text: What you wrote
+      - type: Text
+        content: '(request, db, ctx) => string.IsNullOrWhiteSpace(request.Text) ? "No text." : request.Text'

@@ -1,0 +1,55 @@
+entity: LoadCell
+entityPage: Detail
+address: load-cell
+accessCondition: (cell, db, ctx) => Access.Can(ctx, db, Permission.CapacityView) && Scope.CanView(db, ctx, cell)
+elements:
+  - type: PageHeader
+    title: '(cell, db, ctx) => (cell.Discipline != null ? cell.Discipline.Name : cell.Employee != null ? cell.Employee.Name : "") + " – " + Lang.WeekYear((int)cell.IsoWeek, (int)cell.IsoYear)'
+    subtitle: (cell, db, ctx) => string.Format(App.Translations.UiLoadCellHours, cell.Percent.ToString("0"), cell.Hours.ToString("0.#"), cell.Capacity.ToString("0.#")) + " · " + cell.Cases
+  - type: PageContent
+    elements:
+      - type: PageView
+        elements:
+          - type: SectionHeader
+            title:
+              text: Tasks in the week
+          - type: DataGrid
+            pageSize: 15
+            entity: WorkItem
+            clientEvaluation: true
+            dataSource: (cell, db, ctx) => (LoadUi.TasksOf(db, cell)).ToList().AsQueryable()
+            columns:
+              - type: Entity
+                name: Task
+                label:
+                  text: Task
+                value: (row, cell, db, ctx) => row
+                display: (row, cell, db, ctx) => (row.Code + " " + row.Name).Trim()
+                detailPage: Work item detail
+              - type: Text
+                name: CaseName
+                label:
+                  text: Project
+                value: '(row, cell, db, ctx) => row.Case == null ? "" : row.Case.Name'
+              - type: Text
+                name: Owner
+                label:
+                  text: Responsible
+                value: '(row, cell, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+              - type: Decimal
+                name: HoursInWeek
+                label:
+                  text: Hours in the week
+                value: (row, cell, db, ctx) => LoadUi.HoursInWeek(db, row, cell)
+                summaryType: Sum
+              - type: Decimal
+                name: Estimate
+                label:
+                  text: Estimate
+                value: (row, cell, db, ctx) => row.EstimatedHours
+              - type: Text
+                name: Due
+                label:
+                  text: Due
+                value: (row, cell, db, ctx) => Lang.Date(row.DueDate)
+                customSort: (row, cell, db, ctx) => row.DueDate

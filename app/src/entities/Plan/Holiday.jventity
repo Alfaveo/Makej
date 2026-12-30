@@ -1,0 +1,32 @@
+id: 3c1620bc-f734-4603-bdae-360752419b3e
+displayName:
+  text: Holiday
+displayNamePlural:
+  text: Holidays
+display: (item) => item.Name
+icon: CalendarAlt
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+attributes:
+  - id: 9f3e1750-2978-45c2-962a-b03cae67625f
+    type: DateTime
+    name: Date
+    dateTimeKind: DateOnly
+    indexed: true
+    defaultLabel:
+      text: Date
+  - id: 73b6858e-3d36-4db0-9c34-eebfd7f27316
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+references:
+  - id: 5308e53a-3695-417a-9af4-23becbd089a0
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

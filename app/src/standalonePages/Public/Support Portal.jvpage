@@ -1,0 +1,114 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+    - type: String
+      name: Subject
+      stringKind: Plain
+    - type: String
+      name: Message
+      stringKind: RichTextMarkdown
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Your e-mail
+    - type: String
+      name: Reply
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Message
+  references:
+    - type: Codebook
+      name: Kind
+      defaultLabel:
+        text: Kind
+      codebook: RequestKind
+      defaultCodebookEntry: BUG
+    - type: Direct
+      name: Project
+      entity: Case
+      defaultLabel:
+        text: Your request
+address: standalone/support-portal
+elements:
+  - type: PageHeader
+    title: "(model, db, ctx) => PublicPortal.CanOpen(db, model.Token) ? App.Translations.UiSupport : App.Translations.UiSupportPage"
+  - type: PageView
+    visible: (model, db, ctx) => PublicPortal.CanOpen(db, model.Token)
+    elements:
+      - type: Stack
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => PublicPortal.Html(db, model.Token)
+  - type: PageView
+    visible: (model, db, ctx) => PublicPortal.CanOpen(db, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              label:
+                text: "New request: subject"
+              property: Subject
+            - type: Field
+              label:
+                text: Describe the request
+              property: Message
+            - type: Button
+              action: ExecuteCommand
+              style: Primary
+              command: PortalCreateRequest
+              label:
+                text: Send the request
+              parameters:
+                Token: (model, db, ctx) => model.Token
+                Subject: (model, db, ctx) => model.Subject
+                Message: (model, db, ctx) => model.Message
+                Email: (model, db, ctx) => model.Email
+                Kind: '(model, db, ctx) => model.Kind == null ? "" : model.Kind.Code'
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              label:
+                text: Kind
+              property: Kind
+            - type: Field
+              label:
+                text: Your e-mail
+              property: Email
+  - type: PageView
+    visible: (model, db, ctx) => PublicPortal.CanOpen(db, model.Token)
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            label:
+              text: Add a message to
+            property: Project
+            options: (model, db, ctx) => PublicPortal.Projects(db, model.Token, db.CaseSet)
+          - type: Field
+            label:
+              text: Message
+            property: Reply
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: PortalAddMessage
+            label:
+              text: Add the message
+            parameters:
+              Token: (model, db, ctx) => model.Token
+              Project: (model, db, ctx) => model.Project
+              Message: (model, db, ctx) => model.Reply
+              Email: (model, db, ctx) => model.Email
+            invokeMode: ExecuteWithoutValidation
+  - type: PageView
+    visible: (model, db, ctx) => !PublicPortal.CanOpen(db, model.Token)
+    elements:
+      - type: Stack
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => PublicPortal.InvalidHtml()
+publicAddress: support
+publicAccessTechnicalUser: Public
+modalWindowSize: Medium

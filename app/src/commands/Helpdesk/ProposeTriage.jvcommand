@@ -1,0 +1,25 @@
+title:
+  text: Propose triage (AI)
+resultType: Any
+executeCondition: (model, db, ctx) => HelpdeskTriage.CanRequest(db, ctx, model.Case, model.WorkItem) && (model.Case == null || Scope.InCurrentTenant(db, ctx, model.Case)) && (model.WorkItem == null || Scope.InCurrentTenant(db, ctx, model.WorkItem))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = HelpdeskTriage.Request(db, ctx, model.Case, model.WorkItem);
+      db.SaveChanges();
+      HelpdeskTriage.Wake();
+      return new CommandResult(true, text);
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Case
+      defaultLabel:
+        text: Request
+      entity: Case
+    - type: DirectNullable
+      name: WorkItem
+      defaultLabel:
+        text: Unassigned request
+      entity: WorkItem

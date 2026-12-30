@@ -1,0 +1,26 @@
+title:
+  text: Decline
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, PublicPortal.Decline(db, ctx, model.Project, model.Token, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+      stringKind: Plain
+    - type: String
+      name: Reason
+      defaultLabel:
+        text: Reason
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

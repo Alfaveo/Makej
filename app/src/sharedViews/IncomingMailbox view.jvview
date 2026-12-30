@@ -1,0 +1,42 @@
+entity: Mailbox
+elements:
+  - type: Text
+    content: (mailbox, db, ctx) => string.Format(App.Translations.UiMailboxCannotBeRead, mailbox.LastError)
+    visible: (mailbox, db, ctx) => mailbox.LastError != ""
+    style: Important
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+            - type: Field
+              property: Email
+            - type: Field
+              property: Tenant
+              options: (mailbox, db, ctx) => TenantMail.MailboxTenants(db, ctx)
+              tooltip:
+                text: A company's mailbox takes mail only for that company's customers and projects. Empty = shared by every company.
+            - type: Field
+              property: MailboxType
+          - - type: Field
+              label:
+                text: IMAP server
+              tooltip:
+                text: e.g. imap.seznam.cz
+              property: Server
+            - type: Field
+              label:
+                text: SMTP server
+              tooltip:
+                text: e.g. smtp.seznam.cz
+              property: SmtpServer
+            - type: Field
+              property: TimeIntervalCheckInMinutes
+              rightAddon: min
+            - type: Field
+              property: Autoprocessing

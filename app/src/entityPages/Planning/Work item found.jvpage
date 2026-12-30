@@ -1,0 +1,18 @@
+entity: WorkItem
+entityPage: Detail
+address: task-found
+accessCondition: (w, db, ctx) => WorkItemInbox.CanSee(db, ctx, w)
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title: '(w, db, ctx) => w.Kind == WorkItemKind.WORK ? (w.Name ?? "") : (w.Title ?? "")'
+    subtitle: (w, db, ctx) => ProjectsUi.WorkItemFoundSubtitle(w)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Work item detail
+        entity: (w, db, ctx) => w
+        label:
+          text: Open the task
+        icon: ArrowRight

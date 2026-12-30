@@ -1,0 +1,14 @@
+code: |-
+  (model, db, ctx) =>
+  {
+      var m = model.Entity;
+      if (m == null || !m.Active || m.User == null) return;
+      var user = m.User;
+      var e = db.EmployeeSet.FirstOrDefault(x => x.Account == user);
+      PersonalTasks.EnsureFor(db, e, m.Tenant);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: TenantMembership

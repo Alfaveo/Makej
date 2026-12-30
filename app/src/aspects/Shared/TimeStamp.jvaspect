@@ -1,0 +1,29 @@
+displayName: Time Stamp
+displayNamePlural: Time Stamps
+attributes:
+  - type: User
+    id: 4c846f6e-1eeb-49b0-b805-f41e9fc881c8
+    name: CreatedBy
+    defaultLabel:
+      text: Created By
+    default: (stamp, db, ctx) => TenantStamp.OnCreate(stamp, db, ctx)
+  - type: User
+    id: 2ff7672e-4dcd-4ade-9304-86d551d9decb
+    name: ModifiedBy
+    defaultLabel:
+      text: Modified By
+    default: (stamp, db, ctx) => ctx.User
+  - type: DateTime
+    id: 88d12306-8bf2-47a8-b27c-85365b5f79fb
+    name: CreatedDate
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Created Date
+    default: (stamp, db, ctx) => DateTime.Now
+  - type: DateTime
+    id: 8ba8fb61-274b-4cb1-b461-be3d6e402504
+    name: ModifiedDate
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Modified Date
+    default: (stamp, db, ctx) => DateTime.Now

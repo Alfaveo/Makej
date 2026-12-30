@@ -1,0 +1,3101 @@
+entity: Case
+entityPage: Detail
+address: case-detail
+elements:
+  - type: PageView
+    name: Staff part
+    entity: Case
+    value: (project, db, ctx) => CustomerAccess.Staff(db, ctx, project)
+    visible: (project, db, ctx) => !Access.IsCustomer(db, ctx)
+    elements:
+      - type: PageHeader
+        title: (item, db, ctx) => item.Name
+        subtitle: (item, db, ctx) => ProjectsUi.CaseSubtitle(db, ctx, item)
+        toolbar:
+          type: WorkflowToolbar
+        endActions:
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: SendProductApproval
+            openTarget: Modal
+            label:
+              text: Send for product approval
+            icon: PaperPlane
+            visible: (project, db, ctx) => ProductApprovals.CanSend(db, ctx, project)
+            parameters:
+              Project: (project, db, ctx) => project
+          - type: Button
+            action: ExecuteCommand
+            command: SendCaseApproval
+            invokeMode: ValidateAndSubmit
+            completion: Stay
+            style: Normal
+            label:
+              text: Send again
+            icon: PaperPlane
+            visible: (project, db, ctx) => ApprovalAgain.Shows(db, ctx, project)
+            enabled: (project, db, ctx) => ApprovalAgain.WhyNot(db, ctx, project) == ""
+            parameters:
+              Entity: (project, db, ctx) => project
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: RecalculatePlan
+            invokeMode: ExecuteWithoutValidation
+            completion: Stay
+            label:
+              text: Check the project
+            icon: CheckCircle
+            visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+            parameters:
+              Case: (project, db, ctx) => project
+              Check: true
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: IngestSchedule
+            openTarget: Modal
+            label:
+              text: Update the plan from a document
+            icon: Magic
+            visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && TenantModules.On(db, project, TenantModule.Plan) && ProposalWindow.CanDecideIn(db, ctx, project)
+            parameters:
+              Case: (project, db, ctx) => project
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: ChangeCaseProcess
+            openTarget: Modal
+            label: '(project, db, ctx) => ProjectSettings.Shown(db, ctx) ? "Edit process" : string.Format(App.Translations.UiProcessLabel, project.Process == null ? "–" : project.Process.Name)'
+            icon: Cogs
+            visible: (project, db, ctx) => !TenantModules.AssistantOnly(db, project) && CaseProcesses.MayChange(db, ctx, project) && Scope.CanView(db, ctx, project)
+            parameters:
+              Case: (project, db, ctx) => project
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: ChangePromisedDate
+            openTarget: Modal
+            label:
+              text: Promised date
+            icon: CalendarAlt
+            visible: (project, db, ctx) => !TenantModules.AssistantOnly(db, project) && !ProjectSettings.Shown(db, ctx) && (DbHelper.CanEditProject(db, ctx, project) || Access.IsManager(db, ctx)) && (CaseProcesses.ProjectManagement(project) || !MyDayFocus.Simple(db, ctx))
+            parameters:
+              Case: (project, db, ctx) => project
+          - type: Button
+            action: ExecuteCommand
+            style: Normal
+            command: ProposeTriage
+            invokeMode: ExecuteWithoutValidation
+            completion: Stay
+            label:
+              text: Propose triage (AI)
+            icon: Magic
+            visible: (project, db, ctx) => HelpdeskTriage.CanRequest(db, ctx, project, null)
+            parameters:
+              Case: (project, db, ctx) => project
+          - type: Button
+            visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Time)
+            action: ExecuteCommand
+            style: Normal
+            command: NewActivityFromCase
+            label: '(project, db, ctx) => MyDayFocus.Full(db, ctx) ? "Start timer" : "New Activity"'
+            icon: AlarmClock
+            enabled: (project, db, ctx) => DbHelper.CanAddActivity( db,  ctx,  project)
+            parameters:
+              Entity: (model, db, ctx) => model
+          - type: Button
+            action: Submit
+            style: Primary
+            enabled: (project, db, ctx) => Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+      - type: PageContent
+        elements:
+          - type: TabContainer
+            tabs:
+              - label:
+                  text: Overview
+                icon: Analytics
+                visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && TenantModules.ProjectOverview(db, project)
+                elements:
+                  - type: PageView
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                    elements:
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "open")
+                                - type: Text
+                                  content:
+                                    text: open tasks
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "critical")
+                                - type: Text
+                                  content:
+                                    text: without slack
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "handoffs")
+                                - type: Text
+                                  content:
+                                    text: hand-offs in 14 days
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "alerts")
+                                - type: Text
+                                  content:
+                                    text: alerts
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "proposals")
+                                - type: Text
+                                  content:
+                                    text: proposals to decide
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Sm
+                              padding: Md
+                              width: 100%
+                              elements:
+                                - type: Text
+                                  style: Heading2
+                                  content: (project, db, ctx) => CaseUi.Kpi(db, project, "risks")
+                                - type: Text
+                                  content:
+                                    text: open risks
+                  - type: Text
+                    style: Quoted
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && !CaseUi.HasPlan(db, project)
+                    content:
+                      text: The project has no plan yet. Use Update the plan from a document in the header (upload or paste the schedule, the AI proposes milestones and tasks) or add milestones and tasks by hand.
+                  - type: PageView
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Gates and milestones
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: Milestone
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (db.MilestoneSet.Where(m => m.Case.Id == project.Id && m.CancelledAt == null)).ToList().AsQueryable())
+                        visible: (project, db, ctx) => (db.MilestoneSet.Where(m => m.Case.Id == project.Id && m.CancelledAt == null)).Any()
+                        defaultSortColumn: Order
+                        columns:
+                          - type: Entity
+                            name: Milestone
+                            label:
+                              text: Milestone
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+                            detailPage: Milestone detail
+                            openTarget: Modal
+                          - type: Long
+                            name: Order
+                            label:
+                              text: Order
+                            value: (row, project, db, ctx) => row.Order
+                          - type: Text
+                            name: Due
+                            label:
+                              text: Due date
+                            value: (row, project, db, ctx) => Lang.Date(row.DueDate)
+                            customSort: (row, project, db, ctx) => row.DueDate
+                          - type: Text
+                            name: Forecast
+                            label:
+                              text: Estimate
+                            value: (row, project, db, ctx) => Lang.Date(row.Forecast)
+                          - type: Text
+                            name: Slack
+                            label:
+                              text: Slack
+                            value: '(row, project, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.ToString() + " d"'
+                          - type: Text
+                            name: Reached
+                            label:
+                              text: Reached
+                            value: '(row, project, db, ctx) => row.ReachedAt == null ? "" : Lang.Date(row.ReachedAt) + (string.IsNullOrEmpty(row.ReservationNote) ? "" : " with a reservation")'
+                        highlights:
+                          - name:
+                              text: Overdue or without slack
+                            shading: Danger
+                            columns:
+                              - Slack
+                            when: (row, project, db, ctx) => row.ReachedAt == null && row.SlackDays != null && row.SlackDays < 0
+                          - name:
+                              text: Slack up to 3 days
+                            shading: Warning
+                            columns:
+                              - Slack
+                            when: (row, project, db, ctx) => row.ReachedAt == null && row.SlackDays != null && row.SlackDays >= 0 && row.SlackDays <= 3
+                  - type: PageView
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && CaseUi.Alerts(db, project).Any()
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Alerts
+                        description:
+                          text: What the expert found (every morning at 07:00 and on Check the project). Each alert is a decision for a person.
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: WorkItem
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (CaseUi.Alerts(db, project)).ToList().AsQueryable())
+                        visible: (project, db, ctx) => (CaseUi.Alerts(db, project)).Any()
+                        defaultSortColumn: Severity
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        columns:
+                          - type: Entity
+                            name: Alert
+                            label:
+                              text: Alerts
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Title
+                            detailPage: Work item detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Severity
+                            label:
+                              text: Severity
+                            value: '(row, project, db, ctx) => row.Severity == null ? "" : row.Severity.Name'
+                            customSort: "(row, project, db, ctx) => row.Severity == null ? 9 : row.Severity.Rank"
+                          - type: RichText
+                            name: Detail
+                            label:
+                              text: Details
+                            value: (row, project, db, ctx) => WorkItemInbox.BodyMarkdown(row.Body)
+                            maxContentHeight: 6em
+                            sortable: false
+                          - type: Text
+                            name: Who
+                            label:
+                              text: To
+                            value: '(row, project, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                          - type: Action
+                            name: Actions
+                            actions:
+                              - actionType: ExecuteCommand
+                                command: WorkItemDone
+                                label:
+                                  text: Got it
+                                icon: CheckCircle
+                                visible: (row, project, db, ctx) => row.State == WorkItemState.OPEN && WorkItemInbox.CanAct(db, ctx, row)
+                                parameters:
+                                  Entity: (row, project, db, ctx) => row
+                              - actionType: OpenPage
+                                page: WorkItemDismiss
+                                openTarget: Modal
+                                label:
+                                  text: Reject
+                                icon: Delete
+                                visible: (row, project, db, ctx) => row.State == WorkItemState.OPEN && WorkItemInbox.CanAct(db, ctx, row)
+                                parameters:
+                                  Entity: (row, project, db, ctx) => row
+                  - type: PageView
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && !MyDayFocus.Simple(db, ctx)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Hand-offs in 28 days
+                      - type: HtmlBox
+                        htmlContent: (project, db, ctx) => CaseUi.HandoffsHtml(db, project, 28)
+                        stylesheet: (project, db, ctx) => CaseUi.HandoffsCss
+              - label:
+                  text: Detail
+                icon: Edit
+                elements:
+                  - type: PageView
+                    name: AI triage proposal (A2)
+                    entity: TriageProposal
+                    value: (project, db, ctx) => HelpdeskTriage.Of(db, project)
+                    visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Helpdesk) && !Access.IsExternal(db, ctx) && HelpdeskTriage.Of(db, project) != null
+                    sharedView: Triage proposal view
+                  - type: PageView
+                    entity: Case
+                    enabled: (project, db, ctx) => Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                    elements:
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Box
+                              surface: Surface
+                              border: true
+                              radius: Md
+                              padding: Lg
+                              elements:
+                                - type: Field
+                                  property: Name
+                                - type: ColumnLayout
+                                  visible: (project, db, ctx) => MyDayFocus.Full(db, ctx)
+                                  columns:
+                                    - - type: Field
+                                        property: Owner
+                                        enabled: (project, db, ctx) => CaseRules.CanChangeLead(db, ctx, project)
+                                        options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                    - - type: Field
+                                        property: Team
+                                        options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                - type: PageView
+                                  visible: (project, db, ctx) => !MyDayFocus.Full(db, ctx)
+                                  elements:
+                                    - type: ColumnLayout
+                                      columns:
+                                        - - type: Field
+                                            property: Owner
+                                            enabled: (project, db, ctx) => CaseRules.CanChangeLead(db, ctx, project)
+                                            options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                        - - type: Field
+                                            property: Deputy
+                                            enabled: (project, db, ctx) => CaseRules.CanChangeLead(db, ctx, project)
+                                            options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                    - type: Field
+                                      property: Team
+                                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                - type: ColumnLayout
+                                  columns:
+                                    - - type: Field
+                                        property: EstimatedStart
+                                    - - type: Field
+                                        property: EstimatedFinish
+                                        validators:
+                                          - message:
+                                              text: The end cannot be before the start.
+                                            severity: Error
+                                            when: (project, db, ctx) => !project.EstimatedStart.HasValue || !project.EstimatedFinish.HasValue || project.EstimatedFinish.Value.Date >= project.EstimatedStart.Value.Date
+                                - type: PageView
+                                  visible: (project, db, ctx) => ProjectSettings.Shown(db, ctx)
+                                  elements:
+                                    - type: Text
+                                      content: (project, db, ctx) => project.WaitingReason
+                                      visible: (project, db, ctx) => !string.IsNullOrWhiteSpace(project.WaitingReason)
+                                      style: Important
+                                    - type: ColumnLayout
+                                      columns:
+                                        - - type: Field
+                                            property: ProjectSource
+                                            options: (project, db, ctx) => ProjectSettings.Sources(db, ctx, project.ProjectSource)
+                                          - type: Field
+                                            visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                                            property: ProjectBilling
+                                            enabled: false
+                                          - type: Field
+                                            visible: (project, db, ctx) => ProjectSettings.ShowsEstimate(project)
+                                            enabled: (project, db, ctx) => ProjectSettings.EstimateEditable(project)
+                                            label:
+                                              text: Estimated hours
+                                            property: EstimatedHours
+                                            rightAddon: h
+                                        - - type: Field
+                                            property: Process
+                                            enabled: false
+                                          - type: Field
+                                            visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                                            property: FinancialApproval
+                                            enabled: false
+                                          - type: Field
+                                            visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing) && Approval.ShowsContact(project)
+                                            enabled: (project, db, ctx) => Approval.ContactEditable(db, ctx, project)
+                                            label:
+                                              text: Approval contact
+                                            property: ApprovalContact
+                                            options: (project, db, ctx) => Approval.ContactOptions(db, ctx, project)
+                                            value: (project, db, ctx) => Approval.ContactOrDefault(db, ctx, project)
+                                    - type: Field
+                                      label:
+                                        text: Request
+                                      property: OriginalRequest
+                                      height: 120px
+                                    - type: Text
+                                      content: (project, db, ctx) => Approval.WhyNotSendNote(project)
+                                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing) && !Access.IsExternal(db, ctx) && !Approval.NotNeeded(project) && Approval.WhyNotSendNote(project) != ""
+                                      style: Important
+                                - type: Field
+                                  label:
+                                    text: Summary
+                                  property: Summary
+                                  height: 200px
+                                  visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && !MyDayFocus.Full(db, ctx)
+                                  enabled: (project, db, ctx) => CaseRules.CanSetSummary(db, ctx, project)
+                                - type: Field
+                                  property: ReasonRejected
+                                  visible: (project, db, ctx) => project.Status == CaseStatus.REJECTED
+                                - type: PageView
+                                  visible: (project, db, ctx) => MyDayFocus.Full(db, ctx)
+                                  elements:
+                                    - type: SectionHeader
+                                      margin:
+                                        top: Lg
+                                      title:
+                                        text: Shared note
+                                      description:
+                                        text: The team sees it, the customer does not
+                                      actions:
+                                        - type: Button
+                                          action: OpenPage
+                                          style: Link
+                                          page: AddInternalNote
+                                          openTarget: Modal
+                                          label:
+                                            text: Add
+                                          icon: Create
+                                          visible: (project, db, ctx) => TaskPreview.CanAddTeamNote(db, ctx, project)
+                                          parameters:
+                                            Project: (project, db, ctx) => project
+                                    - type: Stack
+                                      gap: Sm
+                                      elements:
+                                        - type: Text
+                                          visible: (project, db, ctx) => !TaskPreview.HasTeamNotes(db, project, null)
+                                          content:
+                                            text: No shared note yet.
+                                        - type: Text
+                                          visible: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 0) != ""
+                                          content: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 0)
+                                        - type: Text
+                                          visible: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 1) != ""
+                                          content: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 1)
+                                        - type: Text
+                                          visible: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 2) != ""
+                                          content: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 2)
+                                        - type: Text
+                                          visible: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 3) != ""
+                                          content: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 3)
+                                        - type: Text
+                                          visible: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 4) != ""
+                                          content: (project, db, ctx) => TaskPreview.TeamNoteLine(db, project, null, 4)
+                                    - type: SectionHeader
+                                      margin:
+                                        top: Lg
+                                      title:
+                                        text: Private note
+                                      description:
+                                        text: Only you see it
+                                      actions:
+                                        - type: Button
+                                          action: OpenPage
+                                          style: Link
+                                          page: AppendPrivateNote
+                                          openTarget: Modal
+                                          label:
+                                            text: Add
+                                          icon: Create
+                                          visible: (project, db, ctx) => PersonalNotes.CanWrite(db, ctx, project)
+                                          parameters:
+                                            Case: (project, db, ctx) => project
+                                    - type: Text
+                                      content: '(project, db, ctx) => PersonalNotes.Text(db, ctx, project) == "" ? "No private note yet." : PersonalNotes.Text(db, ctx, project)'
+                          - - type: Box
+                              visible: (project, db, ctx) => MyDayFocus.Full(db, ctx)
+                              surface: Surface
+                              border: true
+                              radius: Md
+                              padding: Lg
+                              elements:
+                                - type: PageView
+                                  entity: Case
+                                  visible: (project, db, ctx) => ProjectSettings.Shown(db, ctx) && TenantModules.On(db, project, TenantModule.Billing) && ProjectSettings.ByCustomer(project.FinancialApproval) && !Access.IsExternal(db, ctx)
+                                  enabled: (project, db, ctx) => (project.Status == CaseStatus.NEW || project.Status == CaseStatus.SENT) && Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                                  elements:
+                                    - type: Field
+                                      label:
+                                        text: Business summary
+                                      property: BusinessSummary
+                                      height: 160px
+                                - type: Field
+                                  label:
+                                    text: Summary
+                                  property: Summary
+                                  height: 200px
+                                  enabled: (project, db, ctx) => CaseRules.CanSetSummary(db, ctx, project)
+                                  margin:
+                                    bottom: Lg
+                                - type: Stack
+                                  direction: Horizontal
+                                  gap: Sm
+                                  align: Center
+                                  visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project)
+                                  elements:
+                                    - type: Text
+                                      content: (project, db, ctx) => AssistantMemory.LivingDocSubtitle(db, project)
+                                    - type: Button
+                                      action: OpenPage
+                                      style: Link
+                                      page: CaseDocument detail
+                                      entity: (project, db, ctx) => AssistantMemory.LivingDocument(db, project)
+                                      label:
+                                        text: Edit / AI refine
+                                      icon: Edit
+                                - type: Stack
+                                  visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project)
+                                  elements:
+                                    - type: HtmlBox
+                                      htmlContent: (project, db, ctx) => AssistantMemory.LivingDocHtml(db, project)
+                                      stylesheet: (project, db, ctx) => AssistantMemory.LivingDocCss(db, project) + " html{height:560px;overflow-y:auto}"
+                                - type: Stack
+                                  gap: Sm
+                                  visible: (project, db, ctx) => !AssistantMemory.HasLivingDocument(db, project)
+                                  elements:
+                                    - type: Text
+                                      content:
+                                        text: No shared document yet. It keeps what was agreed and how the project goes.
+                                    - type: Button
+                                      action: ExecuteCommand
+                                      style: Primary
+                                      command: CreateLivingDocument
+                                      invokeMode: ExecuteWithoutValidation
+                                      label:
+                                        text: Create shared document
+                                      icon: BlankFile
+                                      visible: (project, db, ctx) => Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                                      parameters:
+                                        Case: (project, db, ctx) => project
+                            - type: PageView
+                              visible: (project, db, ctx) => TenantModules.AssistantOnly(db, project)
+                              elements:
+                                - type: SectionHeader
+                                  title:
+                                    text: Shared project document
+                                  description: (project, db, ctx) => AssistantMemory.LivingDocSubtitle(db, project)
+                                  actions:
+                                    - type: Button
+                                      action: ExecuteCommand
+                                      style: Primary
+                                      command: CreateLivingDocument
+                                      invokeMode: ExecuteWithoutValidation
+                                      label:
+                                        text: Create shared document
+                                      icon: BlankFile
+                                      visible: (project, db, ctx) => !AssistantMemory.HasLivingDocument(db, project) && Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                                      parameters:
+                                        Case: (project, db, ctx) => project
+                                    - type: Button
+                                      action: OpenPage
+                                      style: Normal
+                                      page: CaseDocument detail
+                                      entity: (project, db, ctx) => AssistantMemory.LivingDocument(db, project)
+                                      label:
+                                        text: Edit / AI refine
+                                      icon: Edit
+                                      visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project)
+                                    - type: Button
+                                      action: OpenPage
+                                      style: Primary
+                                      page: SendCaseDocument
+                                      openTarget: Modal
+                                      label:
+                                        text: Send to working group
+                                      icon: PaperPlane
+                                      visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project) && DocumentMail.CanSend(db, ctx, AssistantMemory.LivingDocument(db, project))
+                                      parameters:
+                                        Document: (project, db, ctx) => AssistantMemory.LivingDocument(db, project)
+                                        Subject: (project, db, ctx) => DocumentMail.DefaultSubject(db, AssistantMemory.LivingDocument(db, project))
+                                        ToEmails: (project, db, ctx) => DocumentMail.DefaultTo(db, ctx, AssistantMemory.LivingDocument(db, project)).Emails
+                                        Text: (project, db, ctx) => DocumentMail.DefaultText(db, ctx, AssistantMemory.LivingDocument(db, project))
+                                - type: Box
+                                  surface: Surface
+                                  border: true
+                                  radius: Md
+                                  padding: Lg
+                                  visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project)
+                                  elements:
+                                    - type: HtmlBox
+                                      htmlContent: (project, db, ctx) => AssistantMemory.LivingDocHtml(db, project)
+                                      stylesheet: (project, db, ctx) => AssistantMemory.LivingDocCss(db, project)
+                                - type: SectionHeader
+                                  title:
+                                    text: My private notes
+                                  description:
+                                    text: Only you see them. The AI uses them when preparing your next briefing.
+                                  actions:
+                                    - type: Button
+                                      action: OpenPage
+                                      style: Normal
+                                      page: SaveMyNote
+                                      openTarget: Modal
+                                      label:
+                                        text: Edit
+                                      icon: Edit
+                                      visible: (project, db, ctx) => PersonalNotes.CanWrite(db, ctx, project)
+                                      parameters:
+                                        Case: (project, db, ctx) => project
+                                        Text: (project, db, ctx) => PersonalNotes.Text(db, ctx, project)
+                                - type: Box
+                                  surface: Surface
+                                  border: true
+                                  radius: Md
+                                  padding: Md
+                                  visible: (project, db, ctx) => PersonalNotes.CanWrite(db, ctx, project)
+                                  elements:
+                                    - type: Text
+                                      visible: (project, db, ctx) => PersonalNotes.Text(db, ctx, project) == ""
+                                      content:
+                                        text: No private notes yet. Add doubts, coffee-talk context or points to check with your team.
+                                    - type: Stack
+                                      gap: Xs
+                                      visible: (project, db, ctx) => PersonalNotes.Text(db, ctx, project) != ""
+                                      elements:
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 0) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 0)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 1) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 1)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 2) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 2)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 3) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 3)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 4) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 4)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 5) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 5)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 6) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 6)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 7) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 7)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 8) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 8)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 9) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 9)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 10) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 10)
+                                        - type: Text
+                                          visible: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 11) != ""
+                                          content: (project, db, ctx) => PersonalNotes.NoteLine(db, ctx, project, 11)
+                            - type: PageView
+                              visible: (project, db, ctx) => MyDayFocus.Simple(db, ctx) && PersonalNotes.CanWrite(db, ctx, project)
+                              elements:
+                                - type: SectionHeader
+                                  title:
+                                    text: My notes
+                                  description:
+                                    text: Only you see them.
+                                  actions:
+                                    - type: Button
+                                      action: OpenPage
+                                      style: Normal
+                                      page: SaveMyNote
+                                      openTarget: Modal
+                                      label:
+                                        text: Edit
+                                      icon: Edit
+                                      parameters:
+                                        Case: (project, db, ctx) => project
+                                        Text: (project, db, ctx) => PersonalNotes.Text(db, ctx, project)
+                                - type: Text
+                                  content: '(project, db, ctx) => PersonalNotes.Text(db, ctx, project) == "" ? "No notes yet." : PersonalNotes.Text(db, ctx, project)'
+                  - type: PageView
+                    visible: (project, db, ctx) => ProjectSettings.Shown(db, ctx) && ProductApprovals.Of(db, ctx, project).Any()
+                    elements:
+                      - type: SectionHeader
+                        margin:
+                          top: Lg
+                        title:
+                          text: Product approvals
+                      - type: DataGrid
+                        entity: ProductApproval
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => ProductApprovals.Of(db, ctx, project))
+                        columns:
+                          - type: Text
+                            name: Line
+                            label:
+                              text: Product approval
+                            value: (row, model, db, ctx) => ProductApprovals.Line(row)
+                            sortable: false
+                  - type: PageView
+                    entity: Case
+                    visible: (project, db, ctx) => !CaseProcesses.ProjectManagement(project) && MyDayFocus.Simple(db, ctx)
+                    enabled: (project, db, ctx) => Scope.CanView(db, ctx, project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                    elements:
+                      - type: ColumnLayout
+                        columns:
+                          - - type: Field
+                              label:
+                                text: Internal (the team)
+                              property: Summary
+                              height: 300px
+                          - - type: Field
+                              label:
+                                text: Shared (customer, working group)
+                              property: BusinessSummary
+                              height: 300px
+                  - type: PageView
+                    visible: (project, db, ctx) => TenantModules.AssistantOnly(db, project) && MeetingScript.OpenDecisions(db, project).Count > 0
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Open points
+                      - type: DataGrid
+                        entity: Proposal
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => MeetingScript.OpenDecisions(db, project).AsQueryable())
+                        columns:
+                          - type: Entity
+                            name: Point
+                            label:
+                              text: Point
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Title
+                            detailPage: Proposal detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (row, project, db, ctx) => row.Kind.Name
+                          - type: Text
+                            name: Meeting
+                            label:
+                              text: Meeting
+                            value: '(row, project, db, ctx) => row.Meeting == null ? "" : row.Meeting.Name'
+                  - type: PageView
+                    visible: (project, db, ctx) => TenantModules.AssistantOnly(db, project) && db.ProposalSet.Any(p => p.Case.Id == project.Id && p.State == ProposalState.ACCEPTED && p.Kind == ProposalKind.DECISION)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Decision log
+                      - type: DataGrid
+                        entity: Proposal
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.ProposalSet.Where(p => p.Case.Id == project.Id && p.State == ProposalState.ACCEPTED && p.Kind == ProposalKind.DECISION).ToList().AsQueryable())
+                        defaultSortColumn: When
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Text
+                            name: When
+                            label:
+                              text: Date
+                            value: (row, project, db, ctx) => Lang.Date(row.DecidedAt)
+                            customSort: (row, project, db, ctx) => row.DecidedAt
+                          - type: Entity
+                            name: Decision
+                            label:
+                              text: Decision
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Title
+                            detailPage: Proposal detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Who
+                            label:
+                              text: Confirmed by
+                            value: (row, project, db, ctx) => row.DecidedBy
+                          - type: Text
+                            name: Meeting
+                            label:
+                              text: Meeting
+                            value: '(row, project, db, ctx) => row.Meeting == null ? "" : row.Meeting.Name'
+                  - type: PageView
+                    visible: (project, db, ctx) => !CaseProcesses.ProjectManagement(project) && MyDayFocus.Simple(db, ctx) && MeetingScript.OpenDecisions(db, project).Count > 0
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Open points
+                        description:
+                          text: Decisions and risks from the meetings waiting for a decision.
+                      - type: DataGrid
+                        entity: Proposal
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => MeetingScript.OpenDecisions(db, project).AsQueryable())
+                        columns:
+                          - type: Entity
+                            name: Point
+                            label:
+                              text: Point
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Title
+                            detailPage: Proposal detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (row, project, db, ctx) => row.Kind.Name
+                          - type: Text
+                            name: Meeting
+                            label:
+                              text: Meeting
+                            value: '(row, project, db, ctx) => row.Meeting == null ? "" : row.Meeting.Name'
+                      - type: SectionHeader
+                        title:
+                          text: Decisions
+                      - type: DataGrid
+                        entity: Proposal
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.ProposalSet.Where(p => p.Case.Id == project.Id && p.State == ProposalState.ACCEPTED && p.Kind == ProposalKind.DECISION).ToList().AsQueryable())
+                        defaultSortColumn: When
+                        defaultSortDirection: Desc
+                        columns:
+                          - type: Text
+                            name: When
+                            label:
+                              text: When
+                            value: (row, project, db, ctx) => Lang.Date(row.DecidedAt)
+                            customSort: (row, project, db, ctx) => row.DecidedAt
+                          - type: Entity
+                            name: Decision
+                            label:
+                              text: Decision
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Title
+                            detailPage: Proposal detail
+                            openTarget: Modal
+                          - type: Text
+                            name: Meeting
+                            label:
+                              text: Meeting
+                            value: '(row, project, db, ctx) => row.Meeting == null ? "" : row.Meeting.Name'
+              - label:
+                  text: Plan
+                icon: CalendarAlt
+                visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: RecalculatePlan
+                        invokeMode: ExecuteWithoutValidation
+                        completion: Stay
+                        label:
+                          text: Recalculate plan
+                        icon: History
+                        visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                        parameters:
+                          Case: (project, db, ctx) => project
+                          Check: false
+                  - type: TabContainer
+                    tabs:
+                      - label:
+                          text: Timeline
+                        icon: CalendarAlt
+                        visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                        elements:
+                          - type: HtmlBox
+                            htmlContent: (project, db, ctx) => CaseTimeline.Html(db, project)
+                            stylesheet: (project, db, ctx) => CaseTimeline.Css(db, project)
+                      - label:
+                          text: Milestones
+                        icon: ListCard
+                        visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                        elements:
+                          - type: Stack
+                            align: End
+                            padding:
+                              bottom: Md
+                            elements:
+                              - type: Button
+                                action: OpenPage
+                                style: Normal
+                                page: Milestone create
+                                openTarget: Modal
+                                label:
+                                  text: New milestone
+                                icon: Create
+                                parameters:
+                                  Case: (project, db, ctx) => project
+                          - type: DataGrid
+                            pageSize: 15
+                            entity: Milestone
+                            dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (db.MilestoneSet.Where(m => m.Case.Id == project.Id)).ToList().AsQueryable())
+                            visible: (project, db, ctx) => (db.MilestoneSet.Where(m => m.Case.Id == project.Id)).Any()
+                            clientEvaluation: true
+                            defaultSortColumn: Order
+                            columns:
+                              - type: Entity
+                                name: Milestone
+                                label:
+                                  text: Milestone
+                                value: (row, project, db, ctx) => row
+                                display: (row, project, db, ctx) => row.Code + " " + row.Name
+                                detailPage: Milestone detail
+                                openTarget: Modal
+                              - type: Long
+                                name: Order
+                                label:
+                                  text: Order
+                                value: (row, project, db, ctx) => row.Order
+                              - type: Text
+                                name: Kind
+                                label:
+                                  text: Kind
+                                value: (row, project, db, ctx) => row.Kind.Name
+                              - type: Text
+                                name: Due
+                                label:
+                                  text: Due date
+                                value: (row, project, db, ctx) => Lang.Date(row.DueDate)
+                                customSort: (row, project, db, ctx) => row.DueDate
+                              - type: Text
+                                name: Forecast
+                                label:
+                                  text: Estimate
+                                value: (row, project, db, ctx) => Lang.Date(row.Forecast)
+                              - type: Text
+                                name: Slack
+                                label:
+                                  text: Slack
+                                value: '(row, project, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.ToString()'
+                              - type: Text
+                                name: Reached
+                                label:
+                                  text: Reached
+                                value: '(row, project, db, ctx) => row.ReachedAt == null ? "" : Lang.Date(row.ReachedAt) + (string.IsNullOrEmpty(row.ReservationNote) ? "" : " with a reservation")'
+                              - type: Text
+                                name: State
+                                label:
+                                  text: State
+                                value: '(row, project, db, ctx) => row.CancelledAt != null ? App.Translations.UiMilestoneCancelled + (string.IsNullOrWhiteSpace(row.CancelReason) ? "" : ": " + row.CancelReason) : row.ReachedAt != null ? App.Translations.UiMilestoneReached : App.Translations.UiMilestoneOpen'
+                            highlights:
+                              - name:
+                                  text: Cancelled
+                                shading: Secondary
+                                when: (row, project, db, ctx) => row.CancelledAt != null
+                      - label:
+                          text: Hand-offs
+                        icon: Random
+                        visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                        elements:
+                          - type: HtmlBox
+                            htmlContent: (project, db, ctx) => CaseUi.HandoffsHtml(db, project)
+                            stylesheet: (project, db, ctx) => CaseUi.HandoffsCss
+                      - label:
+                          text: Risks
+                        icon: Warning
+                        elements:
+                          - type: Stack
+                            align: End
+                            padding:
+                              bottom: Md
+                            elements:
+                              - type: Button
+                                action: OpenPage
+                                style: Normal
+                                page: Risk create
+                                openTarget: Modal
+                                label:
+                                  text: New risk
+                                icon: Create
+                                parameters:
+                                  Case: (project, db, ctx) => project
+                          - type: Text
+                            visible: (project, db, ctx) => !db.RiskSet.Any(r => r.Case.Id == project.Id)
+                            content:
+                              text: No risk yet.
+                          - type: DataGrid
+                            pageSize: 15
+                            entity: Risk
+                            dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.RiskSet.Where(r => r.Case.Id == project.Id))
+                            visible: (project, db, ctx) => (db.RiskSet.Where(r => r.Case.Id == project.Id)).Any()
+                            defaultSortColumn: Level
+                            highlights:
+                              - name:
+                                  text: High or critical open risk
+                                shading: Danger
+                                when: (row, project, db, ctx) => row.State == RiskState.OPEN && (row.Level == RiskLevel.HIGH || row.Level == RiskLevel.CRITICAL)
+                            columns:
+                              - type: Entity
+                                name: Risk
+                                label:
+                                  text: Risk
+                                value: (row, project, db, ctx) => row
+                                display: (row, project, db, ctx) => row.Title
+                                detailPage: Risk detail
+                                openTarget: Modal
+                              - type: Text
+                                name: Level
+                                label:
+                                  text: Level
+                                value: (row, project, db, ctx) => row.Level.Name
+                                customSort: (row, project, db, ctx) => row.Level.Rank
+                              - type: Text
+                                name: State
+                                label:
+                                  text: State
+                                value: (row, project, db, ctx) => row.State.Name
+                              - type: Text
+                                name: Mitigation
+                                label:
+                                  text: Mitigation
+                                value: (row, project, db, ctx) => row.Mitigation
+                              - type: Text
+                                name: Owner
+                                label:
+                                  text: Watched by
+                                value: '(row, project, db, ctx) => row.Owner == null ? "" : row.Owner.Name'
+              - label:
+                  text: Tasks
+                icon: TasksAlt
+                visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) || !MyDayFocus.Simple(db, ctx)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: Work item create
+                            openTarget: Modal
+                            label:
+                              text: New task
+                            icon: Create
+                            parameters:
+                              Case: (project, db, ctx) => project
+                              Priority: (project, db, ctx) => Priority.MID
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: SendSupplierMessage
+                            openTarget: Modal
+                            label:
+                              text: Message to supplier
+                            icon: PaperPlane
+                            visible: (project, db, ctx) => Util.SmtpMailer.IsConfigured(Scope.TenantOf(db, project)) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && !MyDayFocus.Full(db, ctx)
+                            parameters:
+                              Case: (project, db, ctx) => project
+                  - type: DataGrid
+                    entity: WorkItem
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (TasksPage.Rows(db, ctx, null).Where(w => w.Case != null && w.Case.Id == project.Id)).ToList().AsQueryable())
+                    clientEvaluation: true
+                    visible: (project, db, ctx) => !TenantModules.OnCurrent(db, ctx, TenantModule.Plan) || MyDayFocus.Full(db, ctx)
+                    pageSize: 50
+                    defaultSortColumn: Task
+                    defaultSortDirection: Asc
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    filters:
+                      - name: Text
+                        label:
+                          text: Text
+                        constraint: FullText
+                        value: (w) => w.Code + " " + w.Name + " " + w.StatusNote
+                      - name: Assignee
+                        label:
+                          text: Assignee
+                        constraint: AnyOf
+                        value: (w) => w.Assignee
+                      - name: Team
+                        label:
+                          text: Team
+                        constraint: AnyOf
+                        value: (w) => w.CoOwnerPeople
+                      - name: State
+                        label:
+                          text: State
+                        constraint: AnyOf
+                        value: (w) => w.State
+                      - name: Due
+                        label:
+                          text: Due date
+                        dataType: DateRange
+                        constraint: InsideRange
+                        value: (w) => new DateRange(w.DueDate, w.DueDate)
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Text
+                              - type: Field
+                                property: State
+                                options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                            - - type: Field
+                                property: Due
+                            - - type: Field
+                                property: Assignee
+                                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                              - type: Field
+                                property: Team
+                                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                    highlights:
+                      - name:
+                          text: Past the due date
+                        shading: Danger
+                        columns:
+                          - Due
+                        when: (row, model, db, ctx) => TasksPage.Overdue(row, DateTime.Today)
+                      - name:
+                          text: New
+                        shading: Primary
+                        columns:
+                          - State
+                        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.New
+                      - name:
+                          text: In progress
+                        shading: Warning
+                        columns:
+                          - State
+                        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Running
+                      - name:
+                          text: Waiting
+                        shading: Info
+                        columns:
+                          - State
+                        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Waiting
+                      - name:
+                          text: Done
+                        shading: Success
+                        columns:
+                          - State
+                        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Done
+                      - name:
+                          text: Cancelled
+                        shading: Danger
+                        columns:
+                          - State
+                        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Cancelled
+                    columns:
+                      - type: Entity
+                        name: Task
+                        label:
+                          text: Task
+                        value: (row, model, db, ctx) => row
+                        display: (row, model, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+                        customSort: (row, model, db, ctx) => TasksPage.SortKey(row, DateTime.Today)
+                        detailPage: Task preview
+                        openTarget: Modal
+                      - type: Text
+                        name: Due
+                        label:
+                          text: Due date
+                        value: (row, model, db, ctx) => TasksPage.Date(row.DueDate)
+                        customSort: (row, model, db, ctx) => row.DueDate
+                      - type: Text
+                        name: Assignee
+                        label:
+                          text: Assignee
+                        value: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                      - type: Text
+                        name: Team
+                        label:
+                          text: Team
+                        value: (row, model, db, ctx) => string.Join(", ", row.CoOwnerPeople.Select(e => e.Name))
+                        sortable: false
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, model, db, ctx) => SimpleStates.Text(row)
+                      - type: HtmlText
+                        name: Tags
+                        label:
+                          text: My tags
+                        value: (row, model, db, ctx) => PersonalTasks.TagChips(PersonalTasks.Of(db, ctx, row))
+                        sortable: false
+                      - type: Action
+                        name: EditTags
+                        actions:
+                          - actionType: OpenPage
+                            page: Task tags
+                            openTarget: Modal
+                            icon: Tag
+                            entity: (row, model, db, ctx) => PersonalTasks.Of(db, ctx, row)
+                            visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) != null
+                          - actionType: OpenPage
+                            page: AddTaskTag
+                            openTarget: Modal
+                            icon: Tag
+                            visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) == null
+                            parameters:
+                              Task: (row, model, db, ctx) => row
+                      - type: Text
+                        name: MyNote
+                        label:
+                          text: My note
+                        value: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                        sortable: false
+                      - type: Action
+                        name: EditNote
+                        actions:
+                          - actionType: OpenPage
+                            page: SaveTaskNote
+                            openTarget: Modal
+                            icon: Edit
+                            visible: (row, model, db, ctx) => PersonalNotes.CanWriteOn(db, ctx, row)
+                            parameters:
+                              Task: (row, model, db, ctx) => row
+                              Text: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                      - type: Action
+                        name: Actions
+                        label:
+                          text: Actions
+                        actions:
+                          - actionType: OpenPage
+                            page: SetWorkItemState
+                            openTarget: Modal
+                            label:
+                              text: Change state
+                            icon: Random
+                            parameters:
+                              Task: (row, model, db, ctx) => row
+                  - type: Stack
+                    visible: (project, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && !MyDayFocus.Full(db, ctx)
+                    elements:
+                      - type: TabContainer
+                        margin:
+                          top: Sm
+                        tabs:
+                          - label:
+                              text: Tasks
+                            icon: TasksAlt
+                            visible: (project, db, ctx) => PersonalTasks.Me(db, ctx) != null && !Access.IsExternal(db, ctx)
+                            elements:
+                              - type: DataGrid
+                                entity: WorkItemPersonal
+                                autoRefresh: true
+                                dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => PersonalTasks.MyRows(db, ctx).Where(p => p.WorkItem != null && p.WorkItem.Case != null && p.WorkItem.Case.Id == project.Id).ToList().AsQueryable())
+                                clientEvaluation: true
+                                displayMode: Compact
+                                editMode: FocusToEdit
+                                pageSize: 100
+                                defaultSortColumn: Task
+                                defaultSortDirection: Asc
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 2
+                                  visibleLastColumns: 0
+                                filters:
+                                  - name: MtText
+                                    label:
+                                      text: Name
+                                    constraint: FullText
+                                    value: (row) => row.WorkItem.Code + " " + row.WorkItem.Name
+                                  - name: MtDue
+                                    label:
+                                      text: Due date
+                                    dataType: DateRange
+                                    constraint: InsideRange
+                                    value: (row) => new DateRange(row.DueDate, row.DueDate)
+                                  - name: MtTag
+                                    label:
+                                      text: My tags
+                                    constraint: AnyOf
+                                    value: (row) => row.Tags
+                                  - name: MtState
+                                    label:
+                                      text: State
+                                    constraint: AnyOf
+                                    value: (row) => row.State
+                                  - name: MtPriority
+                                    label:
+                                      text: Priority
+                                    constraint: AnyOf
+                                    value: (row) => row.Priority
+                                  - name: MtAssignee
+                                    label:
+                                      text: Assignee
+                                    constraint: AnyOf
+                                    value: (row) => row.Assignee
+                                filtersView:
+                                  elements:
+                                    - type: ColumnLayout
+                                      columns:
+                                        - - type: Field
+                                            property: MtText
+                                          - type: Field
+                                            property: MtState
+                                            options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                                        - - type: Field
+                                            property: MtDue
+                                          - type: Field
+                                            property: MtPriority
+                                        - - type: Field
+                                            property: MtTag
+                                            options: (filterModel, db, ctx) => PersonalTasks.MyTags(db, ctx)
+                                            optionLabel: (tag) => tag.Name
+                                          - type: Field
+                                            property: MtAssignee
+                                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                highlights:
+                                  - name:
+                                      text: Up to 25 % done
+                                    shading: Danger
+                                    columns:
+                                      - Progress
+                                      - State
+                                    when: (row, model, db, ctx) => row.Progress > 0 && row.Progress <= 25
+                                  - name:
+                                      text: Up to 75 % done
+                                    shading: Warning
+                                    columns:
+                                      - Progress
+                                      - State
+                                    when: (row, model, db, ctx) => row.Progress > 25 && row.Progress <= 75
+                                  - name:
+                                      text: Over 75 % done
+                                    shading: Success
+                                    columns:
+                                      - Progress
+                                      - State
+                                    when: (row, model, db, ctx) => row.Progress > 75
+                                  - name:
+                                      text: Past my due date
+                                    shading: Danger
+                                    bold: true
+                                    columns:
+                                      - MyDue
+                                    when: (row, model, db, ctx) => PersonalTasks.MyLate(row)
+                                  - name:
+                                      text: Past the due date
+                                    shading: Danger
+                                    bold: true
+                                    columns:
+                                      - Due
+                                    when: (row, model, db, ctx) => PersonalTasks.Late(row)
+                                  - name:
+                                      text: My important (★)
+                                    shading: Info
+                                    columns:
+                                      - Task
+                                    when: (row, model, db, ctx) => row.Star
+                                  - name:
+                                      text: Done or cancelled
+                                    italic: true
+                                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row.WorkItem)
+                                columns:
+                                  - type: Editor
+                                    name: Star
+                                    label: ★
+                                    property: Star
+                                  - type: Entity
+                                    name: Task
+                                    label:
+                                      text: Task
+                                    value: (row, model, db, ctx) => row.WorkItem
+                                    display: '(row, model, db, ctx) => row.WorkItem == null ? "" : ((row.WorkItem.Code ?? "") + " " + (row.WorkItem.Name ?? "")).Trim()'
+                                    customSort: (row, model, db, ctx) => PersonalTasks.SortKey(row)
+                                    detailPage: Work item detail
+                                  - type: Editor
+                                    name: MyDue
+                                    label:
+                                      text: My due
+                                    property: MyDueDate
+                                  - type: Editor
+                                    name: Due
+                                    label:
+                                      text: Due
+                                    property: DueDate
+                                    editable: (row, model, db, ctx) => PersonalTasks.CanSetDue(db, ctx, row.WorkItem)
+                                  - type: Editor
+                                    name: Progress
+                                    label:
+                                      text: "% done"
+                                    property: Progress
+                                    editable: (row, model, db, ctx) => PersonalTasks.CanSetProgress(db, ctx, row.WorkItem)
+                                    display: (row, model, db, ctx) => row.Progress + " %"
+                                  - type: Editor
+                                    name: State
+                                    label:
+                                      text: State
+                                    property: State
+                                    editable: (row, model, db, ctx) => PersonalTasks.CanSetState(db, ctx, row.WorkItem)
+                                    options: (row, db, ctx) => PersonalTasks.CellStates(row.State)
+                                    customSort: (row, model, db, ctx) => WorkItems.StatesInOrder().IndexOf(row.State)
+                                  - type: Editor
+                                    name: Priority
+                                    label:
+                                      text: Priority
+                                    property: Priority
+                                    editable: (row, model, db, ctx) => WorkItems.CanUpdate(db, ctx, row.WorkItem)
+                                    optionsLabel: (priority, db, ctx) => WorkItems.PriorityLabel(db, TenantContext.Current(db, ctx), priority)
+                                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                                  - type: HtmlText
+                                    name: Tags
+                                    label:
+                                      text: My tags
+                                    value: (row, model, db, ctx) => PersonalTasks.TagChips(row)
+                                    customSort: (row, model, db, ctx) => PersonalTasks.TagNames(row)
+                                  - type: Action
+                                    name: EditTags
+                                    actions:
+                                      - actionType: OpenPage
+                                        page: Task tags
+                                        openTarget: Modal
+                                        icon: Tag
+                                  - type: Editor
+                                    name: MyNote
+                                    label:
+                                      text: My note
+                                    property: MyNote
+                                    sortable: false
+                                  - type: Editor
+                                    name: Assignee
+                                    label:
+                                      text: Assignee
+                                    property: Assignee
+                                    editable: (row, model, db, ctx) => WorkItems.CanUpdate(db, ctx, row.WorkItem)
+                                    options: (row, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                    customSort: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                          - label:
+                              text: Extended tasks
+                            icon: Table
+                            elements:
+                              - type: DataGrid
+                                entity: WorkItem
+                                dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (TasksPage.Rows(db, ctx, null).Where(w => w.Case != null && w.Case.Id == project.Id)).ToList().AsQueryable())
+                                clientEvaluation: true
+                                pageSize: 50
+                                editMode: FocusToEdit
+                                defaultSortColumn: Code
+                                defaultSortDirection: Asc
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 2
+                                  visibleLastColumns: 1
+                                filters:
+                                  - name: Text
+                                    label:
+                                      text: Text
+                                    constraint: FullText
+                                    value: (w) => w.Code + " " + w.Name + " " + w.StatusNote
+                                  - name: Milestone
+                                    label:
+                                      text: Milestone
+                                    constraint: AnyOf
+                                    value: (w) => w.Milestone
+                                  - name: Assignee
+                                    label:
+                                      text: Assignee
+                                    constraint: AnyOf
+                                    value: (w) => w.Assignee
+                                  - name: Team
+                                    label:
+                                      text: Team
+                                    constraint: AnyOf
+                                    value: (w) => w.CoOwnerPeople
+                                  - name: State
+                                    label:
+                                      text: State
+                                    constraint: AnyOf
+                                    value: (w) => w.State
+                                  - name: Priority
+                                    label:
+                                      text: Priority
+                                    constraint: AnyOf
+                                    value: (w) => w.Priority
+                                  - name: Discipline
+                                    label:
+                                      text: Discipline
+                                    constraint: AnyOf
+                                    value: (w) => w.Discipline
+                                  - name: Due
+                                    label:
+                                      text: Due date
+                                    dataType: DateRange
+                                    constraint: InsideRange
+                                    value: (w) => new DateRange(w.DueDate, w.DueDate)
+                                filtersView:
+                                  elements:
+                                    - type: ColumnLayout
+                                      columns:
+                                        - - type: Field
+                                            property: Text
+                                          - type: Field
+                                            property: State
+                                            options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                                        - - type: Field
+                                            property: Priority
+                                        - - type: Field
+                                            property: Milestone
+                                            options: (filterModel, db, ctx) => TasksPage.Milestones(db, ctx)
+                                            optionLabel: '(milestone) => (milestone.Case == null ? "" : milestone.Case.Name + ": ") + milestone.Code + " " + milestone.Name'
+                                          - type: Field
+                                            property: Discipline
+                                            options: (filterModel, db, ctx) => TasksPage.Disciplines(db, ctx)
+                                        - - type: Field
+                                            property: Assignee
+                                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                          - type: Field
+                                            property: Due
+                                          - type: Field
+                                            property: Team
+                                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                highlights:
+                                  - name:
+                                      text: Past the due date (▲)
+                                    shading: Danger
+                                    bold: true
+                                    columns:
+                                      - Due
+                                    when: (row, model, db, ctx) => TasksPage.Overdue(row, DateTime.Today)
+                                  - name:
+                                      text: Critical path (◆)
+                                    shading: Warning
+                                    columns:
+                                      - Slack
+                                    when: (row, model, db, ctx) => TasksPage.Critical(row)
+                                  - name:
+                                      text: Highest priority (★)
+                                    shading: Info
+                                    bold: true
+                                    columns:
+                                      - Priority
+                                    when: (row, model, db, ctx) => TasksPage.TopPriority(row)
+                                  - name:
+                                      text: Done or canceled
+                                    italic: true
+                                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row)
+                                columns:
+                                  - type: Entity
+                                    name: Code
+                                    label:
+                                      text: Code
+                                    value: (row, model, db, ctx) => row
+                                    display: '(row, model, db, ctx) => string.IsNullOrWhiteSpace(row.Code) ? "↗" : row.Code'
+                                    customSort: (row, model, db, ctx) => TasksPage.SortKey(row, DateTime.Today)
+                                    detailPage: Work item detail
+                                  - type: Editor
+                                    name: Name
+                                    label:
+                                      text: Task
+                                    property: Name
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                  - type: Editor
+                                    name: Milestone
+                                    label:
+                                      text: Milestone
+                                    property: Milestone
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    options: (row, db, ctx) => db.MilestoneSet.Where(x => row.Case != null && x.Case.Id == row.Case.Id && (x.CancelledAt == null || (row.Milestone != null && x.Id == row.Milestone.Id)))
+                                    customSort: '(row, model, db, ctx) => row.Milestone == null ? "" : row.Milestone.Code'
+                                  - type: Text
+                                    name: State
+                                    label:
+                                      text: State
+                                    value: (row, model, db, ctx) => row.State.Name
+                                  - type: Editor
+                                    name: Priority
+                                    label:
+                                      text: Priority
+                                    property: Priority
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    optionsLabel: (priority, db, ctx) => WorkItems.PriorityLabel(db, TenantContext.Current(db, ctx), priority)
+                                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                                  - type: Editor
+                                    name: Assignee
+                                    label:
+                                      text: Assignee
+                                    property: Assignee
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    options: (row, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                                    customSort: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                                  - type: Text
+                                    name: CoOwners
+                                    label:
+                                      text: Team
+                                    value: (row, model, db, ctx) => WorkItems.Responsible(row)
+                                    sortable: false
+                                  - type: Editor
+                                    name: Discipline
+                                    label:
+                                      text: Discipline
+                                    property: Discipline
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    options: (row, db, ctx) => TasksPage.Disciplines(db, row)
+                                    customSort: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Name'
+                                  - type: Text
+                                    name: Due
+                                    label:
+                                      text: Due date
+                                    value: (row, model, db, ctx) => TasksPage.Date(row.DueDate)
+                                    customSort: (row, model, db, ctx) => row.DueDate
+                                  - type: Text
+                                    name: OriginalDue
+                                    label:
+                                      text: Original due date
+                                    value: (row, model, db, ctx) => TasksPage.Date(row.OriginalDueDate)
+                                    customSort: (row, model, db, ctx) => row.OriginalDueDate
+                                  - type: Long
+                                    name: Shifts
+                                    label:
+                                      text: Shifts
+                                    value: (row, model, db, ctx) => ActionList.ShiftCount(row)
+                                  - type: Editor
+                                    name: EstimatedHours
+                                    label:
+                                      text: Estimate (h)
+                                    property: EstimatedHours
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                  - type: Editor
+                                    name: EstimateDays
+                                    label:
+                                      text: Estimate (days)
+                                    property: EstimateDays
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                  - type: Editor
+                                    name: EstimateSize
+                                    label:
+                                      text: Estimate (size)
+                                    property: EstimateSize
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    optionsLabel: (size) => TasksPage.SizeLabel(size)
+                                  - type: Text
+                                    name: Slack
+                                    label:
+                                      text: Slack (working days)
+                                    value: '(row, model, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.Value.ToString()'
+                                    customSort: (row, model, db, ctx) => row.SlackDays
+                                  - type: Text
+                                    name: Waiting
+                                    label:
+                                      text: Waiting for
+                                    value: (row, model, db, ctx) => TasksPage.Waiting(row)
+                                    sortable: false
+                                  - type: Text
+                                    name: DependsOn
+                                    label:
+                                      text: Depends on
+                                    value: (row, model, db, ctx) => TasksPage.Predecessors(row)
+                                    sortable: false
+                                  - type: Editor
+                                    name: StatusNote
+                                    label:
+                                      text: Shared note
+                                    property: StatusNote
+                                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: Tags
+                                    label:
+                                      text: My tags
+                                    value: (row, model, db, ctx) => PersonalTasks.TagChips(PersonalTasks.Of(db, ctx, row))
+                                    sortable: false
+                                  - type: Action
+                                    name: EditTags
+                                    actions:
+                                      - actionType: OpenPage
+                                        page: Task tags
+                                        openTarget: Modal
+                                        icon: Tag
+                                        entity: (row, model, db, ctx) => PersonalTasks.Of(db, ctx, row)
+                                        visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) != null
+                                      - actionType: OpenPage
+                                        page: AddTaskTag
+                                        openTarget: Modal
+                                        icon: Tag
+                                        visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) == null
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                  - type: Text
+                                    name: MyNote
+                                    label:
+                                      text: My note
+                                    value: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                                    sortable: false
+                                  - type: Action
+                                    name: EditNote
+                                    actions:
+                                      - actionType: OpenPage
+                                        page: SaveTaskNote
+                                        openTarget: Modal
+                                        icon: Edit
+                                        visible: (row, model, db, ctx) => PersonalNotes.CanWriteOn(db, ctx, row)
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                          Text: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                                  - type: Action
+                                    name: Actions
+                                    label:
+                                      text: Actions
+                                    actions:
+                                      - actionType: OpenPage
+                                        page: SetWorkItemState
+                                        openTarget: Modal
+                                        label:
+                                          text: Change state
+                                        icon: Random
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                      - actionType: OpenPage
+                                        page: ShiftWorkItem
+                                        openTarget: Modal
+                                        label:
+                                          text: Shift due date
+                                        icon: CalendarAlt
+                                        visible: (row, model, db, ctx) => WorkItems.IsOpen(row)
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                          Weeks: 1
+                          - label:
+                              text: Action list
+                            icon: TasksAlt
+                            visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                            elements:
+                              - type: Stack
+                                align: End
+                                elements:
+                                  - type: Button
+                                    action: OpenPage
+                                    style: Normal
+                                    page: ArchiveWeek
+                                    openTarget: Modal
+                                    label:
+                                      text: Archive the week
+                                    icon: InboxOut
+                                    visible: (project, db, ctx) => Access.Can(ctx, db, Permission.PlanWrite)
+                                    parameters:
+                                      Case: (project, db, ctx) => project
+                              - type: Text
+                                style: Important
+                                margin:
+                                  top: Md
+                                  bottom: Md
+                                content: (project, db, ctx) => ActionList.TodayLabel(DateTime.Today)
+                              - type: DataGrid
+                                entity: WorkItem
+                                clientEvaluation: true
+                                pageSize: 100
+                                dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (ActionList.Rows(db, ctx, project, DateTime.Today)).ToList().AsQueryable())
+                                defaultSortColumn: Task
+                                responsive:
+                                  mode: OverflowToPanel
+                                  visibleFirstColumns: 2
+                                  visibleLastColumns: 1
+                                columns:
+                                  - type: Entity
+                                    name: Task
+                                    label:
+                                      text: Task
+                                    value: (row, model, db, ctx) => row
+                                    display: (row, model, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+                                    customSort: (row, model, db, ctx) => ActionList.CodeSort(row)
+                                    detailPage: Work item detail
+                                  - type: Text
+                                    name: Mark
+                                    label: ✓
+                                    value: (row, model, db, ctx) => ActionList.Mark(row, DateTime.Today)
+                                  - type: Text
+                                    name: Priority
+                                    label:
+                                      text: Priority
+                                    value: (row, model, db, ctx) => WorkItems.PriorityLabel(db, row.Tenant, row.Priority)
+                                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                                  - type: Text
+                                    name: Responsible
+                                    label:
+                                      text: Team
+                                    value: (row, model, db, ctx) => WorkItems.Responsible(row)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: Term
+                                    label:
+                                      text: Due date
+                                    value: (row, model, db, ctx) => ActionList.TermHtml(row)
+                                    customSort: (row, model, db, ctx) => row.OriginalDueDate ?? row.DueDate
+                                  - type: Text
+                                    name: NewTerm
+                                    label:
+                                      text: New term
+                                    value: (row, model, db, ctx) => ActionList.NewTerm(row)
+                                    customSort: (row, model, db, ctx) => row.DueDate
+                                  - type: Long
+                                    name: Shifts
+                                    label:
+                                      text: Shifts
+                                    value: (row, model, db, ctx) => (long)ActionList.ShiftCount(row)
+                                  - type: Text
+                                    name: Reason
+                                    label:
+                                      text: Reason of the last shift
+                                    value: (row, model, db, ctx) => ActionList.LastReason(row)
+                                  - type: Text
+                                    name: Status
+                                    label:
+                                      text: Status
+                                    value: (row, model, db, ctx) => ActionList.StatusText(row)
+                                  - type: HtmlText
+                                    name: W0
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 0)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 0)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W1
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 1)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 1)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W2
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 2)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 2)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W3
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 3)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 3)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W4
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 4)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 4)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W5
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 5)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 5)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W6
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 6)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 6)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W7
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 7)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 7)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W8
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 8)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 8)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W9
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 9)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 9)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W10
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 10)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 10)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W11
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 11)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 11)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W12
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 12)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 12)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W13
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 13)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 13)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W14
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 14)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 14)
+                                    sortable: false
+                                  - type: HtmlText
+                                    name: W15
+                                    label: (model, db, ctx) => ActionList.WeekHeader(DateTime.Today, 15)
+                                    value: (row, model, db, ctx) => ActionList.WeekCell(row, DateTime.Today, 15)
+                                    sortable: false
+                                  - type: Action
+                                    name: Actions
+                                    actions:
+                                      - actionType: OpenPage
+                                        page: ShiftWorkItem
+                                        openTarget: Modal
+                                        label:
+                                          text: Shift by weeks
+                                        icon: CalendarAlt
+                                        visible: (row, model, db, ctx) => WorkItems.IsOpen(row)
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                          Weeks: 1
+                                      - actionType: OpenPage
+                                        page: SetWorkItemState
+                                        openTarget: Modal
+                                        label:
+                                          text: State
+                                        icon: Random
+                                        parameters:
+                                          Task: (row, model, db, ctx) => row
+                                highlights:
+                                  - name:
+                                      text: Shifted 3 times or more
+                                    shading: Warning
+                                    columns:
+                                      - Term
+                                    when: (row, model, db, ctx) => ActionList.ShiftCount(row) >= 3
+                                  - name:
+                                      text: Done or canceled this week
+                                    italic: true
+                                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row)
+                              - type: Text
+                                style: Heading3
+                                content:
+                                  text: Team and absences in the week
+                              - type: Text
+                                content: (project, db, ctx) => ActionList.TeamAbsence(db, project, DateTime.Today)
+              - label: (project, db, ctx) => PlanUpdates.TabLabel(db, project)
+                icon: Magic
+                visible: (project, db, ctx) => !TenantModules.AssistantOnly(db, project) && (CaseProcesses.ProjectManagement(project) || (!MyDayFocus.Simple(db, ctx) && db.ProposalSet.Any(p => p.Case.Id == project.Id)))
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: ExecuteCommand
+                        style: Normal
+                        command: AcceptAllProposals
+                        invokeMode: ExecuteWithoutValidation
+                        label:
+                          text: Accept all
+                        icon: CheckCircle
+                        confirmationQuestion:
+                          text: Accept every waiting proposal of the project?
+                        visible: (project, db, ctx) => PlanUpdates.Waiting(db, project) > 0 && ProposalWindow.CanDecideIn(db, ctx, project)
+                        parameters:
+                          Case: (project, db, ctx) => project
+                  - type: Text
+                    visible: (project, db, ctx) => !db.ProposalSet.Any(p => p.Case.Id == project.Id)
+                    content:
+                      text: No proposals yet. They come from a meeting processed by AI or from an update of the plan from a document.
+                  - type: Text
+                    visible: (project, db, ctx) => PlanUpdates.Waiting(db, project) == 0 && db.ProposalSet.Any(p => p.Case.Id == project.Id)
+                    content:
+                      text: No proposal is waiting for a decision.
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Proposal
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.ProposalSet.Where(p => p.Case.Id == project.Id && p.State == ProposalState.PROPOSED))
+                    visible: (project, db, ctx) => PlanUpdates.Waiting(db, project) > 0
+                    clientEvaluation: true
+                    defaultSortColumn: Created
+                    defaultSortDirection: Desc
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 1
+                      visibleLastColumns: 1
+                    columns:
+                      - type: RichText
+                        name: Proposal
+                        label:
+                          text: Proposal
+                        value: (row, project, db, ctx) => ProposalWindow.Link(db, ctx, row, "project")
+                        customSort: (row, project, db, ctx) => row.Title
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: (row, project, db, ctx) => row.Kind.Name
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, project, db, ctx) => row.State.Name
+                      - type: Text
+                        name: Source
+                        label:
+                          text: Source
+                        value: (row, project, db, ctx) => PlanUpdates.ProposalSource(row)
+                        sortable: false
+                      - type: Text
+                        name: Created
+                        label:
+                          text: Proposed
+                        value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, project, db, ctx) => row.CreatedDate
+                      - type: Text
+                        name: Impact
+                        label:
+                          text: Impact
+                        value: (row, project, db, ctx) => row.Impact
+                      - type: Action
+                        name: Actions
+                        actions:
+                          - actionType: ExecuteCommand
+                            command: AcceptProposal
+                            label:
+                              text: Accept
+                            icon: CheckCircle
+                            visible: (row, m, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                            parameters:
+                              Proposal: (row, m, db, ctx) => row
+                          - actionType: OpenPage
+                            page: DecideProposal
+                            openTarget: Modal
+                            label:
+                              text: Reject
+                            icon: Delete
+                            visible: (row, m, db, ctx) => ProposalWindow.CanDecide(db, ctx, row)
+                            parameters:
+                              Proposal: (row, m, db, ctx) => row
+                          - actionType: OpenPage
+                            page: PlanUpdate detail
+                            entity: (row, m, db, ctx) => row.PlanUpdate
+                            label:
+                              text: Review of the document
+                            icon: Magic
+                            visible: (row, m, db, ctx) => row.PlanUpdate != null
+                          - actionType: OpenPage
+                            page: Meeting detail
+                            entity: (row, m, db, ctx) => row.Meeting
+                            label:
+                              text: Meeting
+                            icon: Comments
+                            visible: (row, m, db, ctx) => row.Meeting != null
+                  - type: PageView
+                    visible: (project, db, ctx) => db.ProposalSet.Any(p => p.Case.Id == project.Id && p.State != ProposalState.PROPOSED)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Decided proposals
+                      - type: DataGrid
+                        pageSize: 10
+                        entity: Proposal
+                        displayMode: Compact
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.ProposalSet.Where(p => p.Case.Id == project.Id && p.State != ProposalState.PROPOSED))
+                        defaultSortColumn: Created
+                        defaultSortDirection: Desc
+                        filters:
+                          - name: State
+                            label:
+                              text: State
+                            value: (row) => row.State
+                        filtersView:
+                          elements:
+                            - type: Field
+                              property: State
+                        columns:
+                          - type: RichText
+                            name: Proposal
+                            label:
+                              text: Proposal
+                            value: (row, project, db, ctx) => ProposalWindow.Link(db, ctx, row, "project")
+                            customSort: (row, project, db, ctx) => row.Title
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (row, project, db, ctx) => row.Kind.Name
+                          - type: Text
+                            name: State
+                            label:
+                              text: State
+                            value: (row, project, db, ctx) => row.State.Name
+                          - type: Text
+                            name: Source
+                            label:
+                              text: Source
+                            value: (row, project, db, ctx) => PlanUpdates.ProposalSource(row)
+                            sortable: false
+                          - type: Text
+                            name: Created
+                            label:
+                              text: Proposed
+                            value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                            customSort: (row, project, db, ctx) => row.CreatedDate
+                  - type: PageView
+                    visible: (project, db, ctx) => db.PlanUpdateSet.Any(u => u.Case.Id == project.Id)
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Updates from a document
+                      - type: DataGrid
+                        entity: PlanUpdate
+                        clientEvaluation: true
+                        autoRefresh: true
+                        displayMode: Compact
+                        pageSize: 10
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => PlanUpdates.OfProject(db, project))
+                        columns:
+                          - type: Entity
+                            name: File
+                            label:
+                              text: Document
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => PlanUpdates.FileText(row)
+                            detailPage: PlanUpdate detail
+                            sortable: false
+                          - type: Text
+                            name: When
+                            label:
+                              text: Uploaded
+                            value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                            customSort: (row, project, db, ctx) => row.CreatedDate
+                          - type: Text
+                            name: Who
+                            label:
+                              text: By
+                            value: '(row, project, db, ctx) => row.RequestedBy == null ? "" : row.RequestedBy.Name'
+                            sortable: false
+                          - type: Text
+                            name: State
+                            label:
+                              text: Proposals
+                            value: (row, project, db, ctx) => PlanUpdates.ListState(db, row)
+                            sortable: false
+              - label:
+                  text: Meetings
+                icon: Comments
+                visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Meetings) || db.MeetingSet.Any(m => m.Projects.Any(c => c.Id == project.Id))
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: CreateMeeting
+                        openTarget: Modal
+                        label:
+                          text: New meeting
+                        icon: Create
+                        visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Meetings)
+                        parameters:
+                          Case: (project, db, ctx) => project
+                          Name: (project, db, ctx) => MeetingFlow.DefaultName(DateTime.Today)
+                          FromProject: true
+                          Participants: (project, db, ctx) => MeetingFlow.TeamFor(db, ctx, project)
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: Meeting
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.MeetingSet.Where(m => m.Projects.Any(c => c.Id == project.Id)).OrderByDescending(m => m.Date))
+                    visible: (project, db, ctx) => (db.MeetingSet.Where(m => m.Projects.Any(c => c.Id == project.Id))).Any()
+                    columns:
+                      - type: Entity
+                        name: Meeting
+                        label:
+                          text: Meeting
+                        value: (row, project, db, ctx) => row
+                        display: (row, project, db, ctx) => row.Name
+                        detailPage: Meeting detail
+                      - type: Text
+                        name: Date
+                        label:
+                          text: Date
+                        value: (row, project, db, ctx) => Lang.Stamp(row.Date)
+                        customSort: (row, project, db, ctx) => row.Date
+                      - type: Text
+                        name: Digested
+                        label:
+                          text: Processed by AI
+                        value: (row, project, db, ctx) => Lang.Yes(row.DigestedAt != null)
+                        customSort: (row, project, db, ctx) => row.DigestedAt
+              - label:
+                  text: Documents
+                icon: BlankFile
+                visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) || db.CaseDocumentSet.Any(d => d.Case.Id == project.Id) || Attachments.OfCase(db, project).Any() || Access.IsManager(db, ctx) || Attachments.CanAddTo(db, ctx, project)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Normal
+                            command: OpenCreateCaseDocument
+                            invokeMode: ExecuteWithoutValidation
+                            label:
+                              text: Create document
+                            icon: BlankFile
+                            visible: (project, db, ctx) => CaseDocuments.CanCreate(db, ctx, project)
+                            parameters:
+                              Case: (project, db, ctx) => project
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: Attachment add
+                            openTarget: Modal
+                            label:
+                              text: Add an attachment
+                            icon: Create
+                            visible: (project, db, ctx) => Attachments.CanAddTo(db, ctx, project)
+                            parameters:
+                              Case: (project, db, ctx) => project
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: EditCaseReporting
+                            openTarget: Modal
+                            label:
+                              text: Report settings
+                            icon: Cogs
+                            visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project) && Access.Can(ctx, db, Permission.PlanWrite)
+                            parameters:
+                              Case: (project, db, ctx) => project
+                              WeeklyStatus: (project, db, ctx) => StatusReports.SettingsOf(db, project) != null && StatusReports.SettingsOf(db, project).WeeklyStatus
+                              StatusRecipients: '(project, db, ctx) => StatusReports.SettingsOf(db, project) == null ? "" : StatusReports.SettingsOf(db, project).StatusRecipients'
+                              WeeklySummary: (project, db, ctx) => StatusReports.SettingsOf(db, project) != null && StatusReports.SettingsOf(db, project).WeeklySummary
+                              SummaryRecipients: '(project, db, ctx) => StatusReports.SettingsOf(db, project) == null ? "" : StatusReports.SettingsOf(db, project).SummaryRecipients'
+                              WeekDay: "(project, db, ctx) => StatusReports.SettingsOf(db, project) == null ? 5L : StatusReports.SettingsOf(db, project).WeekDay"
+                              Hour: "(project, db, ctx) => StatusReports.SettingsOf(db, project) == null ? 7L : StatusReports.SettingsOf(db, project).Hour"
+                              AutoSend: (project, db, ctx) => StatusReports.SettingsOf(db, project) != null && StatusReports.SettingsOf(db, project).AutoSend
+                  - type: Text
+                    content: (project, db, ctx) => StatusReports.SettingsText(db, project)
+                    visible: (project, db, ctx) => CaseProcesses.ProjectManagement(project)
+                  - type: PageView
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Documents
+                      - type: DataGrid
+                        pageSize: 15
+                        entity: CaseDocument
+                        clientEvaluation: true
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.CaseDocumentSet.Where(d => d.Case.Id == project.Id).ToList().Where(d => Scope.CanView(db, ctx, d)).AsQueryable())
+                        columns:
+                          - type: Entity
+                            name: Document
+                            label:
+                              text: Document
+                            value: (row, project, db, ctx) => row
+                            display: (row, project, db, ctx) => row.Number + " " + row.Name
+                            detailPage: CaseDocument detail
+                            openTarget: SameTab
+                          - type: Text
+                            name: Number
+                            label:
+                              text: Number
+                            value: (row, project, db, ctx) => row.Number
+                          - type: Text
+                            name: State
+                            label:
+                              text: State
+                            value: (row, project, db, ctx) => row.State.Name
+                            customSort: (row, project, db, ctx) => row.State.Code
+                          - type: Text
+                            name: SentAt
+                            label:
+                              text: Sent
+                            value: '(row, project, db, ctx) => row.SentAt.HasValue ? Lang.Stamp(row.SentAt) + " – " + row.SentTo : ""'
+                            customSort: (row, project, db, ctx) => row.SentAt
+                  - type: PageView
+                    elements:
+                      - type: SectionHeader
+                        title:
+                          text: Attachments
+                      - type: DataGrid
+                        entity: Attachment
+                        dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => (db.AttachmentSet.Where(a => (a.Case != null && a.Case.Id == project.Id) || (a.WorkItem != null && a.WorkItem.Case != null && a.WorkItem.Case.Id == project.Id) || (a.Meeting != null && a.Meeting.Projects.Any(c => c.Id == project.Id)) || (a.Milestone != null && a.Milestone.Case.Id == project.Id))).ToList().AsQueryable())
+                        clientEvaluation: true
+                        pageSize: 100
+                        defaultSortColumn: When
+                        defaultSortDirection: Desc
+                        responsive:
+                          mode: OverflowToPanel
+                          visibleFirstColumns: 1
+                          visibleLastColumns: 1
+                        filters:
+                          - name: AttachmentText
+                            label:
+                              text: Text
+                            constraint: FullText
+                            value: (a) => Attachments.FileName(a) + " " + a.Note + " " + Attachments.TargetText(a)
+                          - name: AttachmentKind
+                            label:
+                              text: Kind
+                            constraint: AnyOf
+                            value: (a) => a.Kind
+                          - name: AttachedTo
+                            label:
+                              text: Attached to
+                            dataType: Codebook
+                            codebook: AttachmentTarget
+                            constraint: AnyOf
+                            value: (a) => Attachments.Target(a)
+                          - name: UploadedBy
+                            label:
+                              text: Uploaded by
+                            dataType: User
+                            value: (a) => a.CreatedBy
+                          - name: UploadedFrom
+                            label:
+                              text: Uploaded from
+                            dataType: Date
+                            constraint: GreaterOrEqual
+                            value: (a) => a.CreatedDate.Date
+                          - name: UploadedTo
+                            label:
+                              text: Uploaded to
+                            dataType: Date
+                            constraint: LesserOrEqual
+                            value: (a) => a.CreatedDate.Date
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: AttachmentText
+                                - - type: Field
+                                    property: AttachmentKind
+                                - - type: Field
+                                    property: AttachedTo
+                                - - type: Field
+                                    property: UploadedBy
+                                - - type: Field
+                                    property: UploadedFrom
+                                  - type: Field
+                                    property: UploadedTo
+                        columns:
+                          - type: Document
+                            name: File
+                            label:
+                              text: File
+                            value: (row, project, db, ctx) => row.File
+                            display: '(rev) => rev == null ? "" : rev.FileName'
+                          - type: Text
+                            name: Kind
+                            label:
+                              text: Kind
+                            value: (row, project, db, ctx) => row.Kind.Name
+                          - type: Text
+                            name: AttachedTo
+                            label:
+                              text: Attached to
+                            value: (row, project, db, ctx) => Attachments.TargetText(row)
+                          - type: Text
+                            name: Note
+                            label:
+                              text: Note
+                            value: (row, project, db, ctx) => row.Note
+                          - type: Text
+                            name: UploadedBy
+                            label:
+                              text: Uploaded by
+                            value: '(row, project, db, ctx) => row.CreatedBy == null ? "" : row.CreatedBy.Name'
+                          - type: Text
+                            name: When
+                            label:
+                              text: Uploaded
+                            value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                            customSort: (row, project, db, ctx) => row.CreatedDate
+                          - type: Action
+                            name: Actions
+                            label:
+                              text: Actions
+                            actions:
+                              - actionType: EntityDelete
+                                label:
+                                  text: Remove
+                                icon: Delete
+                                visible: (row, project, db, ctx) => Attachments.CanEdit(db, ctx, row)
+                                confirmationQuestion:
+                                  text: Remove the attachment?
+              - label:
+                  text: Capacity
+                icon: UserCircle
+                visible: (project, db, ctx) => (CaseProcesses.ProjectManagement(project) && TenantModules.On(db, project, TenantModule.Plan) && Access.Can(ctx, db, Permission.CapacityView)) && !MyDayFocus.Simple(db, ctx) && TenantModules.ProjectCapacities(db, project)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Box
+                        direction: Horizontal
+                        gap: Xs
+                        align: Center
+                        wrap: true
+                        elements:
+                          - type: Button
+                            action: OpenPage
+                            style: Normal
+                            page: Capacities
+                            label:
+                              text: Other weeks
+                            icon: Calendar
+                            parameters:
+                              Project: (project, db, ctx) => project
+                          - type: Button
+                            action: ExecuteCommand
+                            style: Normal
+                            command: RecalculateLoad
+                            invokeMode: ExecuteWithoutValidation
+                            completion: Stay
+                            visible: (project, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+                            label:
+                              text: Recalculate load
+                            icon: History
+                  - type: Text
+                    style: Quoted
+                    content:
+                      text: The load of the project's disciplines and people over 12 weeks, from all their projects (over 100 % red, 75-100 % amber). A cell opens the tasks and hours of the week. Other weeks pages back and forward in Capacities.
+                  - type: HtmlBox
+                    htmlContent: (project, db, ctx) => LoadUi.CapacitiesHtml(db, ctx, project)
+                    stylesheet: (project, db, ctx) => LoadUi.Css
+              - label:
+                  text: Communication
+                icon: Envelope
+                visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Helpdesk) && !Access.IsExternal(db, ctx) && MyDayFocus.Full(db, ctx) && (HelpdeskOverview.ProjectMessages(db, project).Any() || !WorkItemInbox.IsInternal(project))
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        style: Normal
+                        page: ReplyToCustomer
+                        openTarget: Modal
+                        label:
+                          text: New message
+                        icon: Envelope
+                        visible: (project, db, ctx) => !WorkItemInbox.IsInternal(project) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+                        parameters:
+                          Project: (project, db, ctx) => project
+                          To: (project, db, ctx) => CustomerComms.RecipientOf(db, project)
+                          Subject: (project, db, ctx) => CustomerComms.Subject(project)
+                  - type: Text
+                    content: '(project, db, ctx) => !project.WaitingForCustomerSince.HasValue ? "" : string.Format(App.Translations.UiWaitingForCustomer, Lang.Stamp(project.WaitingForCustomerSince), CustomerComms.WaitingReminderDays, CustomerComms.WaitingCloseDays)'
+                    visible: (project, db, ctx) => project.WaitingForCustomerSince.HasValue
+                    style: Important
+                  - type: Text
+                    style: Quoted
+                    visible: (project, db, ctx) => !HelpdeskOverview.ProjectMessages(db, project).Any()
+                    content:
+                      text: No messages yet.
+                  - type: DataGrid
+                    entity: CaseMessage
+                    clientEvaluation: true
+                    displayMode: Compact
+                    pageSize: 50
+                    visible: (project, db, ctx) => HelpdeskOverview.ProjectMessages(db, project).Any()
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => HelpdeskOverview.ProjectMessages(db, project))
+                    columns:
+                      - type: Entity
+                        name: When
+                        label:
+                          text: When
+                        value: (row, project, db, ctx) => row
+                        display: (row, project, db, ctx) => Lang.Stamp(row.CreatedAt)
+                        detailPage: Case message detail
+                        openTarget: Modal
+                        customSort: (row, project, db, ctx) => row.CreatedAt
+                      - type: Text
+                        name: From
+                        label:
+                          text: From
+                        value: (row, project, db, ctx) => TaskPreview.MessageFrom(row)
+                        sortable: false
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Type
+                        value: (row, project, db, ctx) => HelpdeskOverview.MessageKind(row)
+                        sortable: false
+                      - type: Text
+                        name: Text
+                        label:
+                          text: Message
+                        value: (row, project, db, ctx) => TaskPreview.MessageText(row)
+                        sortable: false
+                      - type: Entity
+                        name: Task
+                        label:
+                          text: Task
+                        value: (row, project, db, ctx) => row.WorkItem
+                        display: '(row, project, db, ctx) => row.WorkItem == null ? "" : ((row.WorkItem.Code ?? "") + " " + (row.WorkItem.Name ?? "")).Trim()'
+                        detailPage: Task preview
+                        openTarget: Modal
+                        sortable: false
+                      - type: Text
+                        name: Files
+                        label:
+                          text: Attachments
+                        value: (row, project, db, ctx) => HelpdeskOverview.MessageFiles(db, row)
+                        sortable: false
+                    highlights:
+                      - name:
+                          text: Shared note
+                        shading: Warning
+                        when: (row, project, db, ctx) => row.Type == MessageType.INTERNAL
+              - label:
+                  text: Activities
+                icon: AlarmClock
+                visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Time) && MyDayFocus.Full(db, ctx)
+                elements:
+                  - type: Text
+                    style: Quoted
+                    visible: (project, db, ctx) => !Scope.ProjectActivities(db, ctx, db.ActivitySet, project).Any()
+                    content:
+                      text: No time logged on the project yet.
+                  - type: DataGrid
+                    entity: Activity
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => Scope.ProjectActivities(db, ctx, db.ActivitySet, project))
+                    visible: (project, db, ctx) => Scope.ProjectActivities(db, ctx, db.ActivitySet, project).Any()
+                    defaultSortColumn: When
+                    defaultSortDirection: Desc
+                    pageSize: 100
+                    columns:
+                      - type: Text
+                        name: When
+                        label:
+                          text: When
+                        value: (activity, model, db, ctx) => activity.DateStart.ToString("d. M. yyyy H:mm")
+                        customSort: (activity, model, db, ctx) => activity.DateStart
+                      - type: Decimal
+                        name: Hours
+                        label:
+                          text: Hours
+                        value: (activity, model, db, ctx) => activity.Hours
+                        summaryType: Sum
+                      - type: Entity
+                        name: Activity
+                        label:
+                          text: Description
+                        value: (activity, model, db, ctx) => activity
+                        display: '(activity, model, db, ctx) => activity.Name == null || activity.Name.Trim() == "" || activity.Name == "NA" ? "(no description)" : activity.Name'
+                        customSort: (activity, model, db, ctx) => activity.Name
+                        detailPage: Activity detail
+                        openTarget: Modal
+                      - type: Text
+                        name: Task
+                        label:
+                          text: Task
+                        value: '(activity, model, db, ctx) => activity.WorkItem == null ? "" : activity.WorkItem.Code + " " + activity.WorkItem.Name'
+                      - type: Text
+                        name: Who
+                        label:
+                          text: Who
+                        value: (activity, model, db, ctx) => activity.Employee.Name
+                    filters:
+                      - name: Who
+                        label:
+                          text: Who
+                        constraint: AnyOf
+                        value: (activity) => activity.Employee
+                      - name: Month
+                        label:
+                          text: Month
+                        dataType: DateRange
+                        constraint: InsideRange
+                        value: (activity) => new DateRange(activity.DateStart, activity.DateStop)
+                    filtersView:
+                      elements:
+                        - type: ColumnLayout
+                          columns:
+                            - - type: Field
+                                property: Who
+                                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                            - - type: Field
+                                property: Month
+                                dateRangeMode: Month
+              - label:
+                  text: What AI did
+                icon: Magic
+                visible: (project, db, ctx) => AiOverview.HasAny(db, ctx, project)
+                elements:
+                  - type: Stack
+                    align: End
+                    padding:
+                      bottom: Md
+                    elements:
+                      - type: Button
+                        action: OpenPage
+                        page: AI overview
+                        style: Link
+                        label:
+                          text: Full overview
+                        icon: ExternalLink
+                        parameters:
+                          Case: (project, db, ctx) => project
+                          From: (project, db, ctx) => DateTime.Today.AddDays(-90)
+                  - type: Text
+                    style: Important
+                    content: (project, db, ctx) => AiOverview.ProjectSummary(db, ctx, project)
+                  - type: Text
+                    content: (project, db, ctx) => AiOverview.AcceptanceByKind(AiOverview.OfProject(db, ctx, project))
+                  - type: DataGrid
+                    entity: AiEvent
+                    clientEvaluation: true
+                    displayMode: Compact
+                    pageSize: 20
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => AiOverview.OfProject(db, ctx, project).AsQueryable())
+                    visible: (project, db, ctx) => (AiOverview.OfProject(db, ctx, project)).Any()
+                    defaultSortColumn: When
+                    defaultSortDirection: Desc
+                    responsive:
+                      mode: OverflowToPanel
+                      visibleFirstColumns: 2
+                      visibleLastColumns: 1
+                    columns:
+                      - type: Text
+                        name: When
+                        label:
+                          text: When
+                        value: (row, project, db, ctx) => AiOverview.When(row.At)
+                        customSort: (row, project, db, ctx) => row.At
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: Kind
+                        value: (row, project, db, ctx) => row.Kind.Name
+                      - type: Text
+                        name: What
+                        label:
+                          text: What
+                        value: (row, project, db, ctx) => row.What
+                      - type: Text
+                        name: Detail
+                        label:
+                          text: Detail
+                        value: (row, project, db, ctx) => row.Detail
+                      - type: Text
+                        name: Source
+                        label:
+                          text: Source
+                        value: (row, project, db, ctx) => row.SourceText
+                      - type: Text
+                        name: Decision
+                        label:
+                          text: Decision
+                        value: (row, project, db, ctx) => AiOverview.Decision(row)
+                        customSort: (row, project, db, ctx) => row.Outcome.Name
+                      - type: Text
+                        name: Reason
+                        label:
+                          text: Reason (rejected)
+                        value: (row, project, db, ctx) => row.Reason
+                      - type: Action
+                        name: Open
+                        label:
+                          text: Open
+                        actions:
+                          - actionType: OpenPage
+                            page: Meeting detail
+                            entity: (row, project, db, ctx) => row.Meeting
+                            openTarget: Modal
+                            label:
+                              text: Meeting
+                            icon: Comments
+                            visible: (row, project, db, ctx) => row.Meeting != null
+                          - actionType: OpenPage
+                            page: Proposal detail
+                            entity: (row, project, db, ctx) => row.Proposal
+                            openTarget: Modal
+                            label:
+                              text: Proposal
+                            icon: Magic
+                            visible: (row, project, db, ctx) => row.Proposal != null
+                          - actionType: OpenPage
+                            page: CaseDocument detail
+                            entity: (row, project, db, ctx) => row.Document
+                            openTarget: Modal
+                            label:
+                              text: Document
+                            icon: FileAlt
+                            visible: (row, project, db, ctx) => row.Document != null
+                          - actionType: OpenPage
+                            page: AI call detail
+                            entity: (row, project, db, ctx) => row.AiCall
+                            openTarget: Modal
+                            label:
+                              text: AI call (input and output)
+                            icon: History
+                            visible: (row, project, db, ctx) => row.AiCall != null && AiOverview.CanOpenCall(db, ctx)
+                    highlights:
+                      - name:
+                          text: Waiting for a decision
+                        shading: Warning
+                        columns:
+                          - Decision
+                        when: (row, project, db, ctx) => row.Outcome == AiOutcome.WAITING
+                      - name:
+                          text: Accepted
+                        shading: Success
+                        columns:
+                          - Decision
+                        when: (row, project, db, ctx) => row.Outcome == AiOutcome.ACCEPTED
+                      - name:
+                          text: Rejected
+                        shading: Secondary
+                        columns:
+                          - Decision
+                        when: (row, project, db, ctx) => row.Outcome == AiOutcome.REJECTED
+                      - name:
+                          text: Failed
+                        shading: Danger
+                        columns:
+                          - Decision
+                        when: (row, project, db, ctx) => row.Outcome == AiOutcome.FAILED
+              - label:
+                  text: History
+                icon: History
+                visible: (project, db, ctx) => Access.SeesHistory(db, ctx)
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: CaseEvent
+                    dataSource: (project, db, ctx) => CustomerAccess.StaffRows(project, () => db.CaseEventSet.Where(e => e.Case.Id == project.Id))
+                    visible: (project, db, ctx) => (db.CaseEventSet.Where(e => e.Case.Id == project.Id)).Any()
+                    defaultSortColumn: When
+                    defaultSortDirection: Desc
+                    columns:
+                      - type: Text
+                        name: When
+                        label:
+                          text: When
+                        value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, project, db, ctx) => row.CreatedDate
+                      - type: Text
+                        name: Kind
+                        label:
+                          text: What
+                        value: (row, project, db, ctx) => row.Kind.Name
+                      - type: Text
+                        name: From
+                        label:
+                          text: From
+                        value: (row, project, db, ctx) => row.From
+                      - type: Text
+                        name: To
+                        label:
+                          text: To
+                        value: (row, project, db, ctx) => row.To
+                      - type: Text
+                        name: Reason
+                        label:
+                          text: Reason
+                        value: (row, project, db, ctx) => ProjectsUi.EventReason(row.Reason)
+                        customSort: (row, project, db, ctx) => row.Reason
+                      - type: Text
+                        name: Source
+                        label:
+                          text: Source
+                        value: (row, project, db, ctx) => WorkItems.SourceLabel(row.Source)
+                        customSort: (row, project, db, ctx) => row.Source
+                  - type: EntityAuditTimeline
+                    title:
+                      text: Changes of the project
+  - type: PageView
+    name: Customer part
+    entity: Case
+    value: (project, db, ctx) => CustomerAccess.Mine(db, ctx, project)
+    visible: (project, db, ctx) => Access.IsCustomer(db, ctx)
+    elements:
+      - type: PageHeader
+        title: '(project, db, ctx) => project == null ? "" : project.Name'
+        subtitle: '(project, db, ctx) => project == null ? "" : project.Number'
+        toolbar:
+          type: WorkflowToolbar
+        endActions:
+          - type: Button
+            action: OpenPage
+            style: Normal
+            page: CustomerAddFile
+            openTarget: Modal
+            label:
+              text: New document
+            icon: UploadFile
+            parameters:
+              Project: (project, db, ctx) => project
+          - type: Button
+            action: OpenPage
+            style: Primary
+            page: CustomerWriteMessage
+            openTarget: Modal
+            label:
+              text: New message
+            icon: Comments
+            parameters:
+              Project: (project, db, ctx) => project
+      - type: PageContent
+        elements:
+          - type: TabContainer
+            tabs:
+              - label:
+                  text: Detail
+                icon: Edit
+                elements:
+                  - type: ColumnLayout
+                    columns:
+                      - - type: Box
+                          surface: Surface
+                          border: true
+                          radius: Md
+                          padding: Lg
+                          elements:
+                            - type: Field
+                              label:
+                                text: Request
+                              property: OriginalRequest
+                              enabled: false
+                              height: 120px
+                            - type: Field
+                              label:
+                                text: Summary
+                              property: Summary
+                              enabled: false
+                              height: 200px
+                      - - type: Box
+                          surface: Surface
+                          border: true
+                          radius: Md
+                          padding: Lg
+                          elements:
+                            - type: Text
+                              style: Quoted
+                              visible: (project, db, ctx) => !AssistantMemory.HasLivingDocument(db, project)
+                              content:
+                                text: No shared document yet.
+                            - type: Stack
+                              visible: (project, db, ctx) => AssistantMemory.HasLivingDocument(db, project)
+                              elements:
+                                - type: HtmlBox
+                                  htmlContent: (project, db, ctx) => AssistantMemory.LivingDocHtml(db, project)
+                                  stylesheet: (project, db, ctx) => AssistantMemory.LivingDocCss(db, project) + " html{height:560px;overflow-y:auto}"
+              - label:
+                  text: Tasks
+                icon: TasksAlt
+                elements:
+                  - type: DataGrid
+                    pageSize: 15
+                    entity: WorkItem
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (project, db, ctx) => CustomerAccess.ProjectTasks(db, ctx, db.WorkItemSet, project).ToList().AsQueryable()
+                    columns:
+                      - type: Entity
+                        name: Task
+                        label:
+                          text: Task
+                        value: (row, project, db, ctx) => row
+                        display: (row, project, db, ctx) => CustomerAccess.TaskName(row)
+                        detailPage: Work item detail
+                        customSort: (row, project, db, ctx) => row.Name
+                      - type: Text
+                        name: State
+                        label:
+                          text: State
+                        value: (row, project, db, ctx) => SimpleStates.Text(row)
+                      - type: Text
+                        name: Due
+                        label:
+                          text: Due
+                        value: '(row, project, db, ctx) => row.DueDate.HasValue ? Lang.Date(row.DueDate.Value) : ""'
+                        customSort: (row, project, db, ctx) => row.DueDate
+                      - type: Text
+                        name: Who
+                        label:
+                          text: Who
+                        value: (row, project, db, ctx) => CustomerAccess.TaskOwner(db, ctx, row)
+                        sortable: false
+                    highlights:
+                      - name:
+                          text: New
+                        shading: Primary
+                        columns:
+                          - State
+                        when: (row, project, db, ctx) => SimpleStates.Of(row) == SimpleStates.New
+                      - name:
+                          text: In progress
+                        shading: Warning
+                        columns:
+                          - State
+                        when: (row, project, db, ctx) => SimpleStates.Of(row) == SimpleStates.Running
+                      - name:
+                          text: Waiting
+                        shading: Info
+                        columns:
+                          - State
+                        when: (row, project, db, ctx) => SimpleStates.Of(row) == SimpleStates.Waiting
+                      - name:
+                          text: Done
+                        shading: Success
+                        columns:
+                          - State
+                        when: (row, project, db, ctx) => SimpleStates.Of(row) == SimpleStates.Done
+                      - name:
+                          text: Cancelled
+                        shading: Danger
+                        columns:
+                          - State
+                        when: (row, project, db, ctx) => SimpleStates.Of(row) == SimpleStates.Cancelled
+              - label:
+                  text: Meetings
+                icon: Comments
+                elements:
+                  - type: DataGrid
+                    entity: Meeting
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (project, db, ctx) => CustomerAccess.ProjectMeetings(db, ctx, db.MeetingSet, project)
+                    columns:
+                      - type: Entity
+                        name: Meeting
+                        label:
+                          text: Meeting
+                        value: (row, project, db, ctx) => row
+                        display: (row, project, db, ctx) => row.Name
+                        detailPage: Meeting detail
+                      - type: Text
+                        name: Date
+                        label:
+                          text: When
+                        value: (row, project, db, ctx) => Lang.Date(row.Date)
+                        customSort: (row, project, db, ctx) => row.Date
+              - label:
+                  text: Documents
+                icon: Folder
+                elements:
+                  - type: SectionHeader
+                    title:
+                      text: Files
+                  - type: DataGrid
+                    entity: Attachment
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (project, db, ctx) => CustomerAccess.ProjectFiles(db, ctx, db.AttachmentSet, project)
+                    columns:
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (row, project, db, ctx) => row.File
+                        display: '(rev) => rev == null ? "" : rev.FileName'
+                      - type: Text
+                        name: AttachedTo
+                        label:
+                          text: Attached to
+                        value: (row, project, db, ctx) => CustomerAccess.FileTarget(row)
+                        sortable: false
+                      - type: Text
+                        name: Note
+                        label:
+                          text: Note
+                        value: (row, project, db, ctx) => row.Note
+                      - type: Text
+                        name: When
+                        label:
+                          text: Uploaded
+                        value: (row, project, db, ctx) => Lang.Stamp(row.CreatedDate)
+                        customSort: (row, project, db, ctx) => row.CreatedDate
+                  - type: SectionHeader
+                    margin:
+                      top: Lg
+                    title:
+                      text: Documents
+                  - type: DataGrid
+                    entity: CaseDocument
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (project, db, ctx) => CustomerAccess.ProjectDocuments(db, ctx, project)
+                    columns:
+                      - type: Text
+                        name: Name
+                        label:
+                          text: Document
+                        value: (row, project, db, ctx) => row.Name
+                      - type: Document
+                        name: File
+                        label:
+                          text: File
+                        value: (row, project, db, ctx) => row.File
+                        display: '(rev) => rev == null ? "" : rev.FileName'
+                        emptyPlaceholder: "-"
+                      - type: Text
+                        name: When
+                        label:
+                          text: Date
+                        value: (row, project, db, ctx) => Lang.Date(row.SentAt ?? row.CreatedDate)
+                        customSort: (row, project, db, ctx) => row.CreatedDate
+              - label:
+                  text: Communication
+                icon: EnvelopeOpen
+                elements:
+                  - type: DataGrid
+                    entity: CaseMessage
+                    displayMode: Compact
+                    clientEvaluation: true
+                    dataSource: (project, db, ctx) => CustomerAccess.Messages(db, ctx, db.CaseMessageSet, project, null)
+                    columns:
+                      - type: Text
+                        name: When
+                        label:
+                          text: When
+                        value: (row, project, db, ctx) => Lang.Stamp(row.CreatedAt)
+                        customSort: (row, project, db, ctx) => row.CreatedAt
+                      - type: Text
+                        name: From
+                        label:
+                          text: From
+                        value: (row, project, db, ctx) => CustomerAccess.MessageFrom(row)
+                        sortable: false
+                      - type: Text
+                        name: Body
+                        label:
+                          text: Message
+                        value: (row, project, db, ctx) => WorkItemInbox.Plain(row.Body, 4000)
+                        sortable: false
+accessCondition: (item, db, ctx) => Scope.CanOpen(db, ctx, item) || CustomerAccess.CanView(db, ctx, item)
+modalWindowSize: Medium

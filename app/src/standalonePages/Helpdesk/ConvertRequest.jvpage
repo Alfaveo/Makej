@@ -1,0 +1,93 @@
+command: ConvertRequest
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Request != null && Requests.CanDecide(db, ctx, model.Request)
+elements:
+  - type: PageHeader
+    title:
+      text: Convert the request
+    subtitle: (model, db, ctx) => Requests.Label(model.Request)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Convert
+        icon: CheckCircle
+  - type: Text
+    style: Quoted
+    content: '(model, db, ctx) => model.Request == null || string.IsNullOrWhiteSpace(model.Request.Text) ? "No text." : WorkItemInbox.Plain(model.Request.Text, 600)'
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Mode
+          options: (model, db, ctx) => Requests.Modes()
+          optionLabel: (k, db, ctx) => Requests.ModeName(k)
+          value: (model, db, ctx) => Requests.ProposedMode(db, model.Request)
+      - - type: Field
+          property: Name
+          label: '(model, db, ctx) => Requests.IsProject(model.Mode) ? "Name of the project" : "Name of the task"'
+          visible: (model, db, ctx) => !Requests.IsAttach(model.Mode)
+          value: '(model, db, ctx) => model.Request == null ? "" : model.Request.Subject'
+          validators:
+            - message:
+                text: Write the name
+              severity: Error
+              when: (model, db, ctx) => Requests.IsAttach(model.Mode) || !string.IsNullOrWhiteSpace(model.Name)
+  - type: PageView
+    visible: (model, db, ctx) => Requests.IsProject(model.Mode)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Company
+              options: (model, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).OrderBy(c => c.Name)
+              value: (model, db, ctx) => Requests.ProposedCompany(db, model.Request)
+          - - type: Field
+              property: Product
+              options: (model, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, model.Company)
+              value: (model, db, ctx) => Requests.ProposedProduct(db, model.Request)
+              validators:
+                - message:
+                    text: Choose the application - the new project is created in it.
+                  severity: Error
+                  when: (model, db, ctx) => !Requests.IsProject(model.Mode) || model.Product != null
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Process
+              options: (model, db, ctx) => ProjectSettings.Processes(db, ctx, model.Company, model.Process)
+              value: (model, db, ctx) => Requests.ProposedProcess(db, model.Request, model.Company, model.Product)
+          - - type: Field
+              property: Assignee
+              label: (model, db, ctx) => Requests.AssigneeLabel(model.Mode)
+              options: (model, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              value: (model, db, ctx) => Requests.ProposedAssignee(db, ctx, model.Request, model.Mode, model.Product)
+  - type: ColumnLayout
+    visible: (model, db, ctx) => !Requests.IsProject(model.Mode)
+    columns:
+      - - type: Field
+          property: Project
+          options: (model, db, ctx) => Requests.Projects(db, ctx, model.Request)
+          value: "(model, db, ctx) => model.Request == null ? null! : Requests.ProposedProject(db, model.Request)"
+          validators:
+            - message:
+                text: Choose the project.
+              severity: Error
+              when: (model, db, ctx) => Requests.IsProject(model.Mode) || model.Project != null
+      - - type: Field
+          property: Assignee
+          label: (model, db, ctx) => Requests.AssigneeLabel(model.Mode)
+          visible: (model, db, ctx) => Requests.IsTask(model.Mode)
+          options: (model, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+          value: (model, db, ctx) => Requests.ProposedAssignee(db, ctx, model.Request, model.Mode, model.Product)
+  - type: ColumnLayout
+    visible: (model, db, ctx) => Requests.IsTask(model.Mode)
+    columns:
+      - - type: Field
+          property: Due
+          value: "(model, db, ctx) => model.Request == null ? null : model.Request.Due"
+      - []
+  - type: Text
+    visible: (model, db, ctx) => model.Request != null && model.Request.SendDraft && !string.IsNullOrWhiteSpace(model.Request.DraftReply)
+    content:
+      text: The draft reply of the request goes to the customer.

@@ -1,0 +1,210 @@
+id: 3d25e88e-4d50-4fd6-a981-98d024a1297a
+displayName:
+  text: Person
+displayNamePlural:
+  text: People
+display: (item) => item.Name
+icon: AddressBook
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => EmployeeRules.CanEdit(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: e050fd67-d2b1-480b-bdcf-84c58229c417
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: User
+    id: b9949532-5958-42a4-93bd-b7e9b9575a00
+    name: Account
+    defaultLabel:
+      text: Account
+  - type: String
+    id: b3c802c0-ae06-46ec-97f3-65c89d8bea76
+    name: PrivateEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Private Email
+  - type: String
+    id: 2ba6e244-b393-42c5-b001-c1b61ab015c2
+    name: ICO
+    defaultLabel:
+      text: Company ID
+    stringKind: Plain
+  - type: Bool
+    id: be7ec750-61f0-440e-a585-01d32341c5a9
+    name: PayVAT
+    defaultLabel:
+      text: VAT payer
+  - type: String
+    id: 49e35eed-0bd5-49dc-a284-5d655cdd7e0c
+    name: VAT
+    defaultLabel:
+      text: VAT ID
+    stringKind: Plain
+  - type: String
+    id: f022b241-43fd-4c41-b938-9fc984d0a695
+    name: ShortName
+    stringKind: Plain
+    defaultLabel:
+      text: Short name
+  - type: String
+    id: 5815b5c9-3939-4452-bd2d-cb5dcdaeb5d6
+    name: Color
+    defaultLabel:
+      text: Color
+    stringKind: Plain
+  - type: String
+    id: 60beace9-922e-4e76-bdf6-00b3163d048a
+    name: APIURL
+    stringKind: Plain
+    defaultLabel:
+      text: API URL
+  - type: String
+    id: 792eb3ac-8563-48ef-a876-f1c399204294
+    name: APIKEY
+    stringKind: Plain
+    defaultLabel:
+      text: API key
+  - type: Bool
+    id: ee9dd91c-a6fe-49c9-a4b0-75746ad1f602
+    name: Notifications
+    defaultLabel:
+      text: Notifications
+  - type: Decimal
+    id: 1b0a5a6e-6b77-4267-ba63-70e26ff550a0
+    name: WeeklyHours
+    defaultLabel:
+      text: Weekly hours
+  - type: String
+    id: 051a9701-46e6-4305-946f-1fc813f0411d
+    name: InvoicingApp
+    stringKind: Plain
+    defaultLabel:
+      text: Invoicing application
+  - id: 1f9edd32-a600-480a-bcb5-fc18042c16d1
+    type: DateTime
+    name: StartDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Start date
+  - id: a2a0a321-15e2-48ef-a2a8-ebb01ce9c30a
+    type: DateTime
+    name: EndDate
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: End date
+  - id: 089cc87e-da1a-4ad3-a470-f7261dec8397
+    type: Decimal
+    name: DailyProjectHours
+    nullable: true
+    defaultLabel:
+      text: Project hours per day (own)
+  - id: 25170c1b-f5a0-4049-9a80-4ea24e92824c
+    type: DateTime
+    name: DailySummarySentAt
+    nullable: true
+    defaultLabel:
+      text: Last daily summary (without an account)
+  - id: 2ae40f71-a9a4-4fe1-82fb-e0c219c4da7b
+    type: Bool
+    name: DailySummaryOff
+    default: false
+    defaultLabel:
+      text: No daily summary e-mail
+  - id: 8a810b72-568f-4e4c-a286-3592ef19ea16
+    type: String
+    name: MyDayProjectsView
+    stringKind: Plain
+    nullable: true
+    default: (item, db, ctx) => ""
+    defaultLabel:
+      text: View of My projects
+  - id: 2b695843-d459-4249-9096-56f56352f441
+    type: Bool
+    name: MyDayManagement
+    default: true
+    defaultLabel:
+      text: Show management items on My day
+references:
+  - type: Codebook
+    id: e77b0c21-1a99-4e8f-bd04-6d316183c88b
+    name: Status
+    codebook: EmployeeStatus
+    defaultCodebookEntry: DISABLED
+    defaultLabel:
+      text: Status
+  - type: Codebook
+    id: 83058cdf-b26f-45cb-92dd-818467421704
+    name: EmployeeType
+    codebook: EmployeeType
+    defaultCodebookEntry: CONTRACTOR
+    defaultLabel:
+      text: Employee Type
+  - type: DirectNullable
+    id: 8ddbdeb4-f05a-49d7-8207-5dd961ef0250
+    name: CurrentTenant
+    entity: Tenant
+    defaultLabel:
+      text: Current company
+  - id: 2ceadcdd-d6aa-464d-8fa9-b29d63d4f92b
+    type: DirectNullable
+    name: Discipline
+    entity: Discipline
+    defaultLabel:
+      text: Discipline
+workflow:
+  stateReference: Status
+  states:
+    - state: DISABLED
+    - state: ACTIVE
+  transitions:
+    - originalState: ACTIVE
+      destinationState: DISABLED
+      style: Normal
+      visible: (employee, database, ctx) => EmployeeTransitions.CanChange(database, ctx)
+      conditions:
+        - message:
+            text: Only a manager activates or disables a person
+          severity: Error
+          when: (employee, db, ctx) => EmployeeTransitions.CanChange(db, ctx)
+          applicable: (employee, db, ctx) => StateChange.ByPerson(employee, ctx)
+    - originalState: DISABLED
+      destinationState: ACTIVE
+      style: Normal
+      visible: (employee, database, ctx) => EmployeeTransitions.CanChange(database, ctx)
+      conditions:
+        - message:
+            text: Only a manager activates or disables a person
+          severity: Error
+          when: (employee, db, ctx) => EmployeeTransitions.CanChange(db, ctx)
+          applicable: (employee, db, ctx) => StateChange.ByPerson(employee, ctx)
+businessEvents:
+  - command: OnEmployeeCapacityChanged
+    triggers:
+      - type: EntityPropertyUpdated
+        property: WeeklyHours
+      - type: EntityPropertyUpdated
+        property: DailyProjectHours
+      - type: EntityPropertyUpdated
+        property: StartDate
+      - type: EntityPropertyUpdated
+        property: EndDate
+      - type: EntityPropertyUpdated
+        property: Status
+    executionMode: Queued
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+searchIndexes:
+  - name: People
+    entity: Employee
+    detailPage: Employee detail
+    title: (e, db, ctx) => e.Name
+    attributes:
+      - Name
+      - ShortName

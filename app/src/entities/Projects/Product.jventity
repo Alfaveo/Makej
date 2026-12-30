@@ -1,0 +1,167 @@
+id: fc7ba87a-db7e-450d-8c10-349da8fb3344
+displayName:
+  text: Product
+displayNamePlural:
+  text: Products
+display: (item) => item.Name
+icon: Browser
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx) && MonthClose.MayDeleteApplication(db, item)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: cf5e794f-952f-4cb0-85d6-c0428148862d
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: be65636c-df48-4499-b70e-407c113edd45
+    name: Description
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Description
+  - type: Document
+    id: c2d535c9-44c1-49ec-9c4a-547ff11a2e08
+    name: InternalKB
+    defaultLabel:
+      text: Internal knowledge base
+    documentKind: General
+  - type: Document
+    id: 7319e9f6-6490-4625-a276-6ec8bb50e8fb
+    name: HelpdeskKB
+    defaultLabel:
+      text: Helpdesk knowledge base
+    documentKind: General
+  - type: String
+    id: c4839665-23a8-4ea4-831e-0d7537d0238b
+    name: FlowErpSaleId
+    stringKind: Plain
+    defaultLabel:
+      text: FlowERP sale ID
+  - type: String
+    id: 5c50815c-43e0-4af9-b280-46745fb63351
+    name: Goals
+    defaultLabel:
+      text: Goals
+    stringKind: RichTextMarkdown
+  - type: String
+    id: 4ab03297-fa91-4617-b78d-33c3768218e8
+    name: RepoUrl
+    stringKind: Plain
+    defaultLabel:
+      text: Repository URL
+  - type: String
+    id: ab23cacf-1bae-4d9e-8fde-68d589919752
+    name: CrmId
+    stringKind: Plain
+    defaultLabel:
+      text: CRM ID
+  - type: DateTime
+    id: d504a6ba-c9fb-47d6-8412-216c9230255a
+    name: SlaValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: SLA valid to
+  - id: b0c3b4f2-39eb-4236-8a99-a456d909e16a
+    type: Bool
+    name: FlatRate
+    default: false
+    defaultLabel:
+      text: Flat rate
+  - id: bb76626c-361d-4402-9784-fb358c65c176
+    type: DateTime
+    name: FlatRateValidTo
+    dateTimeKind: DateOnly
+    nullable: true
+    defaultLabel:
+      text: Flat rate valid to
+references:
+  - type: Codebook
+    id: 22a534b8-ab3c-40de-9e85-43fde621a469
+    name: AppStatus
+    codebook: AppStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Product status
+  - type: DirectNullable
+    id: 39767541-18a1-462b-a896-6965911d2162
+    name: Owner
+    entity: Employee
+    defaultLabel:
+      text: Owner
+  - type: Direct
+    id: 1dcd40e1-ecd9-4ab8-af7d-05f7fcc40976
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: EntityAggregation
+    id: 5ed53adb-9f70-473c-8d3b-337e368d5c9a
+    name: Attachments
+    entity: Attachment
+    defaultLabel:
+      text: Attachments
+    complementary: Product
+  - type: EntityComposition
+    id: f13c06d1-177b-44cb-81b7-a4439e2936d2
+    name: Projects
+    entity: Case
+    defaultLabel:
+      text: Projects
+    complementary: Product
+  - type: EntityManyToMany
+    id: 7e973450-ca56-4090-9e88-13ac12fc86b6
+    name: Team
+    entity: Employee
+    defaultLabel:
+      text: Team
+  - type: DirectNullable
+    id: 0f580eb1-914b-458c-8829-056d5ebff188
+    name: BackupOwner
+    entity: Employee
+    defaultLabel:
+      text: Backup Owner
+  - type: Direct
+    id: 0771d86d-bf01-4015-acad-11bc1a918ce0
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: Codebook
+    id: e417bc45-b80c-42cc-b5d3-0aaa0f06105b
+    name: ApprovalMode
+    codebook: ApprovalMode
+    defaultCodebookEntry: INHERIT
+    defaultLabel:
+      text: Approval
+  - type: DirectNullable
+    id: 854ca5ad-a561-4d29-a8fb-21070e7ad215
+    name: Approver
+    defaultLabel:
+      text: Approver
+    entity: Contact
+  - type: Codebook
+    id: 2563a4d2-042b-490c-92d9-a3cb7ff37f68
+    name: SlaLevel
+    codebook: SlaLevel
+    defaultCodebookEntry: NONE
+    defaultLabel:
+      text: SLA level
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Name
+    - Description
+    - Goals
+    - RepoUrl
+    - FlowErpSaleId
+    - CrmId
+  trackedReferences:
+    - AppStatus
+    - Owner
+    - Company
+  access: (db, ctx) => db is AppDatabase appDb && Access.SeesHistory(appDb, ctx)

@@ -1,0 +1,167 @@
+id: 6e2d0546-8d8d-47ff-bc08-4c6b88771ad8
+displayName: Task kind
+displayNamePlural: Task kinds
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: c875b238-24bd-46cc-8312-0be9bfd6f3f5
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 28fe61f1-d9e6-4c36-bb6d-ef1bddbf56e0
+    code: UNASSIGNED_REQUEST
+    Name:
+      text: Unassigned request
+  - id: 5a8fd774-3f54-4842-a669-143ebe31716b
+    code: SLA_AT_RISK
+    Name:
+      text: SLA at risk
+  - id: 6a46eb43-7ab4-4511-84ae-0ceb2c595713
+    code: ESTIMATE_100
+    Name:
+      text: Estimate reached
+  - id: d5753c07-b9f1-4675-9920-e8fcfbc3785c
+    code: OVER_ESTIMATE
+    Name:
+      text: Over estimate
+  - id: ab627290-41da-4aaf-82fb-7784362377bf
+    code: HOURS_100
+    Name:
+      text: Included hours used up
+  - id: 59bc9008-e382-4de6-ac75-0538aaf0f7b5
+    code: HOURS_OVER
+    Name:
+      text: Included hours exceeded
+  - id: 9b4562fd-53fd-40c6-912c-c5a012e83d0d
+    code: ACTION_ESTIMATE
+    Name:
+      text: Estimate the request
+  - id: 55d5511c-4288-4ea3-92d8-84df7fb0fc2b
+    code: ACTION_SEND
+    Name:
+      text: Send for approval
+  - id: 6ea0cdaa-e0b9-4c3b-b2d0-0744e9f894a8
+    code: ACTION_ACCEPT
+    Name:
+      text: Accept the work
+  - id: b94b4695-5e52-433b-ad2a-9a9bb3333a40
+    code: ACTION_REPORT_TIME
+    Name:
+      text: Report time
+  - id: cce2b8c4-d00d-47d0-9ef7-61c1bbde4944
+    code: ACTION_CLOSE
+    Name:
+      text: Close the project
+  - id: fa6dc3bb-06a0-444d-b46c-fd63bf9b766a
+    code: ACTION_INVOICE
+    Name:
+      text: Invoice the hours
+  - id: 6209bb4e-e499-4a2a-9da0-4eec79633f9a
+    code: CUSTOMER_MESSAGE
+    Name:
+      text: Customer message
+  - id: ba51f0af-e0cc-4091-94d0-31f981f5c3ce
+    code: CHANGE_REQUEST_DECIDED
+    Name:
+      text: Change request decided
+  - id: 061e398a-20ad-498d-a5c3-c99e001941d7
+    code: PLAN_CONFLICT
+    Name:
+      text: Plan conflict
+  - id: 848923b7-4839-47f4-bd50-2a2623a843c5
+    code: PLAN_OVERLOAD
+    Name:
+      text: Overload
+  - id: eaab349b-fa71-4e8f-adfc-2848281ab47b
+    code: PLAN_NO_DATE
+    Name:
+      text: No promised date
+  - id: 5b416e0e-773f-4ab5-aa64-664135d23a6b
+    code: PLAN_PROPOSAL
+    Name:
+      text: Plan proposal
+  - id: e147f4dc-c835-4cec-b2f0-b1572e87c094
+    code: TRIAGE_REVIEW
+    Name:
+      text: AI triage to review
+  - id: c3d896b0-141d-45fa-9c01-80041f6165d9
+    code: MAILBOX_ERROR
+    Name:
+      text: Mailbox error
+  - id: 274117c4-cfeb-42f1-9275-904457ac0828
+    code: TASK
+    Name:
+      text: Task
+  - id: bcda7c3f-6218-4f6f-8cd5-635b54c89b8b
+    code: WORK
+    Name:
+      text: Work
+  - id: 2f087e3a-08b4-4679-8eb2-7eddf2a4e0d3
+    code: GATE_SLACK
+    Name:
+      text: Gate slack low
+  - id: 2b946b4b-4877-46fa-bea8-cb610afb1493
+    code: HANDOFF_SOON
+    Name:
+      text: Hand-off soon
+  - id: e6f39de8-d1c0-4b36-93d4-d3d54d2b369b
+    code: OVERDUE
+    Name:
+      text: Overdue
+  - id: 09198cc8-7bd6-4999-bfda-3b926f8f45a2
+    code: SHOULD_HAVE_STARTED
+    Name:
+      text: Should have started
+  - id: 12f6ece8-37db-463c-8578-fe1cb55e3bed
+    code: OVERLAP
+    Name:
+      text: Overlap
+  - id: 38a56899-5676-420f-bb0e-1d7a0b8374a6
+    code: NO_PEOPLE
+    Name:
+      text: Nobody for the work
+  - id: ac4ddc89-387a-4925-beb7-e8e316ae7814
+    code: RISK_NO_MITIGATION
+    Name:
+      text: High risk without mitigation
+  - id: 5f14fbb5-9d66-4ea5-8e88-653092e8e4dc
+    code: NO_OWNER
+    Name:
+      text: No owner
+  - id: 25c1cd97-8b99-4695-be5c-65f9bf76a461
+    code: PLAN_END_PASSED
+    Name:
+      text: Planned end passed
+  - id: 9ca2b85f-7676-47a4-badc-fe06790cbab6
+    code: CAPACITY_OVERLOAD
+    Name:
+      text: Discipline overloaded
+  - id: 375b514a-8e17-49a9-b4fb-c00f5ad59f42
+    code: CAPACITY_CONFLICT
+    Name:
+      text: Conflict between projects
+  - id: c85d1b6f-b994-478e-8d13-f222856bbb32
+    code: PLAN_GAPS
+    Name:
+      text: Gaps in the plan (estimate, dependency)
+  - id: f30d8fa2-df74-401a-85da-d7d120e697b0
+    code: MEETING_AI
+    Name:
+      text: Meeting AI processing finished
+  - id: 01a8be86-0436-4653-842d-c5a2507838a6
+    code: PERSON_NO_CAPACITY
+    Name:
+      text: Person without capacity
+  - id: c8efb603-08e9-4f7a-b2c1-1ef3a2fadeca
+    code: APPROVAL_STALE
+    Name:
+      text: Approval waiting too long
+  - id: 1caf7397-a174-4648-a8cb-24a5f3d4d170
+    code: TIME_NOT_LOGGED
+    Name:
+      text: Work not logged for long
+  - id: 23a9420e-4e4e-4c1a-8e47-081c24114bf2
+    code: TIME_MONTH_CONFIRM
+    Name:
+      text: Confirm time logs of the month

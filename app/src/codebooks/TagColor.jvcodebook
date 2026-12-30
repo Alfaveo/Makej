@@ -1,0 +1,41 @@
+id: 830e6a83-1513-4104-a06c-1cd441a98d57
+displayName: Tag colour
+displayNamePlural: Tag colours
+display: (item) => item.Name
+attributes:
+  - id: cb5e5e65-e07e-4982-a655-12c34c6f2910
+    type: String
+    name: Name
+entries:
+  - id: 8ada3404-89ce-4c7b-986e-023ab603edc8
+    code: GREY
+    Name:
+      text: Grey
+  - id: 3f28a7ed-84c3-401a-a3fc-5d6a18d20671
+    code: RED
+    Name:
+      text: Red
+  - id: 1e1e679a-27fc-449f-8f3e-5ffbec440b92
+    code: ORANGE
+    Name:
+      text: Orange
+  - id: 0e803a4c-ae83-491c-993f-951d586cdca3
+    code: YELLOW
+    Name:
+      text: Yellow
+  - id: 1720bde4-5d4a-4743-bd12-f8de32d3d461
+    code: GREEN
+    Name:
+      text: Green
+  - id: 7e06d18c-c89b-4f87-b659-14b6128f4f71
+    code: BLUE
+    Name:
+      text: Blue
+  - id: b1ae5394-e3e3-41ba-9ca0-e7a91ffad5a3
+    code: PURPLE
+    Name:
+      text: Purple
+  - id: 2963c8e3-88e4-48bd-bc3c-645bb59a7f32
+    code: PINK
+    Name:
+      text: Pink

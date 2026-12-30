@@ -1,0 +1,24 @@
+id: 1729e020-4a0e-4ea8-a3c7-e1aaa7047d56
+displayName: Invoice Type
+displayNamePlural: Invoice Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: d278c719-0572-4902-8df8-86d24dd8ea62
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 6abf3654-ede6-41b7-9667-53076a7ef829
+    code: INTERNAL
+    Name:
+      text: Internal
+  - id: a1f503b8-0417-46e9-9662-1217d4f636cb
+    code: INCOME
+    Name:
+      text: Income
+  - id: 61bc748d-3d32-4900-92ec-cd16a9a5eaf1
+    code: EXPENSE
+    Name:
+      text: Expense

@@ -1,0 +1,28 @@
+id: f53abac9-45f3-4e5f-945c-d934ff711267
+displayName: Mailbox Type
+displayNamePlural: Mailbox Types
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f313527d-a4f0-4e7b-9953-f66396b6bc1e
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+entries:
+  - id: a3b3df83-b2a2-4805-b6e8-650e28b1c345
+    code: SALES
+    Name:
+      text: Sales
+  - id: 592fc182-1728-45fc-8e55-b90fb16e8acd
+    code: TICKET
+    Name:
+      text: Tickets
+  - id: aa539121-b951-4db2-985d-8cf75aefd792
+    code: INVOICE
+    Name:
+      text: Invoices
+  - id: cad9fe4c-181f-407b-9f85-d52e7a9dcfe3
+    code: NOTIF
+    Name:
+      text: Notifications

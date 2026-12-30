@@ -1,0 +1,238 @@
+title:
+  text: Module settings
+resultType: Any
+executeCondition: (model, db, ctx) => model.Tenant != null && Scope.IsCurrentTenant(db, ctx, model.Tenant) && ModulesUi.CanOpen(db, ctx, model.Code)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var t = model.Tenant;
+      if (t == null) throw new BusinessException("Choose a company.");
+      if (!Scope.CanManage(db, ctx, t)) throw new BusinessException("You do not manage this company.");
+      var code = (model.Code ?? "").Trim().ToUpperInvariant();
+      if (code == "BILLING") code = "FLOWERP";
+      var cs = ProjectWatch.Czech(t);
+
+      if (model.SwitchSystem)
+      {
+
+          if (!ModulesUi.HasSystemSwitch(code) || !ModulesUi.CanManageSystems(db, ctx)) throw new BusinessException("You may not change the connections.");
+          var n = ModulesUi.SetSystemOn(db, t, code, model.Enabled);
+          App.Log.Info($"Tenant {t.Code}: {code} connections {(model.Enabled ? "on" : "off")} ({n}) by {ctx.User.Name}.");
+          db.SaveChanges();
+          return new CommandResult(true, model.Enabled ? "Connected." : "Disconnected.");
+      }
+      if (ModulesUi.IsSwitchable(code) && ModulesUi.CanSwitch(db, ctx))
+      {
+          TenantModules.Initialize(t);
+          ModulesUi.SetOn(t, code, model.Enabled);
+          ProjectsUi.EnsureDefaultProduct(db, t);
+      }
+      if (ModulesUi.CanSwitch(db, ctx))
+      {
+          if (code == "TIME") t.TimeMonthClose = model.TimeMonthClose;
+          if (code == "HELPDESK") t.TriageAutoOff = !model.TriageAuto;
+          if (code == "MEETINGS") t.MeetingFeedbackOff = !model.MeetingFeedback;
+          if (code == "FLOWERP")
+          {
+
+              TenantModules.Initialize(t);
+              t.ModuleBilling = model.Billing;
+              if (model.ApprovalStaleDays > 0) t.ApprovalStaleDays = model.ApprovalStaleDays;
+              ProjectsUi.EnsureDefaultProduct(db, t);
+          }
+          if (code == "PLAN")
+          {
+              if (model.DefaultWeeklyHours > 0) t.DefaultWeeklyHours = model.DefaultWeeklyHours;
+              if (model.OverloadPercent > 0) t.OverloadPercent = model.OverloadPercent;
+              if (model.SizeHoursS > 0) t.SizeHoursS = model.SizeHoursS;
+              if (model.SizeHoursM > 0) t.SizeHoursM = model.SizeHoursM;
+              if (model.SizeHoursL > 0) t.SizeHoursL = model.SizeHoursL;
+
+              t.PlanProjectOverview = model.ProjectOverview;
+              t.PlanProjectCapacities = model.ProjectCapacities;
+          }
+      }
+      if (ModulesUi.CanSetUp(db, ctx))
+      {
+          if (code == "PLAN")
+          {
+              if (model.DailySummaryHour.HasValue && (model.DailySummaryHour.Value < 0 || model.DailySummaryHour.Value > 23))
+                  throw new BusinessException("The hour is 0 to 23.");
+              if (model.DailySummary && !t.DailySummary) DailySummaryMail.StartFrom(db, t, DateTime.Now);
+              t.DailySummary = model.DailySummary;
+              t.DailySummaryHour = model.DailySummaryHour;
+              t.DailySummaryPrivateEmail = model.DailySummaryPrivateEmail;
+              t.DailySummaryTaskLinks = model.DailySummaryTaskLinks;
+              t.TaskChangeMail = model.TaskChangeMail;
+              t.AutoSendStatus = model.AutoSendStatus;
+          }
+          if (code == "REPORTS")
+          {
+              t.ReportDailyActivity = model.DailyActivity;
+              t.ReportOpenProjects = model.OpenProjects;
+          }
+          if (code == "MAIL")
+          {
+              var from = (model.MailFromEmail ?? "").Trim();
+              if (from != "" && !from.Contains("@")) throw new BusinessException(App.Translations.MailFromInvalid);
+              if (model.SmtpPort.HasValue && (model.SmtpPort.Value <= 0 || model.SmtpPort.Value > 65535)) throw new BusinessException(App.Translations.MailPortInvalid);
+              var before = $"{t.SmtpServer}|{t.SmtpPort}|{t.SmtpSecurity?.Code}|{t.SmtpLogin}|{t.SmtpPassword}|{t.MailFromEmail}";
+              t.SmtpServer = (model.SmtpServer ?? "").Trim();
+              t.SmtpPort = model.SmtpPort;
+              t.SmtpSecurity = model.SmtpSecurity ?? SmtpSecurity.AUTO;
+              t.SmtpLogin = (model.SmtpLogin ?? "").Trim();
+              t.MailFromEmail = from;
+              t.MailFromName = (model.MailFromName ?? "").Trim();
+
+              var password = (model.SmtpPassword ?? "").Trim();
+              if (password != "") t.SmtpPassword = password;
+              if ($"{t.SmtpServer}|{t.SmtpPort}|{t.SmtpSecurity?.Code}|{t.SmtpLogin}|{t.SmtpPassword}|{t.MailFromEmail}" != before)
+              {
+                  t.MailTestAt = null;
+                  t.MailTestOk = null;
+                  t.MailTestError = "";
+              }
+          }
+      }
+      App.Log.Info($"Tenant {t.Code}: module {code} saved by {ctx.User.Name}.");
+      db.SaveChanges();
+      return new CommandResult(true, "Saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Code
+      defaultLabel:
+        text: Module
+    - type: Bool
+      name: Enabled
+      defaultLabel:
+        text: On
+    - type: Bool
+      name: SwitchSystem
+      defaultLabel:
+        text: Switch the connections
+    - type: Bool
+      name: TimeMonthClose
+      defaultLabel:
+        text: Month close of time logs
+    - type: Bool
+      name: TriageAuto
+      defaultLabel:
+        text: Triage new requests with AI automatically
+    - type: Bool
+      name: MeetingFeedback
+      defaultLabel:
+        text: AI feedback on how a meeting was run
+    - type: Decimal
+      name: DefaultWeeklyHours
+      defaultLabel:
+        text: Default weekly hours
+    - type: Decimal
+      name: OverloadPercent
+      defaultLabel:
+        text: Overload threshold in %
+    - type: Decimal
+      name: SizeHoursS
+      defaultLabel:
+        text: Hours for size S
+    - type: Decimal
+      name: SizeHoursM
+      defaultLabel:
+        text: Hours for size M
+    - type: Decimal
+      name: SizeHoursL
+      defaultLabel:
+        text: Hours for size L
+    - type: Bool
+      name: ProjectOverview
+      defaultLabel:
+        text: Project overview
+    - type: Bool
+      name: ProjectCapacities
+      defaultLabel:
+        text: Project capacities
+    - type: Bool
+      name: Billing
+      defaultLabel:
+        text: "Billing: the customer approves estimates, approved projects go to FlowERP"
+    - type: Long
+      name: ApprovalStaleDays
+      defaultLabel:
+        text: Days before a waiting approval alerts
+    - type: String
+      name: SmtpServer
+      stringKind: Plain
+      defaultLabel:
+        text: SMTP server
+    - type: Long
+      name: SmtpPort
+      nullable: true
+      defaultLabel:
+        text: SMTP port
+    - type: String
+      name: SmtpLogin
+      stringKind: Plain
+      defaultLabel:
+        text: SMTP login
+    - type: String
+      name: SmtpPassword
+      stringKind: Plain
+      defaultLabel:
+        text: SMTP password
+    - type: String
+      name: MailFromEmail
+      stringKind: Plain
+      defaultLabel:
+        text: Sender e-mail
+    - type: String
+      name: MailFromName
+      stringKind: Plain
+      defaultLabel:
+        text: Sender name
+    - type: Bool
+      name: DailySummary
+      defaultLabel:
+        text: Daily summary by e-mail
+    - type: Long
+      name: DailySummaryHour
+      nullable: true
+      defaultLabel:
+        text: Hour of the summary
+    - type: Bool
+      name: DailySummaryPrivateEmail
+      defaultLabel:
+        text: Send to the private e-mail of people without an account
+    - type: Bool
+      name: DailySummaryTaskLinks
+      defaultLabel:
+        text: Done/Note links in the daily summary
+    - type: Bool
+      name: TaskChangeMail
+      defaultLabel:
+        text: Instant mail about a moved due date or a new task
+    - type: Bool
+      name: AutoSendStatus
+      defaultLabel:
+        text: Send statuses automatically
+    - type: Bool
+      name: DailyActivity
+      defaultLabel:
+        text: Daily time summary for the management, every day at 22:30
+    - type: Bool
+      name: OpenProjects
+      defaultLabel:
+        text: Open projects report to project owners, Monday and Friday at 8:30
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant
+    - type: Codebook
+      name: SmtpSecurity
+      codebook: SmtpSecurity
+      defaultCodebookEntry: AUTO
+      defaultLabel:
+        text: SMTP security

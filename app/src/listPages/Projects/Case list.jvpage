@@ -1,0 +1,276 @@
+address: case-list
+elements:
+  - type: PageHeader
+    title:
+      text: Projects
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Case create
+        openTarget: SameTab
+        label:
+          text: New project
+        icon: Create
+        visible: (_, db, ctx) => Access.IsManager(db, ctx) || (!TenantModules.SimpleOnCurrent(db, ctx) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx))
+        parameters:
+          Product: (_, db, ctx) => ProjectsUi.DefaultProduct(db, ctx)
+  - type: DataGrid
+    visible: (_, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+    dataSource: (_, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+    entity: Case
+    defaultSortColumn: Company
+    columns:
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Case detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (project, model, db, ctx) => project.Product.Company
+        display: (project, model, db, ctx) => project.Product.Company.Name
+        detailPage: Company detail
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: "(project, model, db, ctx) => Access.IsManager(db, ctx) || project.Owner.Account == ctx.User ? project.Owner : null!"
+        display: (project, model, db, ctx) => project.Owner.Name
+        detailPage: Employee detail
+      - type: Text
+        name: Team
+        label:
+          text: Team
+        value: (project, model, db, ctx) => string.Join(", ", project.Team.Select((item) => item.Name))
+      - type: Text
+        name: ProjectStatus
+        label:
+          text: State
+        value: (project, model, db, ctx) => project.Status.Name
+      - type: Text
+        name: Estimate
+        label:
+          text: Estimate
+        value: '(project, model, db, ctx) => project.Process != null && project.Process.EstimateMode == EstimateMode.HOURS ? project.EstimatedHours.ToString("0.##") : ""'
+      - type: Decimal
+        name: Hours
+        label:
+          text: Hours
+        value: (project, model, db, ctx) => db.ActivitySet.Where(a => a.Case.Id == project.Id).Sum(a => a.Hours)
+        summaryType: Sum
+      - type: Text
+        name: ProcessName
+        label:
+          text: Process
+        value: '(project, model, db, ctx) => project.Process == null ? "" : project.Process.Name'
+    highlights:
+      - name:
+          text: Project is cancelled
+        shading: Secondary
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.CANCELED
+      - name:
+          text: Project is resolved
+        shading: Success
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.RESOLVED
+      - name:
+          text: Project is in progress
+        shading: Info
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.OPEN
+    filters:
+      - name: ProjectStatus
+        label:
+          text: State
+        constraint: AnyOf
+        value: (project) => project.Status
+      - name: Company
+        label:
+          text: Company
+        constraint: AnyOf
+        value: (project) => project.Company
+      - name: Owner
+        label:
+          text: Owner
+        constraint: AnyOf
+        value: (project) => project.Owner
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: ProjectStatus
+            - - type: Field
+                property: Company
+            - - type: Field
+                property: Owner
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+  - type: DataGrid
+    visible: (_, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) && !TenantModules.AssistantOnlyOnCurrent(db, ctx)
+    dataSource: (_, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+    entity: Case
+    defaultSortColumn: Promised
+    clientEvaluation: true
+    columns:
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Case detail
+      - type: Text
+        name: ProjectStatus
+        label:
+          text: State
+        value: (project, model, db, ctx) => CaseLabels.State(db, ctx, project)
+        customSort: (project, model, db, ctx) => project.Status.Order
+      - type: Entity
+        name: Owner
+        label:
+          text: Project manager
+        value: "(project, model, db, ctx) => Access.IsManager(db, ctx) || project.Owner.Account == ctx.User ? project.Owner : null!"
+        display: (project, model, db, ctx) => project.Owner.Name
+        detailPage: Employee detail
+      - type: Entity
+        name: Company
+        label:
+          text: Customer
+        value: (project, model, db, ctx) => project.Company
+        display: (project, model, db, ctx) => project.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: CurrentGate
+        label:
+          text: Current gate
+        value: (project, model, db, ctx) => Portfolio.CurrentGateText(db, project)
+        sortable: false
+      - type: Text
+        name: Promised
+        label:
+          text: Promised date
+        value: (project, model, db, ctx) => Lang.Date(project.PromisedDate)
+        customSort: (project, model, db, ctx) => project.PromisedDate
+    highlights:
+      - name:
+          text: Project is cancelled
+        shading: Secondary
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.CANCELED
+      - name:
+          text: Project is finished
+        shading: Success
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.RESOLVED
+      - name:
+          text: Project is in progress
+        shading: Info
+        columns:
+          - ProjectStatus
+        when: (project, model, db, ctx) => project.Status == CaseStatus.OPEN
+    filters:
+      - name: Owner
+        label:
+          text: Owner
+        constraint: AnyOf
+        value: (project) => project.Owner
+      - name: Company
+        constraint: AnyOf
+        value: (project) => project.Company
+      - name: ProjectStatus
+        label:
+          text: Project Status
+        constraint: AnyOf
+        value: (project) => project.Status
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: ProjectStatus
+            - - type: Field
+                property: Company
+            - - type: Field
+                property: Owner
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+  - type: DataGrid
+    visible: (_, db, ctx) => TenantModules.AssistantOnlyOnCurrent(db, ctx)
+    dataSource: (_, db, ctx) => AssistantMemory.AllProjects(db, ctx).AsQueryable()
+    entity: Case
+    clientEvaluation: true
+    columns:
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Case detail
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (project, model, db, ctx) => CaseLabels.State(db, ctx, project)
+        customSort: (project, model, db, ctx) => project.Status.Order
+      - type: Text
+        name: LastMeeting
+        label:
+          text: Last meeting
+        value: (project, model, db, ctx) => Portfolio.LastMeetingText(db, project)
+        sortable: false
+      - type: Text
+        name: NextMeeting
+        label:
+          text: Next meeting
+        value: (project, model, db, ctx) => Portfolio.NextMeetingText(db, project)
+        sortable: false
+      - type: Text
+        name: OpenPoints
+        label:
+          text: Open points
+        value: (project, model, db, ctx) => Portfolio.OpenPointsText(db, project)
+        sortable: false
+      - type: Text
+        name: SharedDoc
+        label:
+          text: Shared document
+        value: (project, model, db, ctx) => AssistantMemory.LastSentText(db, project)
+        sortable: false
+      - type: Entity
+        name: Owner
+        label:
+          text: Owner
+        value: "(project, model, db, ctx) => Access.IsManager(db, ctx) || project.Owner.Account == ctx.User ? project.Owner : null!"
+        display: (project, model, db, ctx) => project.Owner.Name
+        detailPage: Employee detail
+    highlights:
+      - name:
+          text: Project is finished
+        shading: Success
+        columns:
+          - State
+        when: (project, model, db, ctx) => project.Status == CaseStatus.RESOLVED
+      - name:
+          text: Project is in progress
+        shading: Info
+        columns:
+          - State
+        when: (project, model, db, ctx) => project.Status == CaseStatus.OPEN
+    pageSize: 50
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

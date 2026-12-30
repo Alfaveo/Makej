@@ -1,0 +1,61 @@
+title:
+  text: Reply to customer
+resultType: Any
+executeCondition: |-
+  (model, db, ctx) => model.Project != null
+    ? Scope.CanView(db, ctx, model.Project) && (model.Task == null || (model.Task.Case != null && model.Task.Case.Id == model.Project.Id && Scope.CanView(db, ctx, model.Task))) && (model.Request == null || (Requests.ProjectOf(model.Request) != null && Requests.ProjectOf(model.Request).Id == model.Project.Id && Scope.CanView(db, ctx, model.Request)))
+    : model.Request != null && model.Task == null && Requests.ProjectOf(model.Request) == null && Scope.CanView(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = CustomerComms.Reply(db, ctx, model.Project, model.Message, model.WaitForCustomer, model.Cc, model.File, model.To, model.Subject, model.Task, model.Request);
+      return new CommandResult(true, result);
+  }
+model:
+  attributes:
+    - type: String
+      name: To
+      stringKind: Plain
+      defaultLabel:
+        text: To
+    - type: String
+      name: Subject
+      stringKind: Plain
+      defaultLabel:
+        text: Subject
+    - type: String
+      name: Message
+      stringKind: RichTextHtml
+      defaultLabel:
+        text: Message
+    - type: Bool
+      name: WaitForCustomer
+      defaultLabel:
+        text: Wait for the customer's answer
+    - type: String
+      name: Cc
+      stringKind: Plain
+      defaultLabel:
+        text: Cc
+    - type: Document
+      name: File
+      documentKind: General
+      defaultLabel:
+        text: File
+  references:
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

@@ -1,0 +1,28 @@
+id: 6237d6f1-04cb-4dc8-85b1-e0a2cef386b2
+displayName: Currency
+displayNamePlural: Currencies
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 7410681e-658d-47ab-9e3a-f2d4b8d4c77f
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 83e864f8-a656-4bd0-aaa9-237a4ac7cef1
+    code: CZK
+    Name:
+      text: CZK
+  - id: e29af929-3fe1-4bc6-b59d-79a5da63f216
+    code: USD
+    Name:
+      text: $
+  - id: bbe62cbe-80d6-4f0d-809c-a0247bd8a532
+    code: EUR
+    Name:
+      text: €
+  - id: d753a7d9-47c6-4400-848b-f0fb83d85b1f
+    code: PERCENT
+    Name:
+      text: "%"

@@ -1,0 +1,40 @@
+title:
+  text: Send the request
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var project = PublicPortal.CreateRequest(db, model.Token, model.Subject, model.Message, RequestKind.AllEntries.ToList().FirstOrDefault(k => k.Code == model.Kind), model.Email);
+
+      db.SaveChanges();
+      HelpdeskTriage.WakeIfQueued(db);
+      return new CommandResult(true, $"Thank you - your request {project.Number} is received.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+      stringKind: Plain
+    - type: String
+      name: Subject
+      defaultLabel:
+        text: Subject
+      stringKind: Plain
+    - type: String
+      name: Message
+      defaultLabel:
+        text: Message
+      stringKind: RichTextMarkdown
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Your e-mail
+    - type: String
+      name: Kind
+      stringKind: Plain
+      defaultLabel:
+        text: Kind (BUG, CHANGE, QUESTION)

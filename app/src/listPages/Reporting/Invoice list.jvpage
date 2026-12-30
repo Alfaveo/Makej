@@ -1,0 +1,227 @@
+address: invoice-list
+elements:
+  - type: PageHeader
+    title:
+      text: Invoices
+    endActions:
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: GenerateInvoicesScheduled
+        label:
+          text: Generate statements
+        icon: Magic
+        confirmationQuestion:
+          text: Generate the statements of this month for the people of the company now?
+        visible: (_, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: SendOwnWorkToFlowErp
+        label:
+          text: Send own work to FlowERP
+        icon: PaperPlane
+        confirmationQuestion:
+          text: Send the employees' own work of this month (until the 5th also of the previous one) to FlowERP now?
+        visible: (_, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue) && FlowErpDispatcher.IsEnabled && TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+        invokeMode: ExecuteWithoutValidation
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Invoice create
+        openTarget: Modal
+        label:
+          text: New invoice
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Invoices(db, ctx, db.InvoiceSet)
+    entity: Invoice
+    defaultSortColumn: CreatedDate
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Invoice
+        label:
+          text: Invoice
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Invoice detail
+        openTarget: Modal
+      - type: Text
+        name: DateOfIssue
+        label:
+          text: Date of Issue
+        value: (invoice, model, db, ctx) => invoice.DateOfIssue.ToShortDateString()
+        customSort: (invoice, model, db, ctx) => invoice.DateOfIssue
+      - type: Decimal
+        name: CZKWithoutVAT
+        label:
+          text: CZK without VAT
+        value: "(invoice, model, db, ctx) => (invoice.Currency == Currency.EUR) ? (invoice.TotalAmountWithoutVAT * 24) : invoice.TotalAmountWithoutVAT"
+        summaryType: Sum
+      - type: Entity
+        name: CompanyPay
+        label:
+          text: Company pays
+        value: (invoice, model, db, ctx) => invoice.CompanyPay
+        display: (invoice, model, db, ctx) => invoice.CompanyPay.Name
+        detailPage: Company detail
+      - type: Entity
+        name: EmployeeGet
+        label:
+          text: Employee gets
+        value: (invoice, model, db, ctx) => invoice.EmployeeGet
+        display: (invoice, model, db, ctx) => invoice.EmployeeGet.Name
+        detailPage: Employee detail
+      - type: Text
+        name: InvoiceType
+        label:
+          text: Invoice Type
+        value: (invoice, model, db, ctx) => invoice.InvoiceType.Name
+      - type: Text
+        name: InvoiceStatus
+        label:
+          text: Invoice Status
+        value: (invoice, model, db, ctx) => invoice.InvoiceStatus.Name
+      - type: Decimal
+        name: CZKWithVAT
+        label:
+          text: CZK with VAT
+        value: "(invoice, model, db, ctx) => (invoice.Currency == Currency.EUR) ? (invoice.TotalAmountWithVAT * 24) : invoice.TotalAmountWithVAT"
+        summaryType: Sum
+      - type: Decimal
+        name: TotalAmountWithoutVAT
+        label:
+          text: Total Amount without VAT
+        value: "(invoice, model, db, ctx) =>  (invoice.InvoiceType == InvoiceType.EXPENSE) ? (invoice.TotalAmountWithoutVAT * -1 ): invoice.TotalAmountWithoutVAT "
+        summaryType: Sum
+      - type: Decimal
+        name: TotalAmountWithVAT
+        label:
+          text: Total Amount with VAT
+        value: (invoice, model, db, ctx) => invoice.TotalAmountWithVAT
+        summaryType: Sum
+      - type: Text
+        name: Currency
+        label:
+          text: Currency
+        value: (invoice, model, db, ctx) => invoice.Currency.Name
+      - type: Text
+        name: DateOfSupply
+        label:
+          text: Date of Supply
+        value: (invoice, model, db, ctx) => invoice.DateOfSupply.ToShortDateString()
+        customSort: (invoice, model, db, ctx) => invoice.DateOfSupply
+      - type: Text
+        name: PaymentDueDate
+        label:
+          text: Payment Due Date
+        value: (invoice, model, db, ctx) => invoice.PaymentDueDate.ToShortDateString()
+        customSort: (invoice, model, db, ctx) => invoice.PaymentDueDate
+      - type: Text
+        name: DateOfPayment
+        label:
+          text: Date of Payment
+        value: '(invoice, model, db, ctx) => invoice.DateOfPayment.HasValue? invoice.DateOfPayment.Value.ToShortDateString() : ""'
+        customSort: (invoice, model, db, ctx) => invoice.DateOfPayment
+      - type: Text
+        name: PersonaType
+        label:
+          text: Persona type
+        value: (invoice, model, db, ctx) => invoice.PersonaType.Name
+      - type: Text
+        name: CreatedDate
+        label:
+          text: Created date
+        value: (invoice, model, db, ctx) => invoice.CreatedDate.ToShortDateString()
+        customSort: (invoice, model, db, ctx) => invoice.CreatedDate
+    highlights:
+      - name:
+          text: Invoice is paid
+        shading: Success
+        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.PAID
+      - name:
+          text: Invoice is overdue
+        shading: Warning
+        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.OVERDUE
+      - name:
+          text: Invoice is canceled
+        shading: Secondary
+        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.CANCELED
+      - name:
+          text: Invoice is issued
+        shading: Primary
+        when: (invoice, model, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.ISSUED
+    filters:
+      - name: InvoiceStatus
+        label:
+          text: Invoice Status
+        constraint: AnyOf
+        value: (invoice) => invoice.InvoiceStatus
+      - name: CompanyPay
+        label:
+          text: Company pays
+        constraint: AnyOf
+        value: (invoice) => invoice.CompanyPay
+      - name: EmployeeGet
+        label:
+          text: Employee gets
+        constraint: AnyOf
+        value: (invoice) => invoice.EmployeeGet
+      - name: PersonaType
+        label:
+          text: Persona type
+        constraint: AnyOf
+        value: (invoice) => invoice.PersonaType
+      - name: InvoiceType
+        label:
+          text: Invoice type
+        constraint: AnyOf
+        value: (invoice) => invoice.InvoiceType
+      - name: DateOfIssue
+        label:
+          text: Date of issue
+        dataType: DateRange
+        constraint: InsideRange
+        value: (invoice) => new DateRange(invoice.DateOfIssue, invoice.DateOfIssue)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: CompanyPay
+                options: (filterModel, db, ctx) => Scope.Companies(db, ctx, db.CompanySet).Where(x => db.InvoiceSet.Any(i => i.CompanyPay == x))
+            - - type: Field
+                property: EmployeeGet
+            - - type: Field
+                property: InvoiceStatus
+              - type: Field
+                property: DateOfIssue
+                dateRangeMode: Month
+            - - type: Field
+                property: InvoiceType
+              - type: Field
+                property: PersonaType
+    batchActions:
+      - actionType: ExecuteCommand
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        enabled: (item, model, db, ctx) => Access.Can(ctx, db, Permission.InvoiceIssue)
+        command: IssueInvoices
+        label:
+          text: Issue Invoices
+        invokeMode: ValidateAndSubmit
+      - actionType: ExecuteCommand
+        parameters:
+          Selection: (selection, model, db, ctx) => selection
+        enabled: (item, model, db, ctx) => Access.Can(ctx, db, Permission.ErpExport)
+        command: SendInvoiceToFaktApp_Batch
+        label:
+          text: Send invoice to FaktApp
+        invokeMode: ValidateAndSubmit
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

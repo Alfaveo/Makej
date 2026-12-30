@@ -1,0 +1,26 @@
+title:
+  text: Notify a new co-owner
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || model.Entity == null || WorkItemInbox.CanReach(db, ctx, model.Entity) || (model.Entity.Case != null && Scope.CanView(db, ctx, model.Entity.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Entity == null) return;
+      WorkItems.CoOwnersChanged(db, model.Entity, model.ChangedBy, model.ChangedByName);
+  }
+model:
+  attributes:
+    - type: String
+      name: ChangedBy
+      defaultLabel:
+        text: Changed by (account id)
+    - type: String
+      name: ChangedByName
+      defaultLabel:
+        text: Changed by
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Service Upsert API
+    endpointName: service-upsert-api
+    command: ServiceUpsertAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

@@ -1,0 +1,200 @@
+entity: WorkItem
+entityPage: Detail
+address: task-preview
+accessCondition: (item, db, ctx) => WorkItemInbox.CanOpen(db, ctx, item)
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => ((item.Code ?? "") + " " + (item.Name ?? "")).Trim()
+    subtitle: (item, db, ctx) => TaskPreview.Subtitle(db, ctx, item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Request detail
+        openTarget: Modal
+        entity: (item, db, ctx) => Requests.OfTask(db, item)
+        label: '(item, db, ctx) => "Request " + (Requests.OfTask(db, item) == null ? "" : Requests.OfTask(db, item).Number)'
+        icon: InboxIn
+        visible: (item, db, ctx) => Requests.OfTask(db, item) != null
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Work item detail
+        openTarget: SameTab
+        entity: (item, db, ctx) => item
+        label:
+          text: Full detail
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: SetWorkItemState
+        openTarget: Modal
+        label:
+          text: Change state
+        icon: Random
+        visible: (item, db, ctx) => WorkItems.IsWork(item) && WorkItems.CanUpdate(db, ctx, item)
+        parameters:
+          Task: (item, db, ctx) => item
+          State: (item, db, ctx) => item.State
+  - type: PageContent
+    elements:
+      - type: Stack
+        gap: Xs
+        elements:
+          - type: HtmlBox
+            htmlContent: (item, db, ctx) => TaskPreview.SummaryHtml(item)
+            stylesheet: (item, db, ctx) => TaskPreview.SummaryCss
+      - type: PageView
+        visible: (item, db, ctx) => TaskPreview.HasMessages(db, item) || TaskPreview.CanWriteCustomer(db, ctx, item)
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Messages
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: ReplyToCustomer
+                openTarget: Modal
+                label:
+                  text: New message
+                icon: Envelope
+                visible: (item, db, ctx) => TaskPreview.CanWriteCustomer(db, ctx, item)
+                parameters:
+                  Project: (item, db, ctx) => item.Case
+                  Task: (item, db, ctx) => item
+                  To: '(item, db, ctx) => item.Case == null ? "" : CustomerComms.RecipientOf(db, item.Case)'
+                  Subject: '(item, db, ctx) => item.Case == null ? "" : CustomerComms.Subject(item.Case)'
+          - type: DataGrid
+            entity: CaseMessage
+            clientEvaluation: true
+            displayMode: Compact
+            visible: (item, db, ctx) => TaskPreview.Messages(db, item).Any()
+            dataSource: (item, db, ctx) => TaskPreview.Messages(db, item)
+            columns:
+              - type: Entity
+                name: When
+                label:
+                  text: When
+                value: (row, item, db, ctx) => row
+                display: (row, item, db, ctx) => Lang.Stamp(row.CreatedAt)
+                detailPage: Case message detail
+                openTarget: Modal
+                sortable: false
+              - type: Text
+                name: From
+                label:
+                  text: From
+                value: (row, item, db, ctx) => TaskPreview.MessageFrom(row)
+                sortable: false
+              - type: Text
+                name: Text
+                label:
+                  text: Message
+                value: (row, item, db, ctx) => TaskPreview.MessageText(row)
+                sortable: false
+      - type: PageView
+        visible: (item, db, ctx) => TaskPreview.Original(item) != ""
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Original request
+          - type: Text
+            style: Quoted
+            content: (item, db, ctx) => TaskPreview.Original(item)
+      - type: PageView
+        visible: (item, db, ctx) => TaskPreview.Attachments(db, item).Any()
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Md
+            title:
+              text: Attachments
+          - type: DataGrid
+            entity: Attachment
+            clientEvaluation: true
+            displayMode: Compact
+            dataSource: (item, db, ctx) => TaskPreview.Attachments(db, item)
+            columns:
+              - type: Document
+                name: File
+                label:
+                  text: File
+                value: (row, item, db, ctx) => row.File
+                display: '(rev) => rev == null ? "" : rev.FileName'
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (row, item, db, ctx) => row.Note
+                sortable: false
+      - type: SectionHeader
+        margin:
+          top: Lg
+        title:
+          text: Shared note
+        description:
+          text: The team sees it, the customer does not
+        actions:
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: AddInternalNote
+            openTarget: Modal
+            label:
+              text: Add
+            icon: Create
+            visible: (item, db, ctx) => TaskPreview.CanAddTeamNote(db, ctx, item.Case)
+            parameters:
+              Project: (item, db, ctx) => item.Case
+              Task: (item, db, ctx) => item
+      - type: Stack
+        gap: Sm
+        elements:
+          - type: Text
+            visible: (item, db, ctx) => !TaskPreview.HasTeamNotes(db, item.Case, item)
+            content:
+              text: No shared note yet.
+          - type: Text
+            visible: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 0) != ""
+            content: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 0)
+          - type: Text
+            visible: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 1) != ""
+            content: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 1)
+          - type: Text
+            visible: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 2) != ""
+            content: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 2)
+          - type: Text
+            visible: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 3) != ""
+            content: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 3)
+          - type: Text
+            visible: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 4) != ""
+            content: (item, db, ctx) => TaskPreview.TeamNoteLine(db, item.Case, item, 4)
+      - type: PageView
+        visible: (item, db, ctx) => PersonalNotes.CanWriteOn(db, ctx, item)
+        elements:
+          - type: SectionHeader
+            margin:
+              top: Lg
+            title:
+              text: Private note
+            description:
+              text: Only you see it
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: AppendPrivateNote
+                openTarget: Modal
+                label:
+                  text: Add
+                icon: Create
+                parameters:
+                  Task: (item, db, ctx) => item
+          - type: Text
+            content: (item, db, ctx) => TaskPreview.Notes(db, ctx, item)

@@ -1,0 +1,112 @@
+id: 565d00a0-d2b5-44e6-a126-cbf86f24e97a
+displayName:
+  text: Mail communication
+displayNamePlural:
+  text: Mail communications
+display: (item) => item.Subject
+icon: EnvelopeOpen
+createCondition: (item, db, ctx) => Access.CanWrite(db, ctx) && (ContactRules.CanManage(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: a8318f43-aae3-41bf-ab72-3aee68a0f3ee
+    name: Subject
+    defaultLabel:
+      text: Subject
+    stringKind: Plain
+  - type: String
+    id: dffaed8e-474e-40b7-b888-8749deec93e8
+    name: Message
+    defaultLabel:
+      text: Message
+    stringKind: RichTextHtml
+  - type: String
+    id: f33d56a5-2b45-4b60-a152-22070a08b43e
+    name: Sender
+    defaultLabel:
+      text: Sender
+    stringKind: Plain
+  - type: String
+    id: f036bbab-f4b1-4ae3-b87b-3dfe9e114232
+    name: Cc
+    defaultLabel:
+      text: Cc
+    stringKind: Plain
+  - type: String
+    id: fff20ba1-d215-4ade-8e90-291d083fdca7
+    name: To
+    defaultLabel:
+      text: To
+    stringKind: Plain
+  - type: String
+    id: 6297e425-d943-4900-ac54-91cfe3c4ad5b
+    name: MessageId
+    stringKind: Plain
+    defaultLabel:
+      text: Message ID
+  - type: String
+    id: 95ce10e8-d5b2-4b1e-9687-e4f518b425a1
+    name: References
+    defaultLabel:
+      text: References
+    stringKind: Plain
+  - type: DateTime
+    id: 4cf4e7d3-7316-4767-8c55-178c8a547aa5
+    name: ReceivedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Received at
+references:
+  - type: EntityAggregation
+    id: 5228177c-1e8b-440c-b85b-628427ee064b
+    name: Attachments
+    defaultLabel:
+      text: Attachments
+    entity: Attachment
+    complementary: Communication
+  - type: Codebook
+    id: 02964fb2-332a-46aa-bcd2-e9549937e78e
+    name: TaskStatus
+    codebook: TaskStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Task status
+  - type: Direct
+    id: c8340add-ab1d-4b03-ab96-d8a3077ff0cc
+    name: Mailbox
+    defaultLabel:
+      text: Mailbox
+    entity: Mailbox
+  - type: Codebook
+    id: e15ce956-b07d-45e3-bef6-7a3503e6b016
+    name: MailDirection
+    codebook: MailDirection
+    defaultCodebookEntry: IN
+    defaultLabel:
+      text: Mail direction
+  - type: DirectNullable
+    id: da26c911-ee31-43c1-9a92-6eeea5c27747
+    name: Contact
+    defaultLabel:
+      text: Contact
+    entity: Contact
+  - type: DirectNullable
+    id: 78f63577-da9a-4d69-a997-8288486beba6
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: 31d53288-696f-441d-8954-f712533571e8
+    type: DirectNullable
+    name: Request
+    defaultLabel:
+      text: Request
+    entity: Request
+businessEvents:
+  - command: CreateTicketFromMail
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

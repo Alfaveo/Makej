@@ -1,0 +1,271 @@
+entity: Case
+entityPage: Detail
+address: case-edit
+accessCondition: (item, db, ctx) => Scope.CanOpen(db, ctx, item)
+modalWindowSize: Large
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle: (item, db, ctx) => ProjectsUi.CaseEditSubtitle(db, ctx, item)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Case
+        enabled: |-
+
+          (project, db, ctx) => true
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: Text
+                content: (project, db, ctx) => Approval.WhyNotSendNote(project)
+                visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing) && (!Access.IsExternal(db, ctx) && Approval.WhyNotSendNote(project) != "")
+                style: Important
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Name
+                    - type: Field
+                      property: Owner
+                      enabled: (project, db, ctx) => CaseRules.CanChangeLead(db, ctx, project)
+                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                      value: |-
+                        (project, db, ctx) =>
+                        TenantContext.EmployeeOf(db, ctx) != null && TenantContext.EmployeeOf(db, ctx).Status == EmployeeStatus.ACTIVE ?
+                            TenantContext.EmployeeOf(db, ctx) :
+                            null!
+                    - type: Field
+                      property: Deputy
+                      enabled: (project, db, ctx) => CaseRules.CanChangeLead(db, ctx, project)
+                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                    - type: Field
+                      property: Team
+                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                  - - type: Field
+                      property: EstimatedStart
+                    - type: Field
+                      property: EstimatedFinish
+                      validators:
+                        - message:
+                            text: The end cannot be before the start.
+                          severity: Error
+                          when: (project, db, ctx) => !project.EstimatedStart.HasValue || !project.EstimatedFinish.HasValue || project.EstimatedFinish.Value.Date >= project.EstimatedStart.Value.Date
+                    - type: Field
+                      label:
+                        text: Estimated hours
+                      property: EstimatedHours
+                      rightAddon: h
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Time) || TenantModules.On(db, project, TenantModule.Billing)
+                      enabled: (project, db, ctx) => CaseRules.CanChangeEstimate(db, ctx, project)
+                      validators:
+                        - message:
+                            text: Can't be less or equal to zero
+                          severity: Warning
+                          when: (project, db, ctx) => project.EstimatedHours > 0.0m
+                        - message:
+                            text: Project is too long, split it into more projects
+                          severity: Warning
+                          when: (project, db, ctx) => project.EstimatedHours < 100
+                          applicable: (project, db, ctx) => project.Status == CaseStatus.NEW
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ProjectBilling
+                      options: (project, db, ctx) => ProjectSettings.BillingChoices(project)
+                      enabled: (project, db, ctx) => Billing.CanChange(db, ctx, project)
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: FinancialApproval
+                      options: (project, db, ctx) => ProjectSettings.ApprovalChoices(project.ProjectBilling)
+                      enabled: (project, db, ctx) => Billing.CanChange(db, ctx, project)
+                    - type: Field
+                      visible: (project, db, ctx) => ProjectSettings.Shown(db, ctx)
+                      property: ProjectSource
+                      options: (project, db, ctx) => ProjectSettings.Sources(db, ctx, project.ProjectSource)
+                    - type: Field
+                      visible: (project, db, ctx) => ProjectSettings.Shown(db, ctx)
+                      property: CustomerVisible
+              - type: Text
+                content: (project, db, ctx) => Billing.Describe(db, project)
+                visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing) && (!Access.IsExternal(db, ctx))
+                style: Quoted
+              - type: Field
+                property: OriginalRequest
+                visible: (project, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+                height: 60px
+              - type: Field
+                label:
+                  text: Summary
+                property: Summary
+                height: 240px
+              - type: Field
+                property: AcceptanceCriteria
+                height: 160px
+                visible: false
+              - type: Field
+                label:
+                  text: Business summary
+                property: BusinessSummary
+                visible: (project, db, ctx) => TenantModules.Software(db, project)
+                height: 180px
+              - type: Field
+                property: DeveloperNotes
+                visible: (project, db, ctx) => CaseRules.ShowsDeveloperNotes(db, project)
+              - type: Field
+                property: ReasonRejected
+                visible: (project, db, ctx) => project.Status == CaseStatus.REJECTED
+      - type: PageView
+        entity: Case
+        visible: (project, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+        elements:
+          - type: Stack
+            elements:
+              - type: SectionHeader
+                title:
+                  text: Contact info
+                description:
+                  text: ""
+              - type: PageView
+                sharedView: Contact view temporary
+      - type: PageView
+        entity: Case
+        visible: (project, db, ctx) => CaseRules.SeesManagement(db, ctx)
+        enabled: (project, db, ctx) => DbHelper.CanEditProject(db, ctx, project)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Manager view
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Text
+                      content: (project, db, ctx) => Sla.Describe(project, DateTime.Now)
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project) && project.SlaLevel != SlaLevel.NONE
+                      style: Quoted
+                    - type: Field
+                      property: Company
+                      options: (project, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+                      enabled: (project, db, ctx) => Access.IsManager(db, ctx)
+                    - type: Field
+                      property: Product
+                      options: (project, db, ctx) => Scope.CompanyApplications(db, ctx, db.ProductSet, project.Company)
+                      enabled: (project, db, ctx) => Access.IsManager(db, ctx)
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: FlowERPOfferID
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: FlowERPOrderID
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ErpInvoiceNumber
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ErpInvoiceStatus
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ErpLineId
+                    - type: Field
+                      property: WaitingForCustomerSince
+                      enabled: false
+                  - - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ApprovedDate
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: RejectedDate
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: BilledDate
+                    - type: Field
+                      property: CustomerRating
+                      enabled: false
+                  - - type: Field
+                      property: ActualStart
+                      enabled: false
+                    - type: Field
+                      property: ActualFinish
+                      enabled: false
+                    - type: Field
+                      property: ActualHours
+                      enabled: false
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Time)
+                    - type: PageView
+                      entity: Case
+                      value: "(project, db, ctx) => Access.IsManager(db, ctx) && Access.Can(ctx, db, Permission.CostsView) ? project : null!"
+                      visible: (project, db, ctx) => Access.IsManager(db, ctx) && Access.Can(ctx, db, Permission.CostsView)
+                      enabled: false
+                      elements:
+                        - type: Field
+                          property: ActualCost
+                          enabled: false
+                    - type: Field
+                      property: CustomerRatingNote
+                      enabled: false
+                  - - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: InvoicedHours
+                    - type: Field
+                      visible: (project, db, ctx) => TenantModules.On(db, project, TenantModule.Billing)
+                      property: ProjectBilling
+                      options: (project, db, ctx) => ProjectSettings.BillingChoices(project)
+                    - type: Field
+                      property: Type
+                      visible: (project, db, ctx) => !ProjectSettings.Shown(db, ctx)
+      - type: PageView
+        entity: Case
+        visible: (project, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+        enabled: |-
+
+          (project, db, ctx) => true
+        elements:
+          - type: SectionHeader
+            title:
+              text: Details
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Lg
+            elements:
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Number
+                      enabled: false
+                    - type: Field
+                      property: RequestSource
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project) && !ProjectSettings.Shown(db, ctx)
+                      enabled: false
+                    - type: Field
+                      property: ExternalRef
+                      enabled: false
+                    - type: Field
+                      property: DemoUrl
+                      visible: (project, db, ctx) => TenantModules.Software(db, project)
+                  - - type: Field
+                      property: SlaLevel
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project)
+                      enabled: false
+                    - type: Field
+                      property: ResponseDue
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project)
+                    - type: Field
+                      property: ResolutionDue
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project)
+                    - type: Field
+                      property: FirstResponseAt
+                      visible: (project, db, ctx) => HelpdeskModule.IsOnFor(db, project)
+                      enabled: false

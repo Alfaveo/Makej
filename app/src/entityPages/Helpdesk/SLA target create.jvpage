@@ -1,0 +1,45 @@
+entity: SlaTarget
+entityPage: Create
+address: sla-target-create
+elements:
+  - type: PageHeader
+    title:
+      text: SLA target
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: SLA target detail
+  - type: PageContent
+    elements:
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Level
+              - - type: Field
+                  property: Tenant
+                  options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+                  visible: (item, db, ctx) => item.Tenant != null || Scope.ManagedTenants(db, ctx, db.TenantSet).Count() > 1
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: ResponseHours
+                  rightAddon: h
+              - - type: Field
+                  property: ResolutionHours
+                  rightAddon: h
+              - - type: Field
+                  property: AtRiskHours
+                  rightAddon: h
+          - type: Field
+            property: BusinessHours
+          - type: Field
+            property: Note
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

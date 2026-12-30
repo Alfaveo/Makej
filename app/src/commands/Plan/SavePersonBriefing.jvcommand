@@ -1,0 +1,24 @@
+title:
+  text: Edit 1:1 briefing
+resultType: Any
+executeCondition: (model, db, ctx) => model.Person != null && Scope.CanViewEmployee(db, ctx, model.Person) && PersonalNotes.CanWriteAbout(db, ctx, model.Person)
+code: |-
+  (model, db, ctx) =>
+  {
+      PersonalNotes.SaveBriefing(db, ctx, model.Person, model.Briefing);
+      db.SaveChanges();
+      return new CommandResult(true, "1:1 briefing saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Briefing
+      stringKind: Multiline
+      defaultLabel:
+        text: 1:1 briefing (only you see it)
+  references:
+    - type: Direct
+      name: Person
+      defaultLabel:
+        text: Person
+      entity: Employee

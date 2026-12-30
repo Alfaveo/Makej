@@ -1,0 +1,21 @@
+command: ManagementApprove
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Project != null && ManagementApproval.CanDecide(db, ctx, model.Project)
+elements:
+  - type: PageHeader
+    title:
+      text: Approve the project?
+    subtitle: '(model, db, ctx) => model.Project == null ? "" : WorkItemInbox.ProjectLabel(model.Project)'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Approve
+        icon: CheckCircle
+  - type: Text
+    content: (model, db, ctx) => ManagementApproval.ApproveIntro(model.Project)
+  - type: Text
+    style: Quoted
+    visible: (model, db, ctx) => ManagementApproval.SummaryText(model.Project) != ""
+    content: (model, db, ctx) => ManagementApproval.SummaryText(model.Project)

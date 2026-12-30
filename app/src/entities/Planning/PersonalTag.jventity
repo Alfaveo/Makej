@@ -1,0 +1,38 @@
+id: b881878a-5f26-441d-a5e3-babd2ae2bf3d
+displayName:
+  text: My tag
+displayNamePlural:
+  text: My tags
+display: (item) => item.Name
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: (item, db, ctx) => Access.CanWrite(db, ctx) && PersonalTasks.IsMine(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.CanWrite(db, ctx) && PersonalTasks.IsMine(db, ctx, item)
+attributes:
+  - id: 7fb768a6-cebd-4e0b-82d6-8df7f5b236c0
+    type: String
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+references:
+  - id: fd595eab-87b6-46da-8220-0c37a7774db1
+    type: Codebook
+    name: Color
+    codebook: TagColor
+    defaultCodebookEntry: GREY
+    defaultLabel:
+      text: Colour
+  - id: af78f008-d0f4-42f5-b818-d92d3290936e
+    type: DirectNullable
+    name: Owner
+    entity: Employee
+    defaultLabel:
+      text: Owner
+  - id: 657eaef4-2bae-4a50-a61f-f287e52fb86d
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company

@@ -1,0 +1,31 @@
+id: 55eae5ac-949f-4e3f-b4dc-2bc92c6a3016
+displayName:
+  text: Priority label
+displayNamePlural:
+  text: Priority labels
+display: (item) => item.Label
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+attributes:
+  - id: 07b8bbe8-796b-453f-a2a5-e9580916fdff
+    type: String
+    name: Label
+    defaultLabel:
+      text: Label
+references:
+  - id: 3db6de2b-c846-4d6c-9f10-7349d6958d6a
+    type: Codebook
+    name: Priority
+    defaultLabel:
+      text: Priority
+    codebook: Priority
+    defaultCodebookEntry: MID
+  - id: 39aadf08-09ac-4667-be1f-cd421d9d5c4c
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

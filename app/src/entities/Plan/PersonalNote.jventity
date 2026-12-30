@@ -1,0 +1,68 @@
+id: e11d5781-80d6-4c81-ab7e-ff326b84cb2b
+displayName:
+  text: Personal note
+displayNamePlural:
+  text: Personal notes
+display: '(item) => item.Case == null ? "" : item.Case.Name'
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: b48df564-ab2a-4d82-a6cc-1a8e91fdee33
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: Notes
+  - id: c9a2e1f0-4b7d-4e3a-9c12-6d8f0a2b4e51
+    type: String
+    name: Briefing
+    stringKind: Multiline
+    defaultLabel:
+      text: 1:1 Briefing
+  - id: d4b8c3a1-9e2f-4c6b-8a71-3f5e9d1c2b62
+    type: DateTime
+    name: BriefingAt
+    nullable: true
+    defaultLabel:
+      text: Briefing prepared
+references:
+  - id: 42d8f569-3e55-4a93-93b2-2f61bc125b2e
+    type: DirectNullable
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: 594ef473-d0ee-4e79-9cc8-d5e13b0e86b6
+    type: DirectNullable
+    name: Employee
+    defaultLabel:
+      text: Author
+    entity: Employee
+  - id: e7c4d5b2-1a8e-4f9c-b234-5a6b7c8d9e73
+    type: DirectNullable
+    name: AboutEmployee
+    defaultLabel:
+      text: About person
+    entity: Employee
+  - id: f1d5e6c3-2b9f-4a0d-c345-6b7c8d9e0f84
+    type: DirectNullable
+    name: AboutContact
+    defaultLabel:
+      text: About contact
+    entity: Contact
+  - id: 4e81ce7b-bfb9-40bc-9e81-112a31635eec
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+indexes:
+  - members:
+      - Case
+      - Employee
+  - members:
+      - AboutEmployee
+      - Employee

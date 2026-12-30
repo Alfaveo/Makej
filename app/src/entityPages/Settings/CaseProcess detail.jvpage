@@ -1,0 +1,129 @@
+entity: CaseProcess
+entityPage: Detail
+accessCondition: (p, db, ctx) => Scope.CanView(db, ctx, p) && (Access.Can(ctx, db, Permission.ProcessManage) || Access.IsManager(db, ctx))
+address: process
+elements:
+  - type: PageHeader
+    title: (p, db, ctx) => p.Name
+    subtitle: (p, db, ctx) => SettingsUi.ProcessSubtitle(p)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Name
+      - type: Field
+        property: Description
+      - type: PageView
+        visible: (p, db, ctx) => ProjectSettings.Shown(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Billing and customer
+          - type: ColumnLayout
+            visible: (p, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+            columns:
+              - - type: Field
+                  property: DefaultBilling
+              - - type: Field
+                  property: DefaultApproval
+                  options: (p, db, ctx) => ProjectSettings.ApprovalChoices(p.DefaultBilling)
+          - type: Field
+            property: CustomerVisible
+      - type: SectionHeader
+        title:
+          text: Course
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DeadlineRequired
+          - - type: Field
+              property: ProjectManagement
+          - - type: Field
+              property: Testing
+      - type: ColumnLayout
+        visible: (p, db, ctx) => p.ProjectManagement && TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+        columns:
+          - - type: Field
+              property: TaskEstimate
+          - - type: Text
+              content: ""
+          - - type: Text
+              content: ""
+      - type: PageView
+        visible: (p, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time) || TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Estimate
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: EstimateMode
+                  options: (p, db, ctx) => EstimateMode.AllEntries.Where(x => x != EstimateMode.FIXED_PRICE || p.EstimateMode == EstimateMode.FIXED_PRICE)
+              - - type: Field
+                  property: LimitBeforeApprovalHours
+                  visible: (p, db, ctx) => p.EstimateMode == EstimateMode.HOURS
+                  rightAddon: h
+              - - type: Field
+                  property: LimitOverEstimatePercent
+                  visible: (p, db, ctx) => p.EstimateMode == EstimateMode.HOURS
+                  rightAddon: "%"
+      - type: PageView
+        visible: (p, db, ctx) => p.ProjectManagement
+        elements:
+          - type: SectionHeader
+            title:
+              text: Default gates
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Link
+                page: ProcessGate create
+                openTarget: Modal
+                label:
+                  text: New gate
+                icon: Create
+                visible: (p, db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) || Access.IsManager(db, ctx)
+                parameters:
+                  Process: (p, db, ctx) => p
+          - type: DataGrid
+            pageSize: 15
+            entity: ProcessGate
+            dataSource: (p, db, ctx) => db.ProcessGateSet.Where(g => g.Process.Id == p.Id)
+            defaultSortColumn: Order
+            columns:
+              - type: Editor
+                name: Order
+                property: Order
+                label:
+                  text: Order
+              - type: Editor
+                name: Code
+                property: Code
+                label:
+                  text: Code
+              - type: Editor
+                name: Name
+                property: Name
+                label:
+                  text: Name
+              - type: Editor
+                name: Criteria
+                property: Criteria
+                label:
+                  text: Criteria
+      - type: SectionHeader
+        title:
+          text: Technical
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Code
+            - type: Field
+              property: IsTemplate
+          - - type: Field
+              property: BasedOn
+              options: (p, db, ctx) => TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet).OrderBy(x => x.Name)

@@ -1,0 +1,27 @@
+id: 5e2e61a6-6898-49e6-954b-04abac9a523b
+displayName: Request state
+displayNamePlural: Request states
+display: (item) => item.Name
+attributes:
+  - id: 5ac75aca-b5eb-403f-94ed-9258e244b398
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: a2fdfc7d-3bfe-46fe-ae33-5a34fc188371
+    code: NEW
+    Name:
+      text: New
+  - id: 19557b8f-765b-4326-a3aa-351428326d89
+    code: ACCEPTED
+    Name:
+      text: In progress
+  - id: 4b7a8478-2fa7-4c6a-92a6-4dd5df4478ba
+    code: REJECTED
+    Name:
+      text: Cancelled
+  - id: 36ec2f1b-2570-4630-944e-436aad4c969c
+    code: DONE
+    Name:
+      text: Done

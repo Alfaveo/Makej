@@ -1,0 +1,70 @@
+entity: TriageProposal
+elements:
+  - type: SectionHeader
+    title:
+      text: AI proposal
+    description: (p, db, ctx) => HelpdeskTriage.StateLine(p)
+    actions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: ReplyToCustomer
+        openTarget: Modal
+        label:
+          text: Edit and send the reply
+        icon: Envelope
+        visible: (p, db, ctx) => HelpdeskTriage.CanReply(p) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+        parameters:
+          Project: "(p, db, ctx) => p != null ? p.Case : null"
+          Message: (p, db, ctx) => HelpdeskTriage.ReplyHtml(p)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: AttachTriage
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label: (p, db, ctx) => HelpdeskTriage.AttachLabel(p)
+        icon: Clone
+        confirmationQuestion:
+          text: Move the customer's messages, files and mail thread to the related case and cancel this request?
+        visible: (p, db, ctx) => HelpdeskTriage.CanAttach(p) && WorkItemInbox.IsDesk(db, ctx)
+        parameters:
+          Proposal: (p, db, ctx) => p
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: DismissTriage
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        label:
+          text: Dismiss
+        icon: ProblemCircle
+        confirmationQuestion:
+          text: Dismiss the AI proposal?
+        visible: (p, db, ctx) => HelpdeskTriage.IsOpen(p) && WorkItemInbox.IsDesk(db, ctx)
+        parameters:
+          Proposal: (p, db, ctx) => p
+      - type: Button
+        action: ExecuteCommand
+        command: ApplyTriage
+        invokeMode: ExecuteWithoutValidation
+        completion: Stay
+        style: Normal
+        label:
+          text: Apply the triage
+        icon: CheckCircle
+        visible: (p, db, ctx) => HelpdeskTriage.IsOpen(p) && WorkItemInbox.IsDesk(db, ctx)
+        parameters:
+          Proposal: (p, db, ctx) => p
+  - type: Text
+    style: Quoted
+    visible: (p, db, ctx) => HelpdeskTriage.HasContent(p)
+    content: (p, db, ctx) => HelpdeskTriage.Markdown(p)
+  - type: NotificationBox
+    notificationBoxType: Simple
+    visible: (p, db, ctx) => HelpdeskTriage.IsBusy(p)
+    content: (p, db, ctx) => HelpdeskTriage.ProgressText(p)
+  - type: Text
+    style: Important
+    visible: (p, db, ctx) => HelpdeskTriage.Failed(p)
+    content: (p, db, ctx) => HelpdeskTriage.ProgressText(p)

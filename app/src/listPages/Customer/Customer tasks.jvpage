@@ -1,0 +1,87 @@
+address: customer-tasks
+accessCondition: (m, db, ctx) => CustomerAccess.Is(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Tasks
+  - type: Text
+    style: Quoted
+    visible: (m, db, ctx) => !CustomerAccess.Tasks(db, ctx, db.WorkItemSet).Any()
+    content:
+      text: No task yet.
+  - type: DataGrid
+    visible: (m, db, ctx) => CustomerAccess.Tasks(db, ctx, db.WorkItemSet).Any()
+    entity: WorkItem
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (m, db, ctx) => CustomerAccess.AllTasks(db, ctx, db.WorkItemSet).ToList().AsQueryable()
+    columns:
+      - type: Entity
+        name: Task
+        label:
+          text: Task
+        value: (row, m, db, ctx) => row
+        display: (row, m, db, ctx) => CustomerAccess.TaskName(row)
+        detailPage: Work item detail
+        customSort: (row, m, db, ctx) => CustomerAccess.TaskName(row)
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (row, m, db, ctx) => CustomerAccess.SeenProject(db, ctx, row.Case)
+        display: '(row, m, db, ctx) => row.Case == null ? "" : row.Case.Name'
+        detailPage: Case detail
+        customSort: '(row, m, db, ctx) => row.Case == null ? "" : row.Case.Name'
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, m, db, ctx) => SimpleStates.Text(row)
+      - type: Text
+        name: Due
+        label:
+          text: Due
+        value: '(row, m, db, ctx) => row.DueDate.HasValue ? Lang.Date(row.DueDate.Value) : ""'
+        customSort: (row, m, db, ctx) => row.DueDate
+      - type: Text
+        name: Who
+        label:
+          text: Who
+        value: (row, m, db, ctx) => CustomerAccess.TaskOwner(db, ctx, row)
+    highlights:
+      - name:
+          text: For you
+        bold: true
+        columns:
+          - Task
+        when: (row, m, db, ctx) => CustomerAccess.IsForMe(db, ctx, row)
+      - name:
+          text: New
+        shading: Primary
+        columns:
+          - State
+        when: (row, m, db, ctx) => SimpleStates.Of(row) == SimpleStates.New
+      - name:
+          text: In progress
+        shading: Warning
+        columns:
+          - State
+        when: (row, m, db, ctx) => SimpleStates.Of(row) == SimpleStates.Running
+      - name:
+          text: Waiting
+        shading: Info
+        columns:
+          - State
+        when: (row, m, db, ctx) => SimpleStates.Of(row) == SimpleStates.Waiting
+      - name:
+          text: Done
+        shading: Success
+        columns:
+          - State
+        when: (row, m, db, ctx) => SimpleStates.Of(row) == SimpleStates.Done
+      - name:
+          text: Cancelled
+        shading: Danger
+        columns:
+          - State
+        when: (row, m, db, ctx) => SimpleStates.Of(row) == SimpleStates.Cancelled

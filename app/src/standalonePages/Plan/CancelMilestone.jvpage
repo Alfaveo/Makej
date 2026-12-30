@@ -1,0 +1,27 @@
+command: CancelMilestone
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Cancel milestone
+    subtitle: (model, db, ctx) => FormsUi.Milestone(FormsUi.Seen(db, ctx, model.Milestone))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Cancel milestone
+  - type: Text
+    content: '(model, db, ctx) => model.Milestone == null ? "" : string.Format(App.Translations.UiMilestoneCancelInfo, (model.Milestone.Code + " " + model.Milestone.Name).Trim(), MilestoneCancel.OpenTasks(db, model.Milestone).Count)'
+  - type: Field
+    property: Target
+    options: (model, db, ctx) => MilestoneCancel.Targets(db, model.Milestone)
+    optionLabel: (row) => (row.Code + " " + row.Name).Trim()
+  - type: Field
+    property: Reason
+    validators:
+      - message:
+          text: Write why the milestone is cancelled.
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)
+accessCondition: (model, db, ctx) => (model.Milestone == null || Scope.CanView(db, ctx, model.Milestone)) && (model.Target == null || Scope.CanView(db, ctx, model.Target))

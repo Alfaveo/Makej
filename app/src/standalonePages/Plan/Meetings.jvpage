@@ -1,0 +1,102 @@
+address: meetings
+accessCondition: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Meetings) && !Access.IsCustomer(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: Meetings
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: CreateMeeting
+        openTarget: Modal
+        style: Primary
+        label:
+          text: New meeting
+        icon: Create
+        visible: (model, db, ctx) => MeetingsOverview.CanCreate(db, ctx)
+        parameters:
+          Case: "(model, db, ctx) => model.Project != null && model.Project.Count() == 1 ? model.Project.First() : null!"
+          Name: (model, db, ctx) => MeetingFlow.DefaultName(DateTime.Today)
+  - type: DataGrid
+    entity: Meeting
+    pageModel: true
+    clientEvaluation: true
+    pageSize: 50
+    dataSource: (model, db, ctx) => MeetingsOverview.Meetings(db, ctx, model.Project, model.OnlyWaiting == true).ToList().AsQueryable()
+    defaultSortColumn: Date
+    defaultSortDirection: Asc
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    columns:
+      - type: Entity
+        name: Meeting
+        label:
+          text: Meeting
+        value: (row, model, db, ctx) => row
+        display: (row, model, db, ctx) => row.Name
+        detailPage: Meeting detail
+      - type: Text
+        name: Date
+        label:
+          text: Date
+        value: (row, model, db, ctx) => Lang.Date(row.Date) + row.Date.ToString(" H:mm")
+        customSort: (row, model, db, ctx) => MeetingsOverview.SortKey(row)
+      - type: Text
+        name: Project
+        label:
+          text: Projects
+        value: (row, model, db, ctx) => MeetingCases.Label(row)
+      - type: Text
+        name: AiState
+        label:
+          text: AI
+        value: (row, model, db, ctx) => MeetingsOverview.AiState(row)
+      - type: Long
+        name: Waiting
+        label:
+          text: Proposals waiting
+        value: (row, model, db, ctx) => MeetingsOverview.Waiting(db, row)
+        display: (row, model, db, ctx) => MeetingsOverview.CountText(MeetingsOverview.Waiting(db, row))
+    highlights:
+      - name:
+          text: Proposals waiting
+        shading: Warning
+        columns:
+          - Waiting
+        when: (row, model, db, ctx) => MeetingsOverview.Waiting(db, row) > 0
+      - name:
+          text: Upcoming
+        bold: true
+        columns:
+          - Date
+        when: (row, model, db, ctx) => row.Date >= DateTime.Today
+    filters:
+      - name: Project
+        label:
+          text: Project
+        constraint: AnyOf
+        value: (meeting) => meeting.Projects
+      - name: OnlyWaiting
+        label:
+          text: Only with proposals waiting
+        dataType: Bool
+        value: (meeting) => true
+      - name: Period
+        label:
+          text: Period
+        dataType: DateRange
+        constraint: InsideRange
+        value: (meeting) => new DateRange(meeting.Date, meeting.Date)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Project
+                options: (filterModel, db, ctx) => MeetingsOverview.Projects(db, ctx)
+            - - type: Field
+                property: Period
+            - - type: Field
+                property: OnlyWaiting

@@ -1,0 +1,19 @@
+title:
+  text: English summary
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Access.IsManager(db, ctx) && Scope.CanView(db, ctx, model.Case) && CaseDocuments.CanCreate(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var d = ManagementSummary.Create(db, model.Case, DateTime.Today, true);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.CaseDocument_detail.Generate(d), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

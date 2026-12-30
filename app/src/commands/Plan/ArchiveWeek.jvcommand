@@ -1,0 +1,31 @@
+title:
+  text: Archive the week
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var day = model.Day.HasValue ? model.Day.Value : DateTime.Today;
+      var w = ActionList.Archive(db, ctx, model.Case, day, model.Note);
+      return new CommandResult(true, $"{Lang.WeekYear(false, (int)w.IsoWeek, (int)w.IsoYear)} archived.");
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: Day
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Week of
+    - type: String
+      name: Note
+      stringKind: Multiline
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

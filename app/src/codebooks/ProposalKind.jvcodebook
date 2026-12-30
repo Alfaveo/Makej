@@ -1,0 +1,51 @@
+id: bba0cb3b-1468-4b2d-97bd-27e241cb9a97
+displayName: Proposal kind
+displayNamePlural: Proposal kinds
+display: (item) => item.Name
+attributes:
+  - id: 4432c619-367c-4784-9bf8-7bfe43ef3faa
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 915976b0-04f9-4127-8ab7-067f6bfe985a
+    code: TASK
+    Name:
+      text: New task
+  - id: 92fbeab4-c981-4fe2-8af7-87a0b23b4878
+    code: MILESTONE
+    Name:
+      text: Milestone
+  - id: 2bac8268-bebc-4290-afe2-05f200fb2b0e
+    code: RISK
+    Name:
+      text: Risk
+  - id: 9015430f-9a5d-41f5-be1f-f84de87fa770
+    code: DECISION
+    Name:
+      text: Decision
+  - id: 850b47e2-b488-4bc7-8b0b-f4725b3f3a7b
+    code: DATE_CHANGE
+    Name:
+      text: Date change
+  - id: 01ffea1a-9335-4d0a-8401-97f2f5a6e76f
+    code: STATE_CHANGE
+    Name:
+      text: State change
+  - id: 0605d3f8-7a19-4800-b716-040abf65ea76
+    code: NOTE
+    Name:
+      text: Note
+  - id: e277b186-252d-40ae-8cd8-2291c845f279
+    code: TASK_CHANGE
+    Name:
+      text: Task change
+  - id: 52f278ca-5a73-499b-b548-983e348021eb
+    code: PROJECT
+    Name:
+      text: New project
+  - id: f51f64df-4599-40f1-90bd-89308768a6c7
+    code: REOPEN
+    Name:
+      text: Reopen project

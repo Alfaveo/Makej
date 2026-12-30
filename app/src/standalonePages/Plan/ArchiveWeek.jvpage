@@ -1,0 +1,17 @@
+command: ArchiveWeek
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Archive the week
+    subtitle: (model, db, ctx) => FormsUi.WeekSubtitle(FormsUi.Seen(db, ctx, model.Case), model.Day)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Archive
+        icon: InboxOut
+  - type: Field
+    property: Note
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

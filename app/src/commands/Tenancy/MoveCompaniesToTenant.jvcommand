@@ -1,0 +1,30 @@
+title:
+  text: Move companies
+resultType: Any
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!TenancyUi.IsDeveloperAdmin(ctx)) throw new BusinessException("Only a developer with the Admin claim moves companies between tenants.");
+      var text = TenantAdmin.MoveCompaniesToTenant(db, model.Companies, model.Tenant, model.DryRun);
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: String
+      name: Companies
+      stringKind: Plain
+      nullable: true
+      defaultLabel:
+        text: Companies (names or company IDs; empty = the tenant's own company)
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

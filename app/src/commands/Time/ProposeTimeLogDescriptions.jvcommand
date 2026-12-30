@@ -1,0 +1,13 @@
+title:
+  text: Propose descriptions (AI)
+resultType: Any
+executeCondition: (model, db, ctx) => TimeLogDescriptions.CanPropose(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = TimeLogDescriptions.Queue(db, ctx);
+      db.SaveChanges();
+      TimeLogDescriptions.Wake();
+      return new CommandResult(true, text);
+  }

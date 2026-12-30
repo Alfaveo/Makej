@@ -1,0 +1,25 @@
+command: AddTaskTag
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || PersonalTasks.CanMark(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title:
+      text: Add my tag
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Add
+        icon: Create
+  - type: Field
+    property: Tag
+    options: (model, db, ctx) => PersonalTasks.TagsToAdd(db, ctx, model.Task)
+    optionLabel: (tag) => tag.Name
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: NewTag
+      - - type: Field
+          property: NewTagColor

@@ -1,0 +1,16 @@
+title:
+  text: Split estimate
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (DataImport.HasImportedEstimate(model.Entity.Id)) return;
+      Utils.SplitEstimate(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

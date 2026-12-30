@@ -1,0 +1,19 @@
+title:
+  text: On task changed
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var w = model.Entity;
+      if (w == null || WorkItems.Importing || !WorkItems.IsWork(w) || w.Case == null || !CaseProcesses.ProjectManagement(w.Case)) return;
+
+      ProjectWatch.Run(db, w.Case, DateTime.Now);
+      db.SaveChanges();
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

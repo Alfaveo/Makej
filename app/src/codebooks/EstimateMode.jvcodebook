@@ -1,0 +1,23 @@
+id: 858e859f-8e48-4bfe-ac6e-59c18d95aac9
+displayName: Estimate mode
+displayNamePlural: Estimate modes
+display: (item) => item.Name
+attributes:
+  - id: 6dc4f831-74e6-4eab-86e4-a65e7ec41163
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 371e70d2-3f14-4173-a397-b6be9c89cb8d
+    code: HOURS
+    Name:
+      text: In hours
+  - id: 08940e4e-c887-4985-b113-3b06ef796b6c
+    code: FIXED_PRICE
+    Name:
+      text: Fixed price
+  - id: b740bf52-f88a-4223-ac6e-3b0d2df16ff7
+    code: NONE
+    Name:
+      text: Without estimate

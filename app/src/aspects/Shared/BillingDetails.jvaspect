@@ -1,0 +1,74 @@
+displayName: Billing Details
+displayNamePlural: Billing Details
+attributes:
+  - type: String
+    id: 9bf16bd9-1acc-4c0a-8d99-f435d537ba99
+    name: VAT
+    stringKind: Plain
+    defaultLabel:
+      text: VAT
+  - type: Bool
+    id: 3cb8427d-63ab-4d01-96f0-4a891366b81f
+    name: PayVAT
+    defaultLabel:
+      text: Pay VAT
+  - type: String
+    id: 006efdf3-37f1-4972-860d-ec19294c4d18
+    name: ICO
+    defaultLabel:
+      text: Company ID
+    stringKind: Plain
+  - type: String
+    id: eb19ce0f-9658-4fc5-9d57-658650b892cf
+    name: Adress
+    defaultLabel:
+      text: Address
+    stringKind: Plain
+  - type: String
+    id: 14698e81-fdce-4309-8ba6-5b622375b7d5
+    name: CourtMark
+    stringKind: Plain
+    defaultLabel:
+      text: Court registration
+  - type: String
+    id: 03f99d08-9820-46e4-ac72-5d525d41fff4
+    name: HomeNumber
+    stringKind: Plain
+    defaultLabel:
+      text: House number
+  - type: String
+    id: 0bcc687b-b70c-4648-807b-0e21aacacb7e
+    name: MunicipalDistrict
+    stringKind: Plain
+    defaultLabel:
+      text: Municipal district
+  - type: String
+    id: c3303c50-8c4f-489d-b081-31b3490c24c0
+    name: ReferenceNumber
+    stringKind: Plain
+    defaultLabel:
+      text: Reference number
+  - type: String
+    id: b1fda6fb-ff32-423a-a9da-fd0b55f45351
+    name: Street
+    defaultLabel:
+      text: Street
+    stringKind: Plain
+  - type: String
+    id: 4cbaa4d0-8d7d-4429-8958-5154e1f05565
+    name: Country
+    defaultLabel:
+      text: Country
+    stringKind: Plain
+  - type: String
+    id: 7f122324-8ea7-4063-81f5-f080ac458da3
+    name: City
+    defaultLabel:
+      text: City
+    stringKind: Plain
+  - type: String
+    id: b2a7f472-11ff-49bc-a16d-9bd8676cd30a
+    name: ZIP
+    defaultLabel:
+      text: Postal code
+    stringKind: Plain

@@ -1,0 +1,30 @@
+title:
+  text: Send the rating
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerComms.PortalRate(db, model.Project, model.Token, model.Stars, model.Note));
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: Long
+      name: Stars
+      defaultLabel:
+        text: Stars
+    - type: String
+      name: Note
+      stringKind: Plain
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

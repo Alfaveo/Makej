@@ -1,0 +1,15 @@
+command: AcceptProposal
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Proposal != null && ProposalWindow.CanDecide(db, ctx, model.Proposal)
+elements:
+  - type: PageHeader
+    title:
+      text: Accept the proposal?
+    subtitle: '(model, db, ctx) => model.Proposal == null ? "" : model.Proposal.Title'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Accept
+        icon: CheckCircle

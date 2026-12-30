@@ -1,0 +1,79 @@
+@namespace AppTemplates
+@model CustomerReports.OpenProjectsModel
+
+@{
+    var m = Model;
+}
+
+<!DOCTYPE html>
+<html lang="@(m.Czech ? "en" : "en")">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@m.Title</title>
+    <style>
+        body {
+            background-color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 10pt;
+            max-width: 19cm;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h1 { font-size: 24px; margin-bottom: 4px; }
+        h2 { font-size: 16px; font-weight: normal; margin-top: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 8px;
+            border: 1px solid #dddddd;
+            text-align: left;
+        }
+
+        th { background-color: #f2f2f2; }
+        td.num, th.num { text-align: right; white-space: nowrap; }
+        td.over { color: #b00020; font-weight: bold; }
+        .footer { color: #777777; font-size: 9pt; }
+    </style>
+</head>
+<body>
+
+    <h1>@m.Title</h1>
+    <h2>@m.Owner · @m.CountText</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>@m.ColProject</th>
+                <th>@m.ColCustomer</th>
+                <th class="num">@m.ColEstimate</th>
+                <th class="num">@m.ColSpent</th>
+                <th>@m.ColStart</th>
+                <th>@m.ColFinish</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var project in m.Projects)
+            {
+                <tr>
+                    <td><a href="@project.DetailUrl">@project.ProjectName</a></td>
+                    <td>@(project.CompanyName ?? "-")</td>
+                    <td class="num">@m.H(project.EstimatedHours)</td>
+                    <td class="@(project.EstimatedHours > 0 && project.ActualHours > project.EstimatedHours ? "num over" : "num")">@m.H(project.ActualHours)</td>
+                    <td>@(project.ActualStart.HasValue ? Lang.Date(m.Czech, project.ActualStart.Value) : "-")</td>
+                    <td>@(project.EstimatedFinish.HasValue ? Lang.Date(m.Czech, project.EstimatedFinish.Value) : "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="footer">@m.Sender · Makej</p>
+
+</body>
+</html>

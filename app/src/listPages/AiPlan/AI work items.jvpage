@@ -1,0 +1,87 @@
+address: ai-work-items
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: "AI: work tasks"
+  - type: DataGrid
+    pageSize: 50
+    entity: WorkItem
+    clientEvaluation: true
+    dataSource: (model, db, ctx) => (WorkItems.Visible(db, ctx, db.WorkItemSet)).ToList().AsQueryable()
+    columns:
+      - type: Text
+        name: Project
+        label:
+          text: Project
+        value: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+      - type: Text
+        name: Code
+        label:
+          text: Code
+        value: (row, model, db, ctx) => row.Code
+      - type: Text
+        name: Name
+        label:
+          text: Name
+        value: (row, model, db, ctx) => row.Name
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, model, db, ctx) => row.State.Name + " (" + row.State.Code + ")"
+      - type: Text
+        name: Priority
+        label:
+          text: Priority
+        value: (row, model, db, ctx) => WorkItems.PriorityLabel(db, row.Tenant, row.Priority)
+      - type: Text
+        name: Responsible
+        label:
+          text: Responsible
+        value: (row, model, db, ctx) => WorkItems.Responsible(row)
+      - type: Text
+        name: Discipline
+        label:
+          text: Discipline
+        value: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Code'
+      - type: Text
+        name: Milestone
+        label:
+          text: Milestone
+        value: '(row, model, db, ctx) => row.Milestone == null ? "" : row.Milestone.Code'
+      - type: Text
+        name: Start
+        label:
+          text: Start
+        value: '(row, model, db, ctx) => row.StartDate == null ? "" : row.StartDate.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: Due
+        label:
+          text: Due
+        value: '(row, model, db, ctx) => row.DueDate == null ? "" : row.DueDate.Value.ToString("yyyy-MM-dd")'
+      - type: Text
+        name: OriginalDue
+        label:
+          text: Original due
+        value: '(row, model, db, ctx) => row.OriginalDueDate == null ? "" : row.OriginalDueDate.Value.ToString("yyyy-MM-dd")'
+      - type: Decimal
+        name: Hours
+        label:
+          text: Estimated hours
+        value: (row, model, db, ctx) => row.EstimatedHours
+      - type: Text
+        name: Slack
+        label:
+          text: Slack
+        value: '(row, model, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.ToString()'
+      - type: Text
+        name: Waiting
+        label:
+          text: Waiting
+        value: (row, model, db, ctx) => row.WaitingKind.Code + " " + row.WaitingNote
+      - type: Text
+        name: StatusNote
+        label:
+          text: Status note
+        value: (row, model, db, ctx) => row.StatusNote

@@ -1,0 +1,105 @@
+id: 4f8616bc-e660-40c7-8ced-966a1d71cc3f
+displayName:
+  text: Attachment
+displayNamePlural:
+  text: Attachments
+display: (item) => item.Name
+icon: BlankFile
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Attachments.CanEdit(db, ctx, item)
+updateCondition: (item, db, ctx) => Attachments.CanEdit(db, ctx, item)
+deleteCondition: (item, db, ctx) => Attachments.CanEdit(db, ctx, item)
+attributes:
+  - type: String
+    id: 3c931c00-5c12-4570-a50d-c20e496669b1
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Document
+    id: b7dccf3a-f048-4e1a-b955-620c56a5b689
+    name: File
+    documentKind: General
+    defaultLabel:
+      text: File
+  - type: String
+    id: 38fa276f-bc9f-428b-b83c-6afa775df40c
+    name: ExternalId
+    stringKind: Plain
+    defaultLabel:
+      text: External ID
+  - type: String
+    id: ae03ec6e-6a7d-427e-b7fe-45680ad028e0
+    name: SentBy
+    defaultLabel:
+      text: Sent by
+    stringKind: Plain
+  - id: e4d7d545-5e9d-4c41-a2e6-8eaafa1e8a3d
+    type: String
+    name: Note
+    stringKind: Plain
+    defaultLabel:
+      text: Note
+references:
+  - type: DirectNullable
+    id: 08e2a18c-bc6e-4b1b-b435-b9ce3d8fddb5
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - type: DirectNullable
+    id: 0af45a26-acc6-406c-b924-a3c580126a84
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 7145c551-9e4f-45b4-9f7d-b9c6142c68e8
+    name: Communication
+    defaultLabel:
+      text: Communication
+    entity: MailCommunication
+  - type: DirectNullable
+    id: 51bf37e8-2f40-4c79-88fa-e543b849d239
+    name: Company
+    defaultLabel:
+      text: Company
+    entity: Company
+  - type: DirectNullable
+    id: 90476c86-df50-4dd9-a059-381767074442
+    name: ProjectMessage
+    defaultLabel:
+      text: Project message
+    entity: CaseMessage
+  - id: f03d0759-d1c4-4329-89a1-92aed1906193
+    type: DirectNullable
+    name: WorkItem
+    entity: WorkItem
+    defaultLabel:
+      text: Task
+  - id: 2e255499-f774-48a6-b23f-dc69361397ff
+    type: DirectNullable
+    name: Meeting
+    entity: Meeting
+    defaultLabel:
+      text: Meeting
+  - id: c6a4bc01-4ad3-4f4e-aa10-5132d974074e
+    type: DirectNullable
+    name: Milestone
+    entity: Milestone
+    defaultLabel:
+      text: Milestone
+  - id: 2e199458-eeb0-4cac-a6b5-5fa285351688
+    type: Codebook
+    name: Kind
+    codebook: AttachmentKind
+    defaultCodebookEntry: OTHER
+    defaultLabel:
+      text: Kind
+businessEvents:
+  - command: OnAttachmentCreated
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity

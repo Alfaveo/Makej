@@ -1,0 +1,17 @@
+title:
+  text: Daily summary
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = DailySummaryMail.RunAll(db, DateTime.Now);
+      App.Log.Info("[Summary] " + text);
+      return new CommandResult(true, text);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 10

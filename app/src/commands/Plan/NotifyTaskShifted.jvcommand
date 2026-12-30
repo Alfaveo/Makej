@@ -1,0 +1,20 @@
+title:
+  text: Notify about a moved due date
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || model.Entity == null || model.Entity.WorkItem == null || WorkItemInbox.CanReach(db, ctx, model.Entity.WorkItem) || (model.Entity.WorkItem.Case != null && Scope.CanView(db, ctx, model.Entity.WorkItem.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var s = model.Entity;
+      if (s == null || DataImport.IsImported(s.Id)) return;
+      var by = s.CreatedBy != null && s.CreatedBy.Type != BusinessUserType.TechnicalUser ? s.CreatedBy : null;
+      try { TaskNotices.Shifted(db, s, by == null ? "" : by.Id.ToString(), by?.Name); }
+      catch (Exception ex) { App.Log.Warning($"[Notice] shift {s.Id}: {ex.Message}"); }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItemShift

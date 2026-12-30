@@ -1,0 +1,23 @@
+id: a36b6f3b-8609-456e-9f3a-e3603b01ec0b
+displayName: Financial approval
+displayNamePlural: Financial approvals
+display: (item) => item.Name
+attributes:
+  - id: 35377234-0cdc-4211-88d5-ec097ce6d548
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: e0050dd2-069c-4a45-a4cb-31156419f2d2
+    code: NONE
+    Name:
+      text: None
+  - id: 486bdf54-e2dd-42d6-9839-7d6f9f1270f1
+    code: INTERNAL
+    Name:
+      text: Internal
+  - id: c8f90049-7975-47db-925d-a22d7e19b89c
+    code: CUSTOMER
+    Name:
+      text: By the customer

@@ -1,0 +1,41 @@
+title:
+  text: Issue API token
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.IntegrationsManage);
+      if (!Scope.CanManage(db, ctx, model.Tenant))
+          throw new BusinessException("You do not manage this tenant.");
+
+      var code = (model.Type ?? "").Trim().ToUpperInvariant();
+      var type = code == "" ? (model.TokenType ?? ApiTokenType.PARTNER) : ApiTokenType.AllEntries.ToList().FirstOrDefault(x => x.Code == code);
+      if (type == null)
+          throw new BusinessException("Unknown token type '" + model.Type + "' - use " + string.Join(", ", ApiTokenType.AllEntries.Select(x => x.Code)) + " (empty = PARTNER).");
+      var token = ApiAuth.Issue(db, model.Tenant, type, model.Name);
+      return new CommandResult(true, $"API token for {model.Tenant.Code} (shown only now, copy it): {token}");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+      stringKind: Plain
+    - type: String
+      name: Type
+      stringKind: Plain
+      defaultLabel:
+        text: Type code for callers outside this window (empty = the type below)
+  references:
+    - type: Codebook
+      name: TokenType
+      codebook: ApiTokenType
+      defaultCodebookEntry: PARTNER
+      defaultLabel:
+        text: Type
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

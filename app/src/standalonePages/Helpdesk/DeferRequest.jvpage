@@ -1,0 +1,15 @@
+command: DeferRequest
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Request != null && Requests.CanDecide(db, ctx, model.Request)
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => model.Back ? "Back to My day?" : "Defer the request?"'
+    subtitle: (model, db, ctx) => Requests.Label(model.Request)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label: '(model, db, ctx) => model.Back ? "Back" : "Defer"'
+        icon: AlarmClock
+  - type: Text
+    content: "(model, db, ctx) => model.Back ? \"The request shows on My day again.\" : \"The request stays new in the backlog, but no longer shows on anybody's My day.\""

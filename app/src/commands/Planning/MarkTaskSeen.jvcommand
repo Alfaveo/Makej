@@ -1,0 +1,17 @@
+title:
+  text: Mark as seen
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && model.Task.Assignee != null && model.Task.Assignee.Account == ctx.User
+code: |-
+  (model, db, ctx) =>
+  {
+      MyDayAlfa.MarkSeen(model.Task);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

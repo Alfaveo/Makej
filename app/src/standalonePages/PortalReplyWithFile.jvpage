@@ -1,0 +1,27 @@
+command: PortalReplyWithFile
+elements:
+  - type: PageHeader
+    title:
+      text: Reply with a file
+    subtitle: (model, db, ctx) => FormsUi.RepliesAs(model.Identified, model.Name, model.Email)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+          visible: (model, db, ctx) => !model.Identified
+      - - type: Field
+          property: Email
+          visible: (model, db, ctx) => !model.Identified
+  - type: Field
+    property: Message
+  - type: Field
+    property: File
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

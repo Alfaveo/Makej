@@ -1,0 +1,38 @@
+entity: TenantIntegration
+entityPage: Detail
+address: tenant-integration-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => SettingsUi.IntegrationTitle(item)
+    subtitle: (item, db, ctx) => SettingsUi.IntegrationSubtitle(item)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantIntegration
+        sharedView: Tenant integration view
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        align: Center
+        wrap: true
+        margin:
+          top: Md
+        elements:
+          - type: Text
+            content: (item, db, ctx) => SecretFields.KeyState(SecretFields.IntegrationKeySet(db, item.Id))
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ChangeSecret
+            openTarget: Modal
+            label:
+              text: Change API key
+            visible: (item, db, ctx) => SecretFields.CanChange(db, ctx, item)
+            parameters:
+              Integration: (item, db, ctx) => item
+accessCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+modalWindowSize: Medium

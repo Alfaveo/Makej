@@ -1,0 +1,32 @@
+entity: Risk
+entityPage: Create
+elements:
+  - type: PageHeader
+    title:
+      text: New risk
+    subtitle: (r, db, ctx) => ProjectsUi.ProjectOf(FormsUi.Seen(db, ctx, r.Case))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Risk detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Case
+        visible: false
+        options: (r, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+      - type: Field
+        property: Title
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Level
+          - - type: Field
+              property: Owner
+              options: (r, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+      - type: Field
+        property: Description
+      - type: Field
+        property: Mitigation
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

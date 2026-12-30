@@ -1,0 +1,19 @@
+title:
+  text: Switch tenant
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      TenantContext.Switch(db, ctx, model.Tenant);
+
+      var inbox = App.Urls.Pages.Inbox.Generate();
+      var root = inbox.LastIndexOf("/app/", StringComparison.OrdinalIgnoreCase);
+      return new RedirectResult(root < 0 ? "/" : inbox[..(root + 1)], RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

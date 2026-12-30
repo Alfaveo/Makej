@@ -1,0 +1,32 @@
+entity: WorkItemPersonal
+entityPage: Detail
+address: task-tags
+modalWindowSize: Small
+accessCondition: (item, db, ctx) => PersonalTasks.IsMineRow(db, ctx, item)
+elements:
+  - type: PageHeader
+    title:
+      text: My tags
+    subtitle: '(item, db, ctx) => item.WorkItem == null ? "" : ((item.WorkItem.Code ?? "") + " " + (item.WorkItem.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: CreatePersonalTag
+        openTarget: Modal
+        style: Link
+        label:
+          text: New tag
+        icon: Create
+        parameters:
+          Stay: (item, db, ctx) => true
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Tags
+    label: ""
+    options: (item, db, ctx) => PersonalTasks.MyTags(db, ctx)
+    optionLabel: (tag) => tag.Name

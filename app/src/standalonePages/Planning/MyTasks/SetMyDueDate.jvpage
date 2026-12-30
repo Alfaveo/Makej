@@ -1,0 +1,19 @@
+command: SetMyDueDate
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Task == null || PersonalTasks.CanMark(db, ctx, model.Task)
+elements:
+  - type: PageHeader
+    title:
+      text: My due date
+    subtitle: '(model, db, ctx) => model.Task == null ? "" : ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim()'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: MyDueDate
+    label: ""
+    defaultDate: "(model, db, ctx) => model.Task == null || model.Task.DueDate == null ? DateTime.Today : model.Task.DueDate.Value.AddDays(-2)"

@@ -1,0 +1,15 @@
+command: StopMyActivity
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entity != null && model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User && Scope.CanView(db, ctx, model.Entity)
+elements:
+  - type: PageHeader
+    title:
+      text: Stop the timer?
+    subtitle: (model, db, ctx) => MyDayHtml.LogText(model.Entity)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Stop
+        icon: AlarmClockExclamation

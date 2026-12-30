@@ -1,0 +1,43 @@
+command: CreateMeeting
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New meeting
+    subtitle: '(m, db, ctx) => m.FromProject && FormsUi.Seen(db, ctx, m.Case) != null ? FormsUi.Seen(db, ctx, m.Case).Name : ""'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        icon: Save
+        label:
+          text: Save
+  - type: Field
+    property: Projects
+    value: "(m, db, ctx) => FormsUi.Seen(db, ctx, m.Case) != null ? new List<Case> { FormsUi.Seen(db, ctx, m.Case) } : new List<Case>()"
+    options: (m, db, ctx) => MeetingsOverview.ProjectsFor(db, ctx, m.Case)
+    tooltip:
+      text: Empty = a general meeting (e.g. of the management team); the AI then assigns its proposals to the projects of the company.
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+      - - type: Field
+          property: Date
+          value: (m, db, ctx) => new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, DateTime.Now.Hour, DateTime.Now.Minute, 0)
+  - type: Field
+    property: Participants
+    tooltip:
+      text: Empty = the team of the projects.
+    value: (m, db, ctx) => MeetingFlow.TeamFor(db, ctx, FormsUi.Seen(db, ctx, m.Case))
+    options: (m, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet).OrderBy(e => e.Name)
+  - type: Field
+    property: Audio
+    tooltip:
+      text: Save the audio file here. To request transcription, open the saved meeting and choose Transcribe the recording.
+  - type: Field
+    property: Transcript
+    defaultRows: 10
+    tooltip:
+      text: Save the notes here. If you have configured a provider, choose Process with AI on the saved meeting to request a summary.
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

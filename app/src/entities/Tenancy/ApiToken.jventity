@@ -1,0 +1,81 @@
+id: 4d8025d8-2a09-4c88-a62a-61c646f9dee3
+displayName:
+  text: API token
+displayNamePlural:
+  text: API tokens
+display: (item) => item.Name
+createCondition: false
+updateCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 0e1327df-0c68-4a02-8494-7f64fc87b9a3
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: bf7cd175-19f5-43bc-b36f-9c1c3bd746d8
+    name: Hash
+    defaultLabel:
+      text: Hash
+    stringKind: Plain
+  - type: String
+    id: e9b24e50-be0e-43e3-b2d0-65c6878b8ae9
+    name: Prefix
+    defaultLabel:
+      text: Prefix
+    stringKind: Plain
+  - type: Bool
+    id: 7233f3c2-9a8c-457e-9f9d-a2a5d50d133e
+    name: Active
+    defaultLabel:
+      text: Active
+  - type: DateTime
+    id: 0ce9cfae-3c0f-47a9-a3a2-ec35d97409bb
+    name: RevokedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Revoked at
+  - type: DateTime
+    id: 84be47af-8d1b-412e-b668-585a20db2099
+    name: LastUsedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last used at
+  - type: DateTime
+    id: a73c48d0-b2eb-4a12-afae-b9f5112b7f86
+    name: ValidUntil
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Valid until
+references:
+  - type: Direct
+    id: 38e2ae7f-1b38-4824-a018-2741ae046381
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: Codebook
+    id: 69867335-5735-4da3-9069-aca0691f090d
+    name: Type
+    codebook: ApiTokenType
+    defaultCodebookEntry: PARTNER
+    defaultLabel:
+      text: API token type
+  - type: DirectNullable
+    id: 2816b8d3-d8b4-4671-b15f-8686d2dd963b
+    name: Product
+    defaultLabel:
+      text: Product
+    entity: Product
+  - type: DirectNullable
+    id: 0b2ec962-f656-4e0a-908b-67f6619d288e
+    name: Company
+    defaultLabel:
+      text: Company
+    entity: Company

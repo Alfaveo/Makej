@@ -1,0 +1,20 @@
+id: f8c0fbcd-416c-4bfc-bf48-f56daeaef294
+displayName: Mail Direction
+displayNamePlural: Mail Directions
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: f1a91767-02d8-4659-81cf-356c2412ce41
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+entries:
+  - id: 94e3b71a-c56c-4575-a4a9-934feea8e134
+    code: IN
+    Name:
+      text: Incoming
+  - id: 5a4e9fd1-a9a2-4b14-b13b-099bbcf32e1c
+    code: OUT
+    Name:
+      text: Outgoing

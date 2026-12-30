@@ -1,0 +1,24 @@
+entity: ProcessGate
+entityPage: Create
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: New gate
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Process
+      - type: Field
+        property: Code
+      - type: Field
+        property: Name
+      - type: Field
+        property: Order
+      - type: Field
+        property: Criteria
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,16 @@
+title:
+  text: Send own work to FlowERP
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!TenantContext.IsTechnical(ctx)) Access.Require(ctx, db, Permission.InvoiceIssue);
+      var text = FlowErpLabour.SendRecent(db, DateTime.Today);
+      return new CommandResult(true, text);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - 23:50

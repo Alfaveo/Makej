@@ -1,0 +1,17 @@
+title:
+  text: Delete tenant
+resultType: Any
+executeCondition: (model, db, ctx) => TenancyUi.IsDeveloperAdmin(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, TenantAdmin.Delete(db, ctx, model.Entity));
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Tenant

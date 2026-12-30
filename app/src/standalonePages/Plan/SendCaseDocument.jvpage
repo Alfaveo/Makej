@@ -1,0 +1,67 @@
+command: SendCaseDocument
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: Send the document
+    subtitle: (model, db, ctx) => FormsUi.Document(FormsUi.Seen(db, ctx, model.Document))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: Field
+    property: Subject
+    validators:
+      - message:
+          text: Write the subject
+        severity: Error
+        when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Subject)
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: ToPeople
+          value: (m, db, ctx) => DocumentMail.DefaultTo(db, ctx, m.Document).People
+          options: (m, db, ctx) => DocumentMail.PeopleOptions(db, ctx)
+          optionLabel: '(e) => e.Name + " · " + (e.Account != null && e.Account.Email.Contains("@") ? e.Account.Email : e.PrivateEmail)'
+          validators:
+            - message:
+                text: Choose or enter at least one recipient
+              severity: Error
+              when: (m, db, ctx) => (m.ToPeople != null && m.ToPeople.Any()) || (m.ToContacts != null && m.ToContacts.Any()) || StatusReports.Addresses(m.ToEmails).Count > 0
+        - type: Field
+          property: ToContacts
+          visible: (m, db, ctx) => DocumentMail.ContactOptions(db, ctx).Any()
+          value: (m, db, ctx) => DocumentMail.DefaultTo(db, ctx, m.Document).Contacts
+          options: (m, db, ctx) => DocumentMail.ContactOptions(db, ctx)
+          optionLabel: (k) => k.Name + " · " + k.Email
+        - type: Field
+          property: ToEmails
+          tooltip:
+            text: Addresses outside Makej, separated by commas.
+      - - type: Field
+          property: CcPeople
+          value: (m, db, ctx) => DocumentMail.DefaultCc(db, ctx, m.Document)
+          tooltip:
+            text: Prefilled with the project's leader and its sponsor (when the sponsor is a person of the company), not with you.
+          options: (m, db, ctx) => DocumentMail.PeopleOptions(db, ctx)
+          optionLabel: '(e) => e.Name + " · " + (e.Account != null && e.Account.Email.Contains("@") ? e.Account.Email : e.PrivateEmail)'
+        - type: Field
+          property: CcContacts
+          visible: (m, db, ctx) => DocumentMail.ContactOptions(db, ctx).Any()
+          options: (m, db, ctx) => DocumentMail.ContactOptions(db, ctx)
+          optionLabel: (k) => k.Name + " · " + k.Email
+        - type: Field
+          property: CcEmails
+          tooltip:
+            text: Addresses outside Makej, separated by commas.
+  - type: Field
+    property: Text
+    validators:
+      - message:
+          text: Write the text of the e-mail
+        severity: Error
+        when: (m, db, ctx) => !string.IsNullOrWhiteSpace(m.Text)
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

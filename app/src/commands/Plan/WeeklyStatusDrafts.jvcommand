@@ -1,0 +1,17 @@
+title:
+  text: Weekly status drafts
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = StatusReports.RunWeekly(db, ctx, DateTime.Now);
+      App.Log.Info("[Status] " + text);
+      return new CommandResult(true, text);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 5

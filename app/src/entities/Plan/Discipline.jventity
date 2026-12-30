@@ -1,0 +1,46 @@
+id: 2be1e4cd-02cd-4861-a272-f424d2c01a04
+displayName:
+  text: Discipline
+displayNamePlural:
+  text: Disciplines
+display: (item) => item.Name
+icon: AddressBook
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+attributes:
+  - id: 97b5c5b3-7a0e-4de2-8804-a3c35b925e96
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 1fe72c4e-88a8-4037-8cec-93b181e2c06d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: bd107314-2782-4159-8f24-ee1d34785b84
+    type: String
+    name: Color
+    defaultLabel:
+      text: Color
+  - id: 1e762fe8-a226-4f56-8353-5e56b1206846
+    type: Decimal
+    name: DailyProjectHours
+    default: 6
+    defaultLabel:
+      text: Project hours per day
+  - id: 54e00b2a-fa91-4fc5-bdc8-52dcc7df19b4
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+references:
+  - id: 1d17f772-10ee-47ec-96a9-a14c1d27b85d
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

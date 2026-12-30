@@ -1,0 +1,131 @@
+entity: Case
+entityPage: Create
+address: case-create
+elements:
+  - type: PageHeader
+    title:
+      text: New project
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Case detail
+        openTarget: SameTab
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Case
+        enabled: "(project, db, ctx) => project.Product == null ? Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) : DbHelper.CanAddProject(db, ctx, project.Product)"
+        elements:
+          - type: Stack
+            visible: (project, db, ctx) => MyDayFocus.Full(db, ctx)
+            elements:
+              - type: Field
+                property: Name
+                validators:
+                  - message:
+                      text: Project with this name already exists
+                    severity: Warning
+                    when: (project, db, ctx) => !db.CaseSet.Where(x => x.Product == project.Product).Any(x => x.Name == project.Name)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Company
+                      options: (project, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+                  - - type: Field
+                      property: Product
+                      options: "(project, db, ctx) => project.Company != null ? Scope.CompanyApplications(db, ctx, db.ProductSet, project.Company) : Scope.Applications(db, ctx, db.ProductSet)"
+                      value: "(project, db, ctx) => project.Company != null && Scope.CompanyApplications(db, ctx, db.ProductSet, project.Company).Count(a => a.AppStatus == AppStatus.ACTIVE) == 1 ? Scope.CompanyApplications(db, ctx, db.ProductSet, project.Company).First(a => a.AppStatus == AppStatus.ACTIVE) : null!"
+                      label: (project, db, ctx) => CaseLabels.Product(db, ctx)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Owner
+                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                      value: (project, db, ctx) => TenantContext.EmployeeOf(db, ctx)
+                  - - type: Field
+                      property: Team
+                      options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: EstimatedStart
+                      label:
+                        text: Start
+                  - - type: Field
+                      property: EstimatedFinish
+                      label:
+                        text: End
+                      validators:
+                        - message:
+                            text: The end cannot be before the start.
+                          severity: Error
+                          when: (project, db, ctx) => !project.EstimatedStart.HasValue || !project.EstimatedFinish.HasValue || project.EstimatedFinish.Value.Date >= project.EstimatedStart.Value.Date
+              - type: Field
+                property: Process
+                options: (project, db, ctx) => ProjectSettings.Processes(db, ctx, project.Company, project.Process)
+                value: (project, db, ctx) => ProjectSettings.FirstProcess(db, ctx, project.Company)
+              - type: Text
+                style: Important
+                visible: (project, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) && ProjectSettings.BillingNote(project.Process, project.Product, project.Company) != ""
+                content: (project, db, ctx) => ProjectSettings.BillingNote(project.Process, project.Product, project.Company)
+              - type: ColumnLayout
+                visible: (project, db, ctx) => ProjectSettings.HasEstimate(project.Process)
+                columns:
+                  - - type: Field
+                      property: EstimatedHours
+                      label:
+                        text: Estimated hours
+                      rightAddon: h
+                  - - null
+              - type: Field
+                property: Summary
+                label:
+                  text: Summary
+                height: 200px
+          - type: Stack
+            visible: (project, db, ctx) => !MyDayFocus.Full(db, ctx)
+            elements:
+              - type: Field
+                property: Name
+                validators:
+                  - message:
+                      text: Project with this name already exists
+                    severity: Warning
+                    when: (project, db, ctx) => !db.CaseSet.Where(x => x.Product == project.Product).Any(x => x.Name == project.Name)
+              - type: Field
+                property: Owner
+                options: (project, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                value: (project, db, ctx) => TenantContext.EmployeeOf(db, ctx)
+              - type: Field
+                property: Company
+                visible: (project, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) || ProjectsUi.OwnCompany(db, ctx) == null
+                options: (project, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+                value: "(project, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx) ? ProjectsUi.OwnCompany(db, ctx) : null!"
+              - type: Field
+                property: Product
+                visible: (project, db, ctx) => ProjectsUi.DefaultProduct(db, ctx) == null || project.Product == null
+                options: "(project, db, ctx) => project.Company != null ? Scope.CompanyApplications(db, ctx, db.ProductSet, project.Company) : Scope.Applications(db, ctx, db.ProductSet)"
+                label: (project, db, ctx) => CaseLabels.Product(db, ctx)
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: EstimatedStart
+                      visible: (project, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx)
+                  - - type: Field
+                      property: EstimatedFinish
+                      visible: (project, db, ctx) => TenantModules.SimpleOnCurrent(db, ctx)
+                      validators:
+                        - message:
+                            text: The end cannot be before the start.
+                          severity: Error
+                          when: (project, db, ctx) => !project.EstimatedStart.HasValue || !project.EstimatedFinish.HasValue || project.EstimatedFinish.Value.Date >= project.EstimatedStart.Value.Date
+              - type: Text
+                content: (project, db, ctx) => Billing.DescribeNew(db, project.Product)
+                visible: (project, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing)
+                style: Quoted
+              - type: Field
+                property: OriginalRequest
+                visible: (project, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx)
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

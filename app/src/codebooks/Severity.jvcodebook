@@ -1,0 +1,31 @@
+id: bef93e7e-8224-4e25-873f-942d8c7703e4
+displayName: Severity
+displayNamePlural: Severities
+display: (item) => item.Name
+attributes:
+  - id: f04e1842-98c0-4c65-936c-86cf691010d9
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 3e4dc7e6-8f21-48b0-b112-6d04d7de8df1
+    type: Long
+    name: Rank
+    defaultLabel:
+      text: Rank
+entries:
+  - id: ab7b5be4-aed2-4525-810a-2f5bc3ab47dd
+    code: INFO
+    Name:
+      text: Info
+    Rank: 3
+  - id: fe1868d3-88c6-4443-91a2-b4f00065eff7
+    code: WARNING
+    Name:
+      text: Warning
+    Rank: 2
+  - id: 76b8d9ad-7e81-4fae-9b79-a385d3fdd21f
+    code: CRITICAL
+    Name:
+      text: Critical
+    Rank: 1

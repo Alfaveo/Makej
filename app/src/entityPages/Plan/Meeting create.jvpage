@@ -1,0 +1,28 @@
+entity: Meeting
+entityPage: Create
+accessCondition: (m, db, ctx) => Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: New meeting
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Meeting detail
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Name
+      - type: Field
+        property: Date
+      - type: Field
+        property: Projects
+        options: (m, db, ctx) => MeetingsOverview.Projects(db, ctx)
+      - type: Field
+        property: Participants
+        options: (m, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+      - type: Field
+        property: Transcript
+      - type: Field
+        property: Audio

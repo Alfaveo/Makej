@@ -1,0 +1,20 @@
+entity: Case
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: ApprovalContact
+              options: (project, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet).Where(x => x.Company == project.Company && x.ContactRole != ContactRole.TEST)
+              value: (project, db, ctx) => db.ContactSet.FirstOrDefault(x => x.Company == project.Company && x.ContactRole == ContactRole.PRODUCT)
+              enabled: (project, db, ctx) =>  project.Status == CaseStatus.NEW || project.Status == CaseStatus.SENT
+          - - type: Field
+              property: TestingContact
+              visible: (project, db, ctx) => (project.Status == CaseStatus.OPEN ||  project.Status == CaseStatus.TESTING) && !Access.IsExternal(db, ctx) && !MyDayFocus.Full(db, ctx)
+              options: (project, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet).Where(x => x.Company == project.Company)
+              value: (project, db, ctx) => db.ContactSet.FirstOrDefault(x => x.Company == project.Company && x.ContactRole == ContactRole.TEST)

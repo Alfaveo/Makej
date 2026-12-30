@@ -1,0 +1,23 @@
+title:
+  text: Import Czech holidays
+resultType: Any
+executeCondition: (model, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = TenantContext.RequireCurrent(db, ctx);
+      var year = model.Year > 2000 ? (int)model.Year : DateTime.Today.Year;
+      var text = PlanCalendar.ImportCzech(db, tenant, year, model.DryRun);
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: Long
+      name: Year
+      defaultLabel:
+        text: Year
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run (writes nothing)

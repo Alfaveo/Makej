@@ -1,0 +1,18 @@
+title:
+  text: Restore
+resultType: Any
+executeCondition: (model, db, ctx) => model.Milestone != null && Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Milestone.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Milestone.CancelledAt == null) throw new BusinessException("The milestone is not cancelled.");
+      return new CommandResult(true, MilestoneCancel.Restore(db, ctx, model.Milestone));
+  }
+model:
+  references:
+    - type: Direct
+      name: Milestone
+      defaultLabel:
+        text: Milestone
+      entity: Milestone

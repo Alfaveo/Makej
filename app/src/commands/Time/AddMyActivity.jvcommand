@@ -1,0 +1,71 @@
+title:
+  text: Add a time log
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project) && (model.Task == null || Scope.CanView(db, ctx, model.Task))
+code: |-
+  (model, db, ctx) =>
+  {
+      var project = model.Project;
+      var whyNot = ActivityRules.WhyNotAdd(db, ctx, project);
+      if (whyNot != null) throw new BusinessException(whyNot);
+      if (model.Task != null && (model.Task.Case == null || model.Task.Case.Id != project.Id))
+          throw new BusinessException("The task is not of the chosen project.");
+      if (!model.From.HasValue || !model.To.HasValue || model.To.Value <= model.From.Value)
+          throw new BusinessException("The end must be after the start.");
+      var employee = db.EmployeeSet.FirstOrDefault(x => x.Account == ctx.User && x.Status == EmployeeStatus.ACTIVE)
+          ?? throw new BusinessException("You are not an active person in Makej.");
+      var activity = new Activity()
+      {
+          Case = project,
+          Employee = employee,
+          Product = project.Product,
+          Company = project.Company,
+          ActivityStatus = ActivityStatus.STOP,
+          Name = string.IsNullOrWhiteSpace(model.Name) ? "NA" : model.Name.Trim(),
+          DateStart = model.From.Value,
+          DateStop = model.To.Value,
+          Hours = MonthClose.HoursBetween(model.From.Value, model.To.Value),
+          Week = Utils.GetWeekNumber(model.From.Value),
+          ProjectStatus = project.Status,
+          WorkItem = model.Task != null && WorkItems.IsWork(model.Task) ? model.Task : null,
+      };
+      if (!MonthClose.MayCreate(db, activity))
+          throw new BusinessException("The month is closed; time cannot be logged into it.");
+      db.ActivitySet.Add(activity);
+
+      activity.DateStart = model.From.Value;
+      activity.DateStop = model.To.Value;
+      activity.Hours = MonthClose.HoursBetween(model.From.Value, model.To.Value);
+      DeveloperRate.Stamp(db, activity);
+      WorkItemInbox.RecomputeHours(db, project, activity.Hours);
+      return new CommandResult(true, "Time log added.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Description
+    - type: DateTime
+      name: From
+      dateTimeKind: DateAndTime
+      nullable: true
+      defaultLabel:
+        text: From
+    - type: DateTime
+      name: To
+      dateTimeKind: DateAndTime
+      nullable: true
+      defaultLabel:
+        text: To
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

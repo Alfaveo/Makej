@@ -1,0 +1,23 @@
+title:
+  text: Task summary
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && WorkItems.CanUpdate(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+      model.Task.Body = model.Body ?? "";
+      return new CommandResult(true, "Summary saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Body
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Summary
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

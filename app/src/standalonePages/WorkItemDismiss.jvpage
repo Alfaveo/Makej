@@ -1,0 +1,22 @@
+command: WorkItemDismiss
+elements:
+  - type: PageHeader
+    title:
+      text: Reject
+    subtitle: (model, db, ctx) => FormsUi.Item(FormsUi.Seen(db, ctx, model.Entity))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Reject
+        icon: Delete
+  - type: Field
+    property: Reason
+    validators:
+      - message:
+          text: Say why the item is dismissed.
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

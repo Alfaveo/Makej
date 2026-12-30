@@ -1,0 +1,32 @@
+id: 8e98f25a-def7-46f7-82a9-08484520cbd5
+displayName:
+  text: Co-owner
+displayNamePlural:
+  text: Co-owners
+display: (item) => item.Employee.Name
+attributes:
+  - id: 675781bd-d2e8-41a9-9a41-77241f16eb54
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+  - id: 2cc5ee3c-4b51-4f67-aa61-79ab4f84ff46
+    type: DateTime
+    name: AddedAt
+    nullable: true
+    default: (owner, db, ctx) => DateTime.Now
+    defaultLabel:
+      text: Added at
+references:
+  - id: cc4322dc-bd33-44dd-a01a-0f6cb8ca567b
+    type: Direct
+    name: WorkItem
+    defaultLabel:
+      text: Task
+    entity: WorkItem
+  - id: 92a9d70e-a27f-40cf-bb63-bc3550b51f2b
+    type: Direct
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Person

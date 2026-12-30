@@ -1,0 +1,24 @@
+title:
+  text: Import settings
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !Access.Can(ctx, db, Permission.ConfigImport)) throw new BusinessException("Manager only.");
+
+      var yaml = YamlIo.ReadUpload(model.Document, out var fileName);
+      var tenant = TenantContext.Current(db, ctx);
+      var report = SettingsImport.Run(db, tenant, yaml, new SettingsImport.Options { FileName = fileName, DryRun = model.DryRun, MayChangeTenant = t => Scope.CanManage(db, ctx, t) });
+      return new CommandResult(report.Ok, report.Message("Settings", SettingsImport.Label(tenant)));
+  }
+model:
+  attributes:
+    - type: Document
+      name: Document
+      documentKind: General
+      defaultLabel:
+        text: Settings file (YAML)
+    - type: Bool
+      name: DryRun
+      defaultLabel:
+        text: Dry run (validate only)

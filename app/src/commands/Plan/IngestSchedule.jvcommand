@@ -1,0 +1,32 @@
+title:
+  text: Update the plan from a document
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && ProposalWindow.CanDecideIn(db, ctx, model.Case) && Scope.CanView(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var file = model.File != null && model.File.HasAnyRevision() ? model.File.GetLatestRevision() : null;
+      var text = file != null ? SpreadsheetText.Read(file.FileName, file.Content) : model.Text;
+      var update = PlanUpdates.Queue(db, ctx, model.Case, file?.FileName, text);
+      db.SaveChanges();
+      PlanUpdates.Wake();
+      return new RedirectResult(App.Urls.Pages.PlanUpdate_detail.Generate(update), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: Document
+      name: File
+      defaultLabel:
+        text: Document (Excel or CSV)
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Or paste the text of a document
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

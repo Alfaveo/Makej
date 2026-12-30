@@ -1,0 +1,25 @@
+command: CreatePersonalTag
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => PersonalTasks.Me(db, ctx) != null && !Access.IsExternal(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: New tag
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+          validators:
+            - message:
+                text: Write the name.
+              severity: Error
+              when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Name)
+      - - type: Field
+          property: Color

@@ -1,0 +1,71 @@
+entity: Mailbox
+entityPage: Detail
+address: mailbox-detail
+elements:
+  - type: PageHeader
+    title: (mailbox, db, ctx) => PeopleUi.MailboxTitle(mailbox)
+    subtitle: (mailbox, db, ctx) => PeopleUi.MailboxSubtitle(mailbox)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Mail Communication list
+        label:
+          text: Mail communications
+        icon: EnvelopeOpen
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Mailbox list
+        label:
+          text: List
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: MailboxSendTest
+        label:
+          text: Send test mail
+        icon: Envelope
+        visible: (mailbox, db, ctx) => mailbox.MailboxType == MailboxType.TICKET && Access.IsManager(db, ctx)
+        parameters:
+          Mailbox: (mailbox, db, ctx) => mailbox
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: MailboxCheckNow
+        label:
+          text: Check now
+        icon: InboxIn
+        visible: (mailbox, db, ctx) => mailbox.MailboxType == MailboxType.TICKET && Access.IsManager(db, ctx)
+        parameters:
+          Mailbox: (mailbox, db, ctx) => mailbox
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Mailbox
+        sharedView: IncomingMailbox view
+      - type: Box
+        direction: Horizontal
+        gap: Sm
+        align: Center
+        wrap: true
+        margin:
+          top: Md
+        elements:
+          - type: Text
+            content: (mailbox, db, ctx) => SecretFields.PasswordState(SecretFields.MailboxPasswordSet(db, mailbox.Id))
+          - type: Button
+            action: OpenPage
+            style: Link
+            page: ChangeSecret
+            openTarget: Modal
+            label:
+              text: Change password
+            visible: (mailbox, db, ctx) => SecretFields.CanChange(db, ctx, mailbox)
+            parameters:
+              Mailbox: (mailbox, db, ctx) => mailbox
+accessCondition: (item, db, ctx) => Access.IsManager(db, ctx) && Scope.IsCurrentTenant(db, ctx, item.Tenant)
+modalWindowSize: Medium

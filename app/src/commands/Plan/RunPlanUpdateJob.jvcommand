@@ -1,0 +1,11 @@
+title:
+  text: Run the queued plan updates from a document
+resultType: None
+mode: AsyncRead
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      PlanUpdates.Drain(db);
+  }

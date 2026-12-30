@@ -1,0 +1,72 @@
+title:
+  text: Convert
+resultType: Any
+executeCondition: (model, db, ctx) => model.Request != null && Scope.CanView(db, ctx, model.Request) && Requests.CanDecide(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Request.State != RequestState.NEW) throw new BusinessException("The request is decided already.");
+      var x = new Requests.Conversion
+      {
+          Mode = model.Mode,
+          Name = model.Name ?? "",
+          Process = model.Process,
+          Company = model.Company,
+          Product = model.Product,
+          Project = model.Project,
+          Assignee = model.Assignee,
+          Due = model.Due,
+      };
+      var done = Requests.Convert(db, ctx, model.Request, x);
+      db.SaveChanges();
+      var url = Requests.AfterConvertUrl(x);
+      return url == null ? new CommandResult(true, done) : new RedirectResult(url, RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+    - type: DateTime
+      name: Due
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Due date
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request
+    - type: Codebook
+      name: Mode
+      defaultLabel:
+        text: What to do
+      codebook: ProposalKind
+    - type: DirectNullable
+      name: Process
+      defaultLabel:
+        text: Process
+      entity: CaseProcess
+    - type: DirectNullable
+      name: Company
+      defaultLabel:
+        text: Customer
+      entity: Company
+    - type: DirectNullable
+      name: Product
+      defaultLabel:
+        text: Application
+      entity: Product
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Assignee
+      defaultLabel:
+        text: Who
+      entity: Employee

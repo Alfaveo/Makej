@@ -1,0 +1,11 @@
+prefix: billing
+commandApis:
+  - type: CommandPOST
+    name: Billing tenant
+    endpointName: tenant
+    command: BillingTenant
+    authentication: ApiKey
+    allowedUsers:
+      - Subscriptions
+    modelMapping: MapBodyText
+    modelMappingAttribute: Payload

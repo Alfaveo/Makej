@@ -1,0 +1,104 @@
+id: a4707e0b-b91e-4dd7-af19-fd01daaeb992
+displayName:
+  text: AI call log
+displayNamePlural:
+  text: AI call logs
+display: (item) => item.Name
+createCondition: false
+updateCondition: false
+deleteCondition: false
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 619928d4-70e4-4909-a3fd-90558bacfda5
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: b0f9c03b-7f54-4f35-9e62-d8bcc84cc678
+    name: PromptCode
+    stringKind: Plain
+    defaultLabel:
+      text: Prompt code
+  - type: String
+    id: ea49702c-3aa1-4beb-861b-289c8a1e3500
+    name: ModelName
+    stringKind: Plain
+    defaultLabel:
+      text: Model name
+  - type: String
+    id: b76d9670-4a1a-4fcd-9fb2-f8c0e06ac2d9
+    name: Endpoint
+    defaultLabel:
+      text: Endpoint
+    stringKind: Plain
+  - type: String
+    id: 040d3b45-a10e-4d04-8186-980e6286b59f
+    name: Request
+    defaultLabel:
+      text: Request
+    stringKind: Plain
+  - type: String
+    id: fc02a0ea-e826-4d6d-990d-7101abc95800
+    name: Response
+    defaultLabel:
+      text: Response
+    stringKind: Plain
+  - type: String
+    id: 8cdacdc3-0266-4e7c-804d-57f19e757927
+    name: Status
+    defaultLabel:
+      text: Status
+    stringKind: Plain
+  - type: String
+    id: 2969560a-a7dd-44fe-9702-e03f886be6f0
+    name: Error
+    defaultLabel:
+      text: Error
+    stringKind: Plain
+  - type: Long
+    id: 8ace5e95-7a44-439a-b396-a188e35a6965
+    name: DurationMs
+    defaultLabel:
+      text: Duration (ms)
+  - type: Long
+    id: a3166862-6ca6-4ec5-a9fa-1b259b1ce58f
+    name: InputTokens
+    defaultLabel:
+      text: Input tokens
+  - type: Long
+    id: 710e49bd-7cd2-47c9-a9e5-6593eb18415b
+    name: OutputTokens
+    defaultLabel:
+      text: Output tokens
+  - type: Decimal
+    id: 1079effd-62ca-4a74-8ab7-43c3fd0cf5e8
+    name: Cost
+    defaultLabel:
+      text: Cost
+references:
+  - type: DirectNullable
+    id: d3ff23ad-ce08-4f91-8670-a941cde00dd0
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - type: DirectNullable
+    id: 2d49a092-27de-4266-ae86-00e301747249
+    name: Prompt
+    entity: AiPrompt
+    defaultLabel:
+      text: AI prompt
+  - type: DirectNullable
+    id: e6d2d3cc-15eb-4829-a66e-b42c2e8e0acb
+    name: Model
+    entity: AiModel
+    defaultLabel:
+      text: AI model
+  - type: Direct
+    id: 6d33a91a-424f-4938-84dd-21916edc72b7
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

@@ -1,0 +1,27 @@
+id: ecb93a5c-4923-4b0d-8da0-0017f694ce5a
+displayName: Risk state
+displayNamePlural: Risk states
+display: (item) => item.Name
+attributes:
+  - id: 69c53fd8-4185-4641-9b97-2b3b65d76cfd
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: a9a3c8aa-27f5-410d-9391-9ca07cefb1e9
+    code: OPEN
+    Name:
+      text: Open
+  - id: 95edf66b-a1c1-4301-a09e-cefa70456470
+    code: MITIGATED
+    Name:
+      text: Mitigated
+  - id: ec7aa9aa-3a73-47eb-981e-deb4b62e57e6
+    code: OCCURRED
+    Name:
+      text: Occurred
+  - id: 01f9a111-48ca-4fc3-bf5e-a3de57fc4997
+    code: CLOSED
+    Name:
+      text: Closed

@@ -1,0 +1,36 @@
+entity: Attachment
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (attachment, db, ctx) => !String.IsNullOrEmpty(attachment.Name)
+            - type: Field
+              property: File
+            - type: Field
+              property: Kind
+            - type: Field
+              property: Note
+            - type: Field
+              property: SentBy
+              visible: false
+              value: (attachment, db, ctx) => ctx.User.Name
+          - - type: Field
+              property: Company
+              options: (attachment, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+            - type: Field
+              property: Product
+              options: (attachment, db, ctx) =>Scope.CompanyApplications(db, ctx, db.ProductSet, attachment.Company)
+            - type: Field
+              property: Case
+              options: (attachment, db, ctx) => Scope.CompanyProjects(db, ctx, db.CaseSet, attachment.Company)

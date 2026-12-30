@@ -1,0 +1,62 @@
+address: contacts-list
+elements:
+  - type: PageHeader
+    title:
+      text: Contacts
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Contacts create
+        openTarget: Modal
+        label:
+          text: New contact
+        icon: Create
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+    entity: Contact
+    defaultSortColumn: Contact
+    columns:
+      - type: Entity
+        name: Contact
+        label:
+          text: Contact
+        value: (item, model, db, ctx) => item
+        display: (item, model, db, ctx) => item.Name
+        detailPage: Contacts detail
+        openTarget: Modal
+      - type: Text
+        name: Email
+        label:
+          text: Email
+        value: (contact, model, db, ctx) => contact.Email
+      - type: Text
+        name: Phone
+        label:
+          text: Phone
+        value: (contact, model, db, ctx) => contact.Phone
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (contact, model, db, ctx) => contact.Company
+        display: (contact, model, db, ctx) => contact.Company.Name
+        detailPage: Company detail
+      - type: Text
+        name: ContactRole
+        label:
+          text: Contact role
+        value: (contact, model, db, ctx) => contact.ContactRole.Name
+      - type: RichText
+        name: Note
+        label:
+          text: Note
+        value: (contact, model, db, ctx) => contact.Note
+    filtersView:
+      elements:
+        - type: Stack
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => (ctx.User.HasClaim(App.Security.Claims.Manager) || ctx.User.HasClaim(App.Security.Claims.Support)) && (!TenantModules.SimpleOnCurrent(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+modalWindowSize: Medium

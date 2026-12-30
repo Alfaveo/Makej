@@ -1,0 +1,969 @@
+address: tasks
+wide: true
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+model:
+  attributes:
+    - type: String
+      name: TaskView
+      defaultLabel:
+        text: Filter of the tasks
+    - type: DateTime
+      name: Day
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Week
+  references:
+    - type: DirectNullable
+      name: Case
+      entity: Case
+      options: (model, db, ctx) => Portfolio.Cases(db, ctx)
+      defaultLabel:
+        text: Project
+elements:
+  - type: PageHeader
+    title:
+      text: Tasks
+    endActions:
+      - type: Button
+        action: OpenPage
+        page: Work item create
+        openTarget: Modal
+        style: Primary
+        label:
+          text: New task
+        icon: Create
+        visible: (model, db, ctx) => WorkItems.CanCreateAny(db, ctx)
+        parameters:
+          Priority: (model, db, ctx) => Priority.MID
+  - type: DataGrid
+    entity: WorkItem
+    dataSource: (model, db, ctx) => (TasksPage.Rows(db, ctx, model.State)).ToList().AsQueryable()
+    pageModel: true
+    clientEvaluation: true
+    visible: (model, db, ctx) => !TenantModules.OnCurrent(db, ctx, TenantModule.Plan) || MyDayFocus.Full(db, ctx)
+    pageSize: 50
+    defaultSortColumn: Task
+    defaultSortDirection: Asc
+    responsive:
+      mode: OverflowToPanel
+      visibleFirstColumns: 1
+      visibleLastColumns: 1
+    filters:
+      - name: Text
+        label:
+          text: Text
+        constraint: FullText
+        value: (w) => w.Code + " " + w.Name + " " + w.StatusNote
+      - name: Project
+        label:
+          text: Project
+        constraint: AnyOf
+        value: (w) => w.Case
+      - name: Assignee
+        label:
+          text: Assignee
+        constraint: AnyOf
+        value: (w) => w.Assignee
+      - name: Team
+        label:
+          text: Team
+        constraint: AnyOf
+        value: (w) => w.CoOwnerPeople
+      - name: State
+        label:
+          text: State
+        constraint: AnyOf
+        value: (w) => w.State
+      - name: Due
+        label:
+          text: Due date
+        dataType: DateRange
+        constraint: InsideRange
+        value: (w) => new DateRange(w.DueDate, w.DueDate)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Text
+              - type: Field
+                property: State
+                options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+            - - type: Field
+                property: Project
+                options: (filterModel, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+              - type: Field
+                property: Due
+            - - type: Field
+                property: Assignee
+                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              - type: Field
+                property: Team
+                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+    highlights:
+      - name:
+          text: Past the due date
+        shading: Danger
+        columns:
+          - Due
+        when: (row, model, db, ctx) => TasksPage.Overdue(row, DateTime.Today)
+      - name:
+          text: New
+        shading: Primary
+        columns:
+          - State
+        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.New
+      - name:
+          text: In progress
+        shading: Warning
+        columns:
+          - State
+        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Running
+      - name:
+          text: Waiting
+        shading: Info
+        columns:
+          - State
+        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Waiting
+      - name:
+          text: Done
+        shading: Success
+        columns:
+          - State
+        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Done
+      - name:
+          text: Cancelled
+        shading: Danger
+        columns:
+          - State
+        when: (row, model, db, ctx) => SimpleStates.Of(row) == SimpleStates.Cancelled
+    columns:
+      - type: Entity
+        name: Task
+        label:
+          text: Task
+        value: (row, model, db, ctx) => row
+        display: (row, model, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+        customSort: (row, model, db, ctx) => TasksPage.SortKey(row, DateTime.Today)
+        detailPage: Task preview
+        openTarget: Modal
+      - type: Text
+        name: Due
+        label:
+          text: Due date
+        value: (row, model, db, ctx) => TasksPage.Date(row.DueDate)
+        customSort: (row, model, db, ctx) => row.DueDate
+      - type: Text
+        name: Assignee
+        label:
+          text: Assignee
+        value: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+      - type: Text
+        name: Team
+        label:
+          text: Team
+        value: (row, model, db, ctx) => string.Join(", ", row.CoOwnerPeople.Select(e => e.Name))
+        sortable: false
+      - type: Text
+        name: State
+        label:
+          text: State
+        value: (row, model, db, ctx) => SimpleStates.Text(row)
+      - type: HtmlText
+        name: Tags
+        label:
+          text: My tags
+        value: (row, model, db, ctx) => PersonalTasks.TagChips(PersonalTasks.Of(db, ctx, row))
+        sortable: false
+      - type: Action
+        name: EditTags
+        actions:
+          - actionType: OpenPage
+            page: Task tags
+            openTarget: Modal
+            icon: Tag
+            iconOnly: true
+            label:
+              text: Edit tags
+            entity: (row, model, db, ctx) => PersonalTasks.Of(db, ctx, row)
+            visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) != null
+          - actionType: OpenPage
+            page: AddTaskTag
+            openTarget: Modal
+            icon: Tag
+            iconOnly: true
+            label:
+              text: Edit tags
+            visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) == null
+            parameters:
+              Task: (row, model, db, ctx) => row
+      - type: Text
+        name: MyNote
+        label:
+          text: My note
+        value: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+        sortable: false
+      - type: Action
+        name: EditNote
+        actions:
+          - actionType: OpenPage
+            page: SaveTaskNote
+            openTarget: Modal
+            icon: Edit
+            iconOnly: true
+            label:
+              text: Edit note
+            visible: (row, model, db, ctx) => PersonalNotes.CanWriteOn(db, ctx, row)
+            parameters:
+              Task: (row, model, db, ctx) => row
+              Text: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+      - type: Action
+        name: Actions
+        label:
+          text: Actions
+        actions:
+          - actionType: OpenPage
+            page: SetWorkItemState
+            openTarget: Modal
+            label:
+              text: Change state
+            icon: Random
+            parameters:
+              Task: (row, model, db, ctx) => row
+  - type: Stack
+    visible: (model, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && !MyDayFocus.Full(db, ctx)
+    elements:
+      - type: TabContainer
+        margin:
+          top: Sm
+        tabs:
+          - label:
+              text: Tasks
+            icon: TasksAlt
+            visible: (model, db, ctx) => PersonalTasks.Me(db, ctx) != null && !Access.IsExternal(db, ctx)
+            elements:
+              - type: DataGrid
+                entity: WorkItemPersonal
+                autoRefresh: true
+                dataSource: (model, db, ctx) => PersonalTasks.MyRows(db, ctx).ToList().AsQueryable()
+                pageModel: true
+                clientEvaluation: true
+                displayMode: Compact
+                editMode: FocusToEdit
+                pageSize: 100
+                defaultSortColumn: Task
+                defaultSortDirection: Asc
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                  visibleLastColumns: 0
+                filters:
+                  - name: MtText
+                    label:
+                      text: Name
+                    constraint: FullText
+                    value: (row) => row.WorkItem.Code + " " + row.WorkItem.Name
+                  - name: MtDue
+                    label:
+                      text: Due date
+                    dataType: DateRange
+                    constraint: InsideRange
+                    value: (row) => new DateRange(row.DueDate, row.DueDate)
+                  - name: MtTag
+                    label:
+                      text: My tags
+                    constraint: AnyOf
+                    value: (row) => row.Tags
+                  - name: MtState
+                    label:
+                      text: State
+                    constraint: AnyOf
+                    value: (row) => row.State
+                  - name: MtPriority
+                    label:
+                      text: Priority
+                    constraint: AnyOf
+                    value: (row) => row.Priority
+                  - name: MtAssignee
+                    label:
+                      text: Assignee
+                    constraint: AnyOf
+                    value: (row) => row.Assignee
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: MtText
+                          - type: Field
+                            property: MtState
+                            options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                        - - type: Field
+                            property: MtDue
+                          - type: Field
+                            property: MtPriority
+                        - - type: Field
+                            property: MtTag
+                            options: (filterModel, db, ctx) => PersonalTasks.MyTags(db, ctx)
+                            optionLabel: (tag) => tag.Name
+                          - type: Field
+                            property: MtAssignee
+                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                highlights:
+                  - name:
+                      text: Up to 25 % done
+                    shading: Danger
+                    columns:
+                      - Progress
+                      - State
+                    when: (row, model, db, ctx) => row.Progress > 0 && row.Progress <= 25
+                  - name:
+                      text: Up to 75 % done
+                    shading: Warning
+                    columns:
+                      - Progress
+                      - State
+                    when: (row, model, db, ctx) => row.Progress > 25 && row.Progress <= 75
+                  - name:
+                      text: Over 75 % done
+                    shading: Success
+                    columns:
+                      - Progress
+                      - State
+                    when: (row, model, db, ctx) => row.Progress > 75
+                  - name:
+                      text: Past my due date
+                    shading: Danger
+                    bold: true
+                    columns:
+                      - MyDue
+                    when: (row, model, db, ctx) => PersonalTasks.MyLate(row)
+                  - name:
+                      text: Past the due date
+                    shading: Danger
+                    bold: true
+                    columns:
+                      - Due
+                    when: (row, model, db, ctx) => PersonalTasks.Late(row)
+                  - name:
+                      text: My important (★)
+                    shading: Info
+                    columns:
+                      - Task
+                    when: (row, model, db, ctx) => row.Star
+                  - name:
+                      text: Done or cancelled
+                    italic: true
+                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row.WorkItem)
+                columns:
+                  - type: Editor
+                    name: Star
+                    label: ★
+                    property: Star
+                  - type: Entity
+                    name: Task
+                    label:
+                      text: Task
+                    value: (row, model, db, ctx) => row.WorkItem
+                    display: '(row, model, db, ctx) => row.WorkItem == null ? "" : ((row.WorkItem.Code ?? "") + " " + (row.WorkItem.Name ?? "")).Trim() + (row.WorkItem.Case == null ? "" : " · " + row.WorkItem.Case.Name)'
+                    customSort: (row, model, db, ctx) => PersonalTasks.SortKey(row)
+                    detailPage: Work item detail
+                  - type: Editor
+                    name: MyDue
+                    label:
+                      text: My due
+                    property: MyDueDate
+                  - type: Editor
+                    name: Due
+                    label:
+                      text: Due
+                    property: DueDate
+                    editable: (row, model, db, ctx) => PersonalTasks.CanSetDue(db, ctx, row.WorkItem)
+                  - type: Editor
+                    name: Progress
+                    label:
+                      text: "% done"
+                    property: Progress
+                    editable: (row, model, db, ctx) => PersonalTasks.CanSetProgress(db, ctx, row.WorkItem)
+                    display: (row, model, db, ctx) => row.Progress + " %"
+                  - type: Editor
+                    name: State
+                    label:
+                      text: State
+                    property: State
+                    editable: (row, model, db, ctx) => PersonalTasks.CanSetState(db, ctx, row.WorkItem)
+                    options: (row, db, ctx) => PersonalTasks.CellStates(row.State)
+                    customSort: (row, model, db, ctx) => WorkItems.StatesInOrder().IndexOf(row.State)
+                  - type: Editor
+                    name: Priority
+                    label:
+                      text: Priority
+                    property: Priority
+                    editable: (row, model, db, ctx) => WorkItems.CanUpdate(db, ctx, row.WorkItem)
+                    optionsLabel: (priority, db, ctx) => WorkItems.PriorityLabel(db, TenantContext.Current(db, ctx), priority)
+                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                  - type: HtmlText
+                    name: Tags
+                    label:
+                      text: My tags
+                    value: (row, model, db, ctx) => PersonalTasks.TagChips(row)
+                    customSort: (row, model, db, ctx) => PersonalTasks.TagNames(row)
+                  - type: Action
+                    name: EditTags
+                    actions:
+                      - actionType: OpenPage
+                        page: Task tags
+                        openTarget: Modal
+                        icon: Tag
+                        iconOnly: true
+                        label:
+                          text: Edit tags
+                  - type: Editor
+                    name: MyNote
+                    label:
+                      text: My note
+                    property: MyNote
+                    sortable: false
+                  - type: Editor
+                    name: Assignee
+                    label:
+                      text: Assignee
+                    property: Assignee
+                    editable: (row, model, db, ctx) => WorkItems.CanUpdate(db, ctx, row.WorkItem)
+                    options: (row, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                    customSort: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+          - label:
+              text: Extended tasks
+            icon: Table
+            elements:
+              - type: DataGrid
+                entity: WorkItem
+                dataSource: (model, db, ctx) => (TasksPage.Rows(db, ctx, model.State)).ToList().AsQueryable()
+                pageModel: true
+                clientEvaluation: true
+                pageSize: 50
+                editMode: FocusToEdit
+                defaultSortColumn: Code
+                defaultSortDirection: Asc
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                  visibleLastColumns: 1
+                filters:
+                  - name: Text
+                    label:
+                      text: Text
+                    constraint: FullText
+                    value: (w) => w.Code + " " + w.Name + " " + w.StatusNote
+                  - name: Project
+                    label:
+                      text: Project
+                    constraint: AnyOf
+                    value: (w) => w.Case
+                  - name: Milestone
+                    label:
+                      text: Milestone
+                    constraint: AnyOf
+                    value: (w) => w.Milestone
+                  - name: Assignee
+                    label:
+                      text: Assignee
+                    constraint: AnyOf
+                    value: (w) => w.Assignee
+                  - name: Team
+                    label:
+                      text: Team
+                    constraint: AnyOf
+                    value: (w) => w.CoOwnerPeople
+                  - name: State
+                    label:
+                      text: State
+                    constraint: AnyOf
+                    value: (w) => w.State
+                  - name: Priority
+                    label:
+                      text: Priority
+                    constraint: AnyOf
+                    value: (w) => w.Priority
+                  - name: Discipline
+                    label:
+                      text: Discipline
+                    constraint: AnyOf
+                    value: (w) => w.Discipline
+                  - name: Due
+                    label:
+                      text: Due date
+                    dataType: DateRange
+                    constraint: InsideRange
+                    value: (w) => new DateRange(w.DueDate, w.DueDate)
+                filtersView:
+                  elements:
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: Text
+                          - type: Field
+                            property: State
+                            options: (filterModel, db, ctx) => WorkItems.StatesInOrder()
+                        - - type: Field
+                            property: Project
+                            options: (filterModel, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+                          - type: Field
+                            property: Priority
+                        - - type: Field
+                            property: Milestone
+                            options: (filterModel, db, ctx) => TasksPage.Milestones(db, ctx)
+                            optionLabel: '(milestone) => (milestone.Case == null ? "" : milestone.Case.Name + ": ") + milestone.Code + " " + milestone.Name'
+                          - type: Field
+                            property: Discipline
+                            options: (filterModel, db, ctx) => TasksPage.Disciplines(db, ctx)
+                        - - type: Field
+                            property: Assignee
+                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                          - type: Field
+                            property: Due
+                          - type: Field
+                            property: Team
+                            options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                highlights:
+                  - name:
+                      text: Past the due date (▲)
+                    shading: Danger
+                    bold: true
+                    columns:
+                      - Due
+                    when: (row, model, db, ctx) => TasksPage.Overdue(row, DateTime.Today)
+                  - name:
+                      text: Critical path (◆)
+                    shading: Warning
+                    columns:
+                      - Slack
+                    when: (row, model, db, ctx) => TasksPage.Critical(row)
+                  - name:
+                      text: Highest priority (★)
+                    shading: Info
+                    bold: true
+                    columns:
+                      - Priority
+                    when: (row, model, db, ctx) => TasksPage.TopPriority(row)
+                  - name:
+                      text: Done or canceled
+                    italic: true
+                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row)
+                columns:
+                  - type: Entity
+                    name: Code
+                    label:
+                      text: Code
+                    value: (row, model, db, ctx) => row
+                    display: '(row, model, db, ctx) => string.IsNullOrWhiteSpace(row.Code) ? "↗" : row.Code'
+                    customSort: (row, model, db, ctx) => TasksPage.SortKey(row, DateTime.Today)
+                    detailPage: Work item detail
+                  - type: Editor
+                    name: Name
+                    label:
+                      text: Task
+                    property: Name
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                  - type: Entity
+                    name: Project
+                    label:
+                      text: Project
+                    value: (row, model, db, ctx) => row.Case
+                    display: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                    customSort: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                    detailPage: Case detail
+                  - type: Editor
+                    name: Milestone
+                    label:
+                      text: Milestone
+                    property: Milestone
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    options: (row, db, ctx) => db.MilestoneSet.Where(x => row.Case != null && x.Case.Id == row.Case.Id && (x.CancelledAt == null || (row.Milestone != null && x.Id == row.Milestone.Id)))
+                    customSort: '(row, model, db, ctx) => row.Milestone == null ? "" : row.Milestone.Code'
+                  - type: Text
+                    name: State
+                    label:
+                      text: State
+                    value: (row, model, db, ctx) => row.State.Name
+                  - type: Editor
+                    name: Priority
+                    label:
+                      text: Priority
+                    property: Priority
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    optionsLabel: (priority, db, ctx) => WorkItems.PriorityLabel(db, TenantContext.Current(db, ctx), priority)
+                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                  - type: Editor
+                    name: Assignee
+                    label:
+                      text: Assignee
+                    property: Assignee
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    options: (row, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+                    customSort: '(row, model, db, ctx) => row.Assignee == null ? "" : row.Assignee.Name'
+                  - type: Text
+                    name: CoOwners
+                    label:
+                      text: Team
+                    value: (row, model, db, ctx) => WorkItems.Responsible(row)
+                    sortable: false
+                  - type: Editor
+                    name: Discipline
+                    label:
+                      text: Discipline
+                    property: Discipline
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    options: (row, db, ctx) => TasksPage.Disciplines(db, row)
+                    customSort: '(row, model, db, ctx) => row.Discipline == null ? "" : row.Discipline.Name'
+                  - type: Text
+                    name: Due
+                    label:
+                      text: Due date
+                    value: (row, model, db, ctx) => TasksPage.Date(row.DueDate)
+                    customSort: (row, model, db, ctx) => row.DueDate
+                  - type: Text
+                    name: OriginalDue
+                    label:
+                      text: Original due date
+                    value: (row, model, db, ctx) => TasksPage.Date(row.OriginalDueDate)
+                    customSort: (row, model, db, ctx) => row.OriginalDueDate
+                  - type: Long
+                    name: Shifts
+                    label:
+                      text: Shifts
+                    value: (row, model, db, ctx) => ActionList.ShiftCount(row)
+                  - type: Editor
+                    name: EstimatedHours
+                    label:
+                      text: Estimate (h)
+                    property: EstimatedHours
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                  - type: Editor
+                    name: EstimateDays
+                    label:
+                      text: Estimate (days)
+                    property: EstimateDays
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                  - type: Editor
+                    name: EstimateSize
+                    label:
+                      text: Estimate (size)
+                    property: EstimateSize
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    optionsLabel: (size) => TasksPage.SizeLabel(size)
+                  - type: Text
+                    name: Slack
+                    label:
+                      text: Slack (working days)
+                    value: '(row, model, db, ctx) => row.SlackDays == null ? "" : row.SlackDays.Value.ToString()'
+                    customSort: (row, model, db, ctx) => row.SlackDays
+                  - type: Text
+                    name: Waiting
+                    label:
+                      text: Waiting for
+                    value: (row, model, db, ctx) => TasksPage.Waiting(row)
+                    sortable: false
+                  - type: Text
+                    name: DependsOn
+                    label:
+                      text: Depends on
+                    value: (row, model, db, ctx) => TasksPage.Predecessors(row)
+                    sortable: false
+                  - type: Editor
+                    name: StatusNote
+                    label:
+                      text: Shared note
+                    property: StatusNote
+                    editable: (row, m, db, ctx) => WorkItems.CanUpdate(db, ctx, row)
+                    sortable: false
+                  - type: HtmlText
+                    name: Tags
+                    label:
+                      text: My tags
+                    value: (row, model, db, ctx) => PersonalTasks.TagChips(PersonalTasks.Of(db, ctx, row))
+                    sortable: false
+                  - type: Action
+                    name: EditTags
+                    actions:
+                      - actionType: OpenPage
+                        page: Task tags
+                        openTarget: Modal
+                        icon: Tag
+                        iconOnly: true
+                        label:
+                          text: Edit tags
+                        entity: (row, model, db, ctx) => PersonalTasks.Of(db, ctx, row)
+                        visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) != null
+                      - actionType: OpenPage
+                        page: AddTaskTag
+                        openTarget: Modal
+                        icon: Tag
+                        iconOnly: true
+                        label:
+                          text: Edit tags
+                        visible: (row, model, db, ctx) => PersonalTasks.CanMark(db, ctx, row) && PersonalTasks.Of(db, ctx, row) == null
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                  - type: Text
+                    name: MyNote
+                    label:
+                      text: My note
+                    value: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                    sortable: false
+                  - type: Action
+                    name: EditNote
+                    actions:
+                      - actionType: OpenPage
+                        page: SaveTaskNote
+                        openTarget: Modal
+                        icon: Edit
+                        iconOnly: true
+                        label:
+                          text: Edit note
+                        visible: (row, model, db, ctx) => PersonalNotes.CanWriteOn(db, ctx, row)
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                          Text: (row, model, db, ctx) => PersonalNotes.TextOn(db, ctx, row)
+                  - type: Action
+                    name: Actions
+                    label:
+                      text: Actions
+                    actions:
+                      - actionType: OpenPage
+                        page: SetWorkItemState
+                        openTarget: Modal
+                        label:
+                          text: Change state
+                        icon: Random
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                      - actionType: OpenPage
+                        page: ShiftWorkItem
+                        openTarget: Modal
+                        label:
+                          text: Shift due date
+                        icon: CalendarAlt
+                        visible: (row, model, db, ctx) => WorkItems.IsOpen(row)
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                          Weeks: 1
+          - label:
+              text: Action list
+            icon: TasksAlt
+            elements:
+              - type: Stack
+                align: End
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: ArchiveWeek
+                    openTarget: Modal
+                    label:
+                      text: Archive the week
+                    icon: InboxOut
+                    visible: (model, db, ctx) => model.Case != null && Access.Can(ctx, db, Permission.PlanWrite)
+                    parameters:
+                      Case: (model, db, ctx) => model.Case
+                      Day: (model, db, ctx) => model.Day
+              - type: ColumnLayout
+                columns:
+                  - - type: Field
+                      property: Case
+                  - - type: Field
+                      property: Day
+              - type: Text
+                style: Important
+                margin:
+                  top: Md
+                  bottom: Md
+                content: (model, db, ctx) => ActionList.TodayLabel(model.Day ?? DateTime.Today)
+              - type: DataGrid
+                entity: WorkItem
+                clientEvaluation: true
+                pageSize: 100
+                dataSource: (model, db, ctx) => (ActionList.Rows(db, ctx, model.Case, model.Day ?? DateTime.Today)).ToList().AsQueryable()
+                defaultSortColumn: Task
+                responsive:
+                  mode: OverflowToPanel
+                  visibleFirstColumns: 2
+                  visibleLastColumns: 1
+                columns:
+                  - type: Entity
+                    name: Task
+                    label:
+                      text: Task
+                    value: (row, model, db, ctx) => row
+                    display: (row, model, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+                    customSort: (row, model, db, ctx) => ActionList.CodeSort(row)
+                    detailPage: Work item detail
+                  - type: Text
+                    name: Mark
+                    label: ✓
+                    value: (row, model, db, ctx) => ActionList.Mark(row, model.Day ?? DateTime.Today)
+                  - type: Text
+                    name: Priority
+                    label:
+                      text: Priority
+                    value: (row, model, db, ctx) => WorkItems.PriorityLabel(db, row.Tenant, row.Priority)
+                    customSort: (row, model, db, ctx) => row.Priority.Rank
+                  - type: Text
+                    name: Project
+                    label:
+                      text: Project
+                    value: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                  - type: Text
+                    name: Responsible
+                    label:
+                      text: Team
+                    value: (row, model, db, ctx) => WorkItems.Responsible(row)
+                    sortable: false
+                  - type: HtmlText
+                    name: Term
+                    label:
+                      text: Due date
+                    value: (row, model, db, ctx) => ActionList.TermHtml(row)
+                    customSort: (row, model, db, ctx) => row.OriginalDueDate ?? row.DueDate
+                  - type: Text
+                    name: NewTerm
+                    label:
+                      text: New term
+                    value: (row, model, db, ctx) => ActionList.NewTerm(row)
+                    customSort: (row, model, db, ctx) => row.DueDate
+                  - type: Long
+                    name: Shifts
+                    label:
+                      text: Shifts
+                    value: (row, model, db, ctx) => (long)ActionList.ShiftCount(row)
+                  - type: Text
+                    name: Reason
+                    label:
+                      text: Reason of the last shift
+                    value: (row, model, db, ctx) => ActionList.LastReason(row)
+                  - type: Text
+                    name: Status
+                    label:
+                      text: Status
+                    value: (row, model, db, ctx) => ActionList.StatusText(row)
+                  - type: HtmlText
+                    name: W0
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 0)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 0)
+                    sortable: false
+                  - type: HtmlText
+                    name: W1
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 1)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 1)
+                    sortable: false
+                  - type: HtmlText
+                    name: W2
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 2)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 2)
+                    sortable: false
+                  - type: HtmlText
+                    name: W3
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 3)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 3)
+                    sortable: false
+                  - type: HtmlText
+                    name: W4
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 4)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 4)
+                    sortable: false
+                  - type: HtmlText
+                    name: W5
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 5)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 5)
+                    sortable: false
+                  - type: HtmlText
+                    name: W6
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 6)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 6)
+                    sortable: false
+                  - type: HtmlText
+                    name: W7
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 7)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 7)
+                    sortable: false
+                  - type: HtmlText
+                    name: W8
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 8)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 8)
+                    sortable: false
+                  - type: HtmlText
+                    name: W9
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 9)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 9)
+                    sortable: false
+                  - type: HtmlText
+                    name: W10
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 10)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 10)
+                    sortable: false
+                  - type: HtmlText
+                    name: W11
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 11)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 11)
+                    sortable: false
+                  - type: HtmlText
+                    name: W12
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 12)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 12)
+                    sortable: false
+                  - type: HtmlText
+                    name: W13
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 13)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 13)
+                    sortable: false
+                  - type: HtmlText
+                    name: W14
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 14)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 14)
+                    sortable: false
+                  - type: HtmlText
+                    name: W15
+                    label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 15)
+                    value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 15)
+                    sortable: false
+                  - type: Action
+                    name: Actions
+                    actions:
+                      - actionType: OpenPage
+                        page: ShiftWorkItem
+                        openTarget: Modal
+                        label:
+                          text: Shift by weeks
+                        icon: CalendarAlt
+                        visible: (row, model, db, ctx) => WorkItems.IsOpen(row)
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                          Weeks: 1
+                      - actionType: OpenPage
+                        page: SetWorkItemState
+                        openTarget: Modal
+                        label:
+                          text: State
+                        icon: Random
+                        parameters:
+                          Task: (row, model, db, ctx) => row
+                highlights:
+                  - name:
+                      text: Shifted 3 times or more
+                    shading: Warning
+                    columns:
+                      - Term
+                    when: (row, model, db, ctx) => ActionList.ShiftCount(row) >= 3
+                  - name:
+                      text: Done or canceled this week
+                    italic: true
+                    when: (row, model, db, ctx) => !WorkItems.IsOpen(row)
+              - type: Text
+                style: Heading3
+                content:
+                  text: Team and absences in the week
+                visible: (model, db, ctx) => model.Case != null
+              - type: Text
+                content: (model, db, ctx) => ActionList.TeamAbsence(db, model.Case, model.Day ?? DateTime.Today)
+                visible: (model, db, ctx) => model.Case != null

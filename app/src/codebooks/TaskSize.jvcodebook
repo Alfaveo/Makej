@@ -1,0 +1,25 @@
+id: 13c92f9e-5975-4b5d-930d-747fd3dea7c9
+displayName: Task size
+displayNamePlural: Task sizes
+display: (item) => item.Name
+attributes:
+  - id: 784c2fc9-2525-4344-a625-c0a134b79de5
+    type: String
+    name: Name
+entries:
+  - id: 8a2cd0a7-6384-4c96-a5dc-20a385b16c85
+    code: NONE
+    Name:
+      text: "-"
+  - id: 544b32dc-d178-449b-9c57-755c6b580db4
+    code: S
+    Name:
+      text: S (up to 1 day)
+  - id: 8aa18c39-b407-45ba-93d6-cc87ef626126
+    code: M
+    Name:
+      text: M (2 to 5 days)
+  - id: 8a23d8f3-52b1-48dd-ba58-9c9594d9d5bb
+    code: L
+    Name:
+      text: L (1 to 3 weeks)

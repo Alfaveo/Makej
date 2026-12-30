@@ -1,0 +1,18 @@
+title:
+  text: Create shared document
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Scope.CanView(db, ctx, model.Case) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      var created = AssistantMemory.CreateLivingDocument(db, ctx, model.Case, true);
+      db.SaveChanges();
+      return new CommandResult(true, $"Shared document {created.Number} created.");
+  }
+model:
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

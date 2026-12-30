@@ -1,0 +1,17 @@
+title:
+  text: Customer link
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Scope.CanView(db, ctx, model.Project)) throw new BusinessException("Not your project.");
+      if (WorkItemInbox.IsInternal(model.Project)) throw new BusinessException("Internal work has no customer page.");
+      return new CommandResult(true, "The customer's request page: " + CustomerComms.RequestUrl(db, model.Project));
+  }
+model:
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

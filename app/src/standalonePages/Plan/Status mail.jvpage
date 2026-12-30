@@ -1,0 +1,37 @@
+address: status-mail
+modalWindowSize: Large
+accessCondition: (model, db, ctx) => model.Document == null || Scope.CanView(db, ctx, model.Document)
+model:
+  references:
+    - type: DirectNullable
+      name: Document
+      entity: CaseDocument
+      defaultLabel:
+        text: Document
+elements:
+  - type: PageHeader
+    title:
+      text: Copy into an e-mail
+    subtitle: '(model, db, ctx) => model.Document == null ? "" : StatusShare.Subject(model.Document)'
+    endActions:
+      - type: Button
+        action: OpenUrl
+        style: Primary
+        url: (model, db, ctx) => StatusShare.MailTo(db, model.Document)
+        openTarget: NewTab
+        label:
+          text: Open a new e-mail
+        icon: Envelope
+        visible: (model, db, ctx) => model.Document != null
+  - type: Text
+    style: Quoted
+    content:
+      text: Select the status below with the mouse (from its title to the end), copy it (Ctrl+C / Cmd+C) and paste it into the e-mail; the table stays formatted. Open a new e-mail starts a mail with the subject and the recipients from the report settings.
+  - type: PageView
+    entity: CaseDocument
+    value: (model, db, ctx) => model.Document
+    visible: (model, db, ctx) => model.Document != null
+    elements:
+      - type: HtmlBox
+        htmlContent: (d, db, ctx) => DocLook.DocumentHtml(d)
+        stylesheet: (d, db, ctx) => DocLook.DocumentCss(d)

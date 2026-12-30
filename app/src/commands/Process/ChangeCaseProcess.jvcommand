@@ -1,0 +1,52 @@
+title:
+  text: Change process
+resultType: Any
+executeCondition: (model, db, ctx) => CaseProcesses.MayChange(db, ctx, model.Case) && (model.Case == null || Scope.CanView(db, ctx, model.Case)) && (model.Process == null || Scope.InCurrentTenant(db, ctx, model.Process))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = ProjectSettings.Shown(db, ctx)
+          ? ProjectSettings.Edit(db, ctx, model.Case, model.Process, model.Billing, model.Approval, model.Visible, model.Estimate, model.Reason)
+          : CaseProcesses.Change(db, ctx, model.Case, model.Process, model.Reason);
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: Bool
+      name: Visible
+      nullable: true
+      defaultLabel:
+        text: Visible to the customer
+    - type: Decimal
+      name: Estimate
+      nullable: true
+      defaultLabel:
+        text: Estimated hours
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Process
+      entity: CaseProcess
+      options: (model, db, ctx) => TenantConfig.CurrentTemplates(db, ctx, db.CaseProcessSet).OrderBy(p => p.Name)
+      defaultLabel:
+        text: Process
+    - type: Codebook
+      name: Billing
+      defaultLabel:
+        text: Billing
+      codebook: ProjectBilling
+    - type: Codebook
+      name: Approval
+      defaultLabel:
+        text: Approval
+      codebook: FinancialApproval

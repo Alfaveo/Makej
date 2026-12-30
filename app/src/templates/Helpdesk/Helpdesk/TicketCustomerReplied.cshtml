@@ -1,0 +1,13 @@
+@namespace AppTemplates.Helpdesk
+@model Case
+
+@{
+    var url = App.Urls.Pages.Case_detail.Generate(Model);
+}
+<p>Hello,</p>
+<p>the customer has added a new message to project <strong>@Model.Name</strong>.</p>
+<p>
+    <a href="@(url)" style="display:inline-block; padding:10px 20px; background-color:#1a56db; color:#ffffff; text-decoration:none; border-radius:6px; font-family:Arial,sans-serif; font-size:14px; font-weight:bold;">
+        View project
+    </a>
+</p>

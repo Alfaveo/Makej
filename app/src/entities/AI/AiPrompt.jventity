@@ -1,0 +1,53 @@
+id: 0d819c5c-a489-40a1-879f-78c3f33828e4
+displayName:
+  text: AI prompt
+displayNamePlural:
+  text: AI prompts
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: f2014961-a78e-4c6b-9fab-5874bd757217
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: String
+    id: 2b9d8150-5ad7-46e2-8ee9-aced8bacaac2
+    name: SystemPrompt
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: System prompt
+  - type: String
+    id: eb239cbc-7cf3-49c5-90ae-a6623eac020b
+    name: UserTemplate
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: User template
+  - type: Bool
+    id: 052be684-60cc-4a26-9cba-52ad33c8c1a1
+    name: Active
+    defaultLabel:
+      text: Active
+  - type: String
+    id: 2f58107a-685a-4c29-b214-42a17377fbe4
+    name: Code
+    defaultLabel:
+      text: Code
+    stringKind: Plain
+references:
+  - type: DirectNullable
+    id: 73edc553-5ab5-424c-a5b9-a79497dfbba7
+    name: Model
+    entity: AiModel
+    defaultLabel:
+      text: AI model
+  - type: Direct
+    id: 60772a49-38ab-437f-9549-7196dfe08dd4
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

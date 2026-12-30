@@ -1,0 +1,255 @@
+address: ai-overview
+wide: true
+accessCondition: (model, db, ctx) => AiOverview.CanSee(db, ctx)
+model:
+  attributes:
+    - type: DateTime
+      name: From
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: From (empty = 30 days back)
+    - type: DateTime
+      name: To
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: To (empty = today)
+  references:
+    - type: Codebook
+      name: Kind
+      codebook: AiEventKind
+      defaultLabel:
+        text: Kind
+    - type: DirectNullable
+      name: Case
+      entity: Case
+      options: (model, db, ctx) => Scope.Projects(db, ctx, db.CaseSet).OrderBy(c => c.Name)
+      defaultLabel:
+        text: Project
+    - type: Codebook
+      name: Outcome
+      codebook: AiOutcome
+      defaultLabel:
+        text: Decision
+    - type: DirectNullable
+      name: Person
+      entity: Employee
+      options: (model, db, ctx) => Scope.Employees(db, ctx, db.EmployeeSet).OrderBy(e => e.Name)
+      defaultLabel:
+        text: Person (decided, started, brief for)
+elements:
+  - type: PageHeader
+    title:
+      text: What AI did
+    subtitle: (model, db, ctx) => AiOverview.PeriodText(model.From, model.To)
+  - type: PageContent
+    elements:
+      - type: Text
+        content:
+          text: "What AI proposed and who decided, from the records Makej keeps already: proposals (from meetings and schedule imports), meeting processing, day briefs, documents filled in by AI and every other AI call. Read only; the full AI journal with trust levels and Undo comes with the Jetveo AI panel."
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: From
+            - type: Field
+              property: To
+          - - type: Field
+              property: Kind
+            - type: Field
+              property: Outcome
+          - - type: Field
+              property: Case
+            - type: Field
+              property: Person
+      - type: Box
+        direction: Horizontal
+        wrap: true
+        gap: Md
+        elements:
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Md
+            elements:
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => AiOverview.CallsThisWeek(db, ctx, model.Case).ToString()
+              - type: Text
+                content:
+                  text: AI calls this week
+          - type: Box
+            surface: Warning
+            border: true
+            radius: Md
+            padding: Md
+            elements:
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => AiOverview.Count(AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person), AiOutcome.WAITING, AiEventKind.PROPOSAL)
+              - type: Text
+                content:
+                  text: Proposals waiting
+          - type: Box
+            surface: Success
+            border: true
+            radius: Md
+            padding: Md
+            elements:
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => AiOverview.Count(AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person), AiOutcome.ACCEPTED, AiEventKind.PROPOSAL)
+              - type: Text
+                content:
+                  text: Proposals accepted
+          - type: Box
+            surface: Surface
+            border: true
+            radius: Md
+            padding: Md
+            elements:
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => AiOverview.Count(AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person), AiOutcome.REJECTED, AiEventKind.PROPOSAL)
+              - type: Text
+                content:
+                  text: Proposals rejected
+          - type: Box
+            surface: Danger
+            border: true
+            radius: Md
+            padding: Md
+            elements:
+              - type: Text
+                style: Heading2
+                content: (model, db, ctx) => AiOverview.Count(AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person), AiOutcome.FAILED)
+              - type: Text
+                content:
+                  text: Failures
+      - type: Text
+        style: Important
+        content: (model, db, ctx) => AiOverview.AcceptanceByKind(AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person))
+      - type: PageView
+        elements:
+          - type: SectionHeader
+            title:
+              text: AI events, newest first
+          - type: DataGrid
+            entity: AiEvent
+            clientEvaluation: true
+            dataSource: (model, db, ctx) => AiOverview.Events(db, ctx, model.From, model.To, model.Kind, model.Case, model.Outcome, model.Person).AsQueryable()
+            defaultSortColumn: When
+            defaultSortDirection: Desc
+            pageSize: 50
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 2
+              visibleLastColumns: 1
+            columns:
+              - type: Text
+                name: When
+                label:
+                  text: When
+                value: (row, model, db, ctx) => AiOverview.When(row.At)
+                customSort: (row, model, db, ctx) => row.At
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (row, model, db, ctx) => row.Kind.Name
+              - type: Text
+                name: What
+                label:
+                  text: What
+                value: (row, model, db, ctx) => row.What
+              - type: Text
+                name: Detail
+                label:
+                  text: Detail
+                value: (row, model, db, ctx) => row.Detail
+              - type: Entity
+                name: Project
+                label:
+                  text: Project
+                value: (row, model, db, ctx) => row.Case
+                display: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+                detailPage: Case detail
+              - type: Text
+                name: Source
+                label:
+                  text: Source
+                value: (row, model, db, ctx) => row.SourceText
+              - type: Text
+                name: Decision
+                label:
+                  text: Decision
+                value: (row, model, db, ctx) => AiOverview.Decision(row)
+                customSort: (row, model, db, ctx) => row.Outcome.Name
+              - type: Text
+                name: Reason
+                label:
+                  text: Reason (rejected)
+                value: (row, model, db, ctx) => row.Reason
+              - type: Action
+                name: Open
+                label:
+                  text: Open
+                actions:
+                  - actionType: OpenPage
+                    page: Meeting detail
+                    entity: (row, model, db, ctx) => row.Meeting
+                    openTarget: Modal
+                    label:
+                      text: Meeting
+                    icon: Comments
+                    visible: (row, model, db, ctx) => row.Meeting != null
+                  - actionType: OpenPage
+                    page: Proposal detail
+                    entity: (row, model, db, ctx) => row.Proposal
+                    openTarget: Modal
+                    label:
+                      text: Proposal
+                    icon: Magic
+                    visible: (row, model, db, ctx) => row.Proposal != null
+                  - actionType: OpenPage
+                    page: CaseDocument detail
+                    entity: (row, model, db, ctx) => row.Document
+                    openTarget: Modal
+                    label:
+                      text: Document
+                    icon: FileAlt
+                    visible: (row, model, db, ctx) => row.Document != null
+                  - actionType: OpenPage
+                    page: AI call detail
+                    entity: (row, model, db, ctx) => row.AiCall
+                    openTarget: Modal
+                    label:
+                      text: AI call (input and output)
+                    icon: History
+                    visible: (row, model, db, ctx) => row.AiCall != null && AiOverview.CanOpenCall(db, ctx)
+            highlights:
+              - name:
+                  text: Waiting for a decision
+                shading: Warning
+                columns:
+                  - Decision
+                when: (row, model, db, ctx) => row.Outcome == AiOutcome.WAITING
+              - name:
+                  text: Accepted
+                shading: Success
+                columns:
+                  - Decision
+                when: (row, model, db, ctx) => row.Outcome == AiOutcome.ACCEPTED
+              - name:
+                  text: Rejected
+                shading: Secondary
+                columns:
+                  - Decision
+                when: (row, model, db, ctx) => row.Outcome == AiOutcome.REJECTED
+              - name:
+                  text: Failed
+                shading: Danger
+                columns:
+                  - Decision
+                when: (row, model, db, ctx) => row.Outcome == AiOutcome.FAILED

@@ -1,0 +1,28 @@
+title:
+  text: Approve
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var result = PublicPortal.Approve(db, ctx, model.Project, model.Token, model.Name);
+      return new CommandResult(result.Ok, result.Message);
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      defaultLabel:
+        text: Token
+      stringKind: Plain
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Your name
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case

@@ -1,0 +1,521 @@
+description: "Projects, tasks, milestones, meetings, minutes, files, messages, requests and applications. For a customer's user (role Customer): only its own company's records shared with it, exactly as its pages show them - the projects with their state and deadline, the tasks (those for the customer itself have CustomerContact), the milestones, the meetings with their summary and final minutes, the files, the messages without internal notes, its requests with its order and priority, and the product approvals sent to it (answered by the link in the e-mail, not here); it never sees time, prices, invoices, internal notes, other companies or the supplier's people and settings. A customer changes records only with the run_Customer... commands (new request, its order and priority, a message, a file). Answer in the narrow panel with a short list, one record per line. When the customer names a record that is not among these, say you do not find it among the records they can see - it may not exist or not be shared with them - and that their contact at the supplier can share it; do not guess a similar record."
+data:
+  - entity: Case
+    description: "Projects and requests (cases) the user sees. Rules of a change: the fields only while the user may edit the project (the product's team or the project's owner while it is New or Sent for approval, a managed project in progress for who writes the plan, a manager always); the leader and deputy of a managed project only by whom leads it; company and product only on a new project. Status follows the workflow and its conditions explain a refusal: start (New -> Open, Sent -> Open) only who approves estimates (in the full Makej the owner or a manager); no sending for approval and no testing in the full Makej; resolve, cancel and reopen only who may close projects, the owner or the team; a managed project only by its leader, deputy or a manager; Sent -> Rejected never (the customer or FlowERP rejects). A customer's user reads only its company's projects shared with it: name, number, state, deadline (PromisedDate, else EstimatedFinish) and application; it changes none (it writes with run_CustomerWriteMessage)."
+    detailPage: Case detail
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && CaseRules.CanCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && (CaseRules.CanEdit(db, ctx, r) || CaseRules.CanChangeStatus(db, ctx, r))
+    src: (db, ctx) => AiCustomer.Cases(db, ctx, db.CaseSet)
+    members:
+      - member: Name
+        editable: (r, db, ctx) => CaseRules.CanSet(db, ctx, r)
+      - Number
+      - member: Summary
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => CaseRules.CanSetSummary(db, ctx, r)
+      - member: AcceptanceCriteria
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => CaseRules.CanSet(db, ctx, r)
+      - member: OriginalRequest
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && !TenantModules.SimpleOnCurrent(db, ctx)
+        editable: (r, db, ctx) => !TenantModules.SimpleOnCurrent(db, ctx) && CaseRules.CanSet(db, ctx, r)
+      - member: EstimatedStart
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => CaseRules.CanSet(db, ctx, r)
+      - member: EstimatedFinish
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) || r.PromisedDate == null
+        editable: (r, db, ctx) => CaseRules.CanSet(db, ctx, r)
+      - member: EstimatedHours
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && (TenantModules.On(db, r, TenantModule.Time) || TenantModules.On(db, r, TenantModule.Billing))
+        editable: (r, db, ctx) => !MyDayFocus.Full(db, ctx) && CaseRules.CanSet(db, ctx, r) && CaseRules.CanChangeEstimate(db, ctx, r)
+      - member: ReasonRejected
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.Status == CaseStatus.REJECTED && CaseRules.CanEdit(db, ctx, r)
+      - member: DeveloperNotes
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && TenantModules.Software(db, r)
+        editable: (r, db, ctx) => CaseRules.ShowsDeveloperNotes(db, r) && CaseRules.CanEdit(db, ctx, r)
+      - member: BusinessSummary
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && TenantModules.Software(db, r)
+        editable: (r, db, ctx) => TenantModules.Software(db, r) && CaseRules.CanSet(db, ctx, r)
+      - member: DemoUrl
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && TenantModules.Software(db, r) && !TenantModules.SimpleOnCurrent(db, ctx)
+      - member: Status
+        editable: (r, db, ctx) => CaseRules.CanChangeStatus(db, ctx, r)
+      - PromisedDate
+      - member: BacklogBand
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ChangeRequestOf
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Company
+        editable: (r, db, ctx) => CaseRules.IsNew(db, r)
+      - member: Product
+        editable: (r, db, ctx) => CaseRules.IsNew(db, r)
+      - member: Owner
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => CaseRules.CanSetLead(db, ctx, r)
+      - member: Deputy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => CaseRules.CanSetLead(db, ctx, r)
+      - member: ApprovalContact
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && !TenantModules.SimpleOnCurrent(db, ctx) && !MyDayFocus.Full(db, ctx)
+      - member: TestingContact
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && !TenantModules.SimpleOnCurrent(db, ctx) && !MyDayFocus.Full(db, ctx)
+      - member: Type
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: ActualHours
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx) && TenantModules.On(db, r, TenantModule.Time)
+      - member: ActualStart
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: ActualFinish
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: WaitingForCustomerSince
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: CustomerRating
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: CustomerRatingNote
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesManagement(db, ctx)
+      - member: ProjectBilling
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: InvoicedHours
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: ApprovedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: RejectedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: BilledDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: ErpInvoiceNumber
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: ErpInvoiceStatus
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesBilling(db, ctx, r)
+      - member: SlaLevel
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesHelpdesk(db, ctx, r)
+      - member: ResponseDue
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesHelpdesk(db, ctx, r)
+      - member: ResolutionDue
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesHelpdesk(db, ctx, r)
+      - member: FirstResponseAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesHelpdesk(db, ctx, r)
+      - member: RequestSource
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseRules.SeesHelpdesk(db, ctx, r)
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: CaseMessage
+    description: Messages and notes of a project or of a customer's request (read only; add an internal note with run_AddInternalNote). A message of a request (Request) has no project (Case) until the request is converted; after that it belongs to the project and the task of the request (Request.Case, Request.Task) as well. A customer's user reads the messages of its projects and tasks without the internal notes and writes a new one with run_CustomerWriteMessage.
+    read: true
+    list: true
+    src: (db, ctx) => AiCustomer.Messages(db, ctx, db.CaseMessageSet)
+    members:
+      - Body
+      - Subject
+      - CreatedAt
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - SentBy
+      - member: MailedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: MailedTo
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - Type
+      - Case
+      - member: Request
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - WorkItem
+      - member: SentByEmployee
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SentByCustomerContact
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Recipient
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: CaseDocument
+    description: Documents of a project (weekly status, management summary, minutes; read only). A customer's user reads only the final or sent minutes of its meetings (the PDF in File).
+    read: true
+    list: true
+    src: (db, ctx) => AiCustomer.Documents(db, ctx, db.CaseDocumentSet)
+    members:
+      - Name
+      - Number
+      - member: Body
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && CaseDocuments.IsDraft(r) && TenancyUi.IsDeveloperAdmin(ctx)
+      - member: File
+        visible: (r, db, ctx) => AiCustomer.Is(db, ctx)
+      - member: State
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SentAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SentTo
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: PeriodFrom
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: PeriodTo
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - Case
+      - Meeting
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: Attachment
+    description: Attachments of projects, tasks, meetings and milestones. A customer's user reads the files of its projects, tasks, meetings and milestones and adds one only with run_CustomerAddFile (never changes or deletes one).
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && AttachmentRules.CanWrite(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && AttachmentRules.CanWrite(db, ctx, r)
+    src: (db, ctx) => AiCustomer.Attachments(db, ctx, db.AttachmentSet)
+    members:
+      - member: Name
+        editable: true
+      - member: File
+        editable: true
+      - member: Note
+        editable: true
+      - member: Kind
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: Case
+        editable: (r, db, ctx) => AttachmentRules.IsNew(db, r)
+      - member: WorkItem
+        editable: (r, db, ctx) => AttachmentRules.IsNew(db, r)
+      - member: Meeting
+        editable: (r, db, ctx) => AttachmentRules.IsNew(db, r)
+      - member: Milestone
+        editable: (r, db, ctx) => AttachmentRules.IsNew(db, r)
+      - member: Product
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Company
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - CreatedDate
+  - entity: WorkItem
+    description: "Tasks and Inbox items of the projects the user sees. Rules of a change: only a work task (Inbox items by their commands) the user may change - its assignee, a co-owner or who writes the plan; the fields only while the task is open (a done or cancelled task first back to an open State; back to OPEN it has 0 % done); State one of OPEN, IN_PROGRESS, DONE, WAITING, DISMISSED; the plan's fields (code, discipline, milestone, deliverable, estimates, status note, waiting) only with the Plan module, the waiting fields only while it waits; with the Plan module the due date is computed by the plan (shift it with run_ShiftWorkItem), without it DueDate is written directly; description and project only on a new task; a milestone of the task's project. A customer's user reads only the tasks of its projects shared with it and the tasks for it (CustomerContact is set only on a task for the customer itself): name, project, state, due date and who solves it (Assignee; a person by name only as its pages show it); it changes none."
+    detailPage: Work item detail
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && WorkItemRules.CanCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && WorkItemRules.CanUpdate(db, ctx, r)
+    src: (db, ctx) => AiCustomer.Tasks(db, ctx, db.WorkItemSet)
+    members:
+      - member: Name
+        editable: (r, db, ctx) => WorkItemRules.CanSet(db, ctx, r)
+      - member: Code
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: Body
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.IsNew(db, r)
+      - member: Case
+        editable: (r, db, ctx) => WorkItemRules.IsNew(db, r)
+      - Kind
+      - member: State
+        editable: (r, db, ctx) => WorkItemRules.CanSetState(db, ctx, r)
+      - member: Progress
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Assignee
+        editable: (r, db, ctx) => WorkItemRules.CanSet(db, ctx, r)
+      - member: CustomerContact
+        visible: (r, db, ctx) => AiCustomer.Is(db, ctx) && CustomerAccess.IsForMe(db, ctx, r)
+      - member: CoOwnerPeople
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSet(db, ctx, r)
+      - member: Priority
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSet(db, ctx, r)
+      - member: StartDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSet(db, ctx, r)
+      - member: OriginalDueDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.IsNew(db, r)
+      - member: DueDate
+        editable: (r, db, ctx) => WorkItemRules.CanSetDue(db, ctx, r)
+      - member: SlackDays
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Discipline
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: Milestone
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: Deliverable
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: EstimatedHours
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: EstimateDays
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: EstimateSize
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: StatusNote
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetPlanning(db, ctx, r)
+      - member: WaitingKind
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: WaitingUntil
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: WaitingForEmployee
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: WaitingForCompany
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: WaitingForItem
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: WaitingNote
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => WorkItemRules.CanSetWaiting(db, ctx, r)
+      - member: Message
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Severity
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ClosedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ClosedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: Milestone
+    description: "Milestones and gates of the projects under project management (pass, cancel and restore them with the commands). A new milestone only in a project under project management, by who writes the plan; reached and cancelled only by the commands; the order is computed. A customer's user reads the milestones of its projects: name, due date, reached or cancelled."
+    available: (db, ctx) => AiCustomer.Is(db, ctx) || PlanRules.Module(db, ctx)
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && MilestoneRules.CanCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx)
+    src: (db, ctx) => AiCustomer.Milestones(db, ctx, db.MilestoneSet)
+    members:
+      - member: Code
+        editable: true
+      - member: Name
+        editable: true
+      - member: Kind
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: DueDate
+        editable: true
+      - member: TargetDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => !MilestoneRules.IsNew(db, r)
+      - member: ReservationNote
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => !MilestoneRules.IsNew(db, r)
+      - member: Criteria
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: Schedule
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => !MilestoneRules.IsNew(db, r)
+      - member: Forecast
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SlackDays
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - Order
+      - ReachedAt
+      - member: ReachedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - CancelledAt
+      - member: CancelledBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CancelReason
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Case
+        editable: (r, db, ctx) => MilestoneRules.IsNew(db, r)
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: Meeting
+    description: "Meetings (with transcript and summary); a project of a meeting is one of the meeting's company that the user sees; the summary and the proposals come from processing (run_DigestMeeting). A customer's user reads only the meetings whose every project is its own: name, date, projects and summary (never the transcript or the recording)."
+    available: (db, ctx) => AiCustomer.Is(db, ctx) || TenantModules.OnCurrent(db, ctx, TenantModule.Meetings)
+    detailPage: Meeting detail
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && MeetingRules.MayCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && Scope.CanView(db, ctx, r) && MeetingRules.MayUpdate(db, ctx, r)
+    src: (db, ctx) => AiCustomer.Meetings(db, ctx, db.MeetingSet)
+    members:
+      - member: Name
+        editable: true
+      - member: Date
+        editable: true
+      - member: Projects
+        editable: true
+      - member: Participants
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: ContactParticipants
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: Transcript
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - member: Audio
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: true
+      - Summary
+      - member: DigestedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: AiJobState
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ReviewedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: CreatedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ModifiedDate
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+  - entity: Request
+    description: Customers' requests waiting for a decision (accept with run_AcceptRequest, reject with run_RejectRequest); changed only while New, by who decides it, the product of the chosen customer, a project of the window's offer. A customer's user reads its company's requests with their state, its own order (CustomerRank) and priority (CustomerPriority); it creates one with run_CustomerCreateRequest and changes its order and priority with run_CustomerMoveRequest and run_CustomerSetRequestPriority, never by update_request.
+    detailPage: Request detail
+    available: (db, ctx) => AiCustomer.Is(db, ctx) || TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+    read: true
+    list: true
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && RequestRules.TargetsOk(db, ctx, r)
+    src: (db, ctx) => AiCustomer.Requests(db, ctx, db.RequestSet)
+    members:
+      - Number
+      - member: Subject
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Summary
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Kind
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Company
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Product
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Case
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Assignee
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Due
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Large
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: DraftReply
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: SendDraft
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+        editable: (r, db, ctx) => r.State == RequestState.NEW && Requests.CanDecide(db, ctx, r)
+      - member: Text
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SenderName
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: SenderEmail
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Source
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: ReceivedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - State
+      - member: Reason
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) || r.State == RequestState.REJECTED
+      - member: DecidedAt
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: DecidedBy
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Owner
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Contact
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Task
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) || CustomerAccess.CanView(db, ctx, r.Task)
+      - member: Project
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) || CustomerAccess.CanView(db, ctx, r.Project)
+      - member: CustomerRank
+        visible: (r, db, ctx) => AiCustomer.Is(db, ctx)
+      - member: CustomerPriority
+        visible: (r, db, ctx) => AiCustomer.Is(db, ctx)
+  - entity: Product
+    description: Products (applications) of the customers (read only). A customer's user reads only the names of its company's applications (the choice of a new request).
+    read: true
+    list: true
+    src: (db, ctx) => AiCustomer.Products(db, ctx, db.ProductSet)
+    members:
+      - Name
+      - member: Description
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Goals
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: AppStatus
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - Company
+      - member: Owner
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: BackupOwner
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: InternalKB
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && TenantModules.On(db, r, TenantModule.Helpdesk)
+      - member: HelpdeskKB
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && TenantModules.On(db, r, TenantModule.Helpdesk)
+  - entity: Employee
+    description: People of the company (read only). A customer's user reads only the names of the people who solve its tasks.
+    read: true
+    list: true
+    src: (db, ctx) => AiCustomer.Employees(db, ctx, db.EmployeeSet)
+    members:
+      - Name
+      - member: ShortName
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Account
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx)
+      - member: Discipline
+        visible: (r, db, ctx) => AiCustomer.Staff(db, ctx) && (r.Discipline == null || Scope.IsCurrentTenant(db, ctx, r.Discipline.Tenant))
+  - entity: ProductApproval
+    description: Product approvals sent to me and waiting for my answer (read only; I answer by the link in the e-mail)
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => CustomerAccess.Approvals(db, ctx, db.ProductApprovalSet)
+    display: '(r) => r.SentAt.HasValue ? r.SentAt.Value.ToString("yyyy-MM-dd") : ""'
+    members:
+      - Case
+      - SentAt
+commands:
+  - command: CustomerCreateRequest
+    description: Submit a new request to the provider and place it last in my queue.
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - command: CustomerMoveRequest
+    description: Move my open request up or down by one place.
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - command: CustomerSetRequestPriority
+    description: Set my priority for an open request.
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - command: CustomerWriteMessage
+    description: Send a message to the provider team about a project or task I can see.
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)
+  - command: CustomerAddFile
+    description: Attach a file and an optional note to one project, task or meeting. The file cannot be changed or deleted.
+    available: (db, ctx) => CustomerAccess.Is(db, ctx)

@@ -1,0 +1,57 @@
+title:
+  text: Edit the daily summary and statuses
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var tenant = model.Tenant;
+      if (tenant == null) throw new BusinessException("Choose a tenant.");
+      Access.Require(ctx, db, Permission.TenantManage);
+      if (!Scope.CanManage(db, ctx, tenant)) throw new BusinessException("You do not manage this tenant.");
+      if (model.DailySummaryHour.HasValue && (model.DailySummaryHour.Value < 0 || model.DailySummaryHour.Value > 23))
+          throw new BusinessException("The hour is 0 to 23.");
+
+      if (model.DailySummary && !tenant.DailySummary) DailySummaryMail.StartFrom(db, tenant, DateTime.Now);
+      tenant.DailySummary = model.DailySummary;
+      tenant.DailySummaryPrivateEmail = model.DailySummaryPrivateEmail;
+      tenant.DailySummaryTaskLinks = model.DailySummaryTaskLinks;
+      tenant.TaskChangeMail = model.TaskChangeMail;
+      tenant.DailySummaryHour = model.DailySummaryHour;
+      tenant.AutoSendStatus = model.AutoSendStatus;
+      App.Log.Info($"Tenant {tenant.Code}: automatic mail - daily summary {(tenant.DailySummary ? "on at " + DailySummaryMail.HourOf(tenant) + ":00" : "off")}, instant task mail {(tenant.TaskChangeMail ? "on" : "off")}, statuses sent automatically {(tenant.AutoSendStatus ? "on" : "off")} ({ctx.User.Name}).");
+      return new CommandResult(true, DailySummaryMail.SummaryRow(tenant) + " " + DailySummaryMail.PrivateEmailRow(tenant) + " " + DailySummaryMail.TaskLinksRow(tenant) + " " + TaskNotices.Row(tenant) + " " + DailySummaryMail.AutoStatusRow(tenant));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: DailySummary
+      defaultLabel:
+        text: Daily summary by e-mail
+    - type: Long
+      name: DailySummaryHour
+      nullable: true
+      defaultLabel:
+        text: Hour of the summary (0-23, empty = 7)
+    - type: Bool
+      name: DailySummaryPrivateEmail
+      defaultLabel:
+        text: Send to the private e-mail of people without an account
+    - type: Bool
+      name: DailySummaryTaskLinks
+      defaultLabel:
+        text: Done/Note links in the daily summary
+    - type: Bool
+      name: TaskChangeMail
+      defaultLabel:
+        text: Instant mail about a moved due date or a new task
+    - type: Bool
+      name: AutoSendStatus
+      defaultLabel:
+        text: Send statuses automatically
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

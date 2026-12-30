@@ -1,0 +1,42 @@
+title:
+  text: "AI: risk"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && AiPlanCommands.CanUse(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var payload = AiPlanCommands.Json("title", model.Title, "level", model.Level, "mitigation", model.Mitigation);
+      var p = Proposals.Propose(db, model.Case, ProposalKind.RISK, "Risk: " + model.Title, model.Reason ?? "", model.Quote ?? "", "", payload, "AI");
+      return new CommandResult(true, p == null ? "The same proposal exists already." : "The proposal waits for approval: " + p.Title);
+  }
+model:
+  attributes:
+    - type: String
+      name: Title
+      defaultLabel:
+        text: Risk
+    - type: String
+      name: Level
+      defaultLabel:
+        text: Level (LOW, MEDIUM, HIGH, CRITICAL)
+    - type: String
+      name: Mitigation
+      defaultLabel:
+        text: Mitigation
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote (source)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

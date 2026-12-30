@@ -1,0 +1,28 @@
+title:
+  text: Notify about an assigned task
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || model.Entity == null || WorkItemInbox.CanReach(db, ctx, model.Entity) || (model.Entity.Case != null && Scope.CanView(db, ctx, model.Entity.Case))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var w = model.Entity;
+      if (w == null || w.Assignee == null) return;
+      try { TaskNotices.Assigned(db, w, w.Assignee, false, model.ChangedBy, model.ChangedByName); }
+      catch (Exception ex) { App.Log.Warning($"[Notice] task {w.Code}: {ex.Message}"); }
+  }
+model:
+  attributes:
+    - type: String
+      name: ChangedBy
+      defaultLabel:
+        text: Changed by (account id)
+    - type: String
+      name: ChangedByName
+      defaultLabel:
+        text: Changed by
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: WorkItem

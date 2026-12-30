@@ -1,0 +1,21 @@
+title:
+  text: Defer
+resultType: Any
+executeCondition: (model, db, ctx) => model.Request != null && Scope.CanView(db, ctx, model.Request) && Requests.CanDecide(db, ctx, model.Request)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, Requests.Defer(db, ctx, model.Request, model.Back));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Back
+      defaultLabel:
+        text: Back to My day
+  references:
+    - type: Direct
+      name: Request
+      defaultLabel:
+        text: Request
+      entity: Request

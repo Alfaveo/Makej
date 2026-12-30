@@ -1,0 +1,16 @@
+title:
+  text: Send a test mail
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return new CommandResult(true, TenantMail.SendTest(db, ctx, model.Tenant));
+  }
+model:
+  references:
+    - type: Direct
+      name: Tenant
+      defaultLabel:
+        text: Company
+      entity: Tenant

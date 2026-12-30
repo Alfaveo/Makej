@@ -1,0 +1,84 @@
+id: c30a2953-9b86-4fe1-b6b4-b7212379d3b6
+displayName:
+  text: Mailbox
+displayNamePlural:
+  text: Mailboxes
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 49e999c7-2f3d-4dc7-8eed-57353aa5eaeb
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+  - type: String
+    id: 9279e6fa-a6b9-4f2f-8795-72d32af716e1
+    name: Server
+    defaultLabel:
+      text: Server
+    stringKind: Plain
+  - type: String
+    id: a5acecf2-1463-493a-82ee-1470fadb28f1
+    name: Email
+    defaultLabel:
+      text: E-mail
+    stringKind: Plain
+  - type: String
+    id: 728cc1e6-f591-44a7-940c-980fac358e27
+    name: Password
+    defaultLabel:
+      text: Password
+    stringKind: Plain
+  - type: Bool
+    id: d49e02b8-e25f-487f-9876-e4fe2a9ea70b
+    name: Autoprocessing
+    defaultLabel:
+      text: Autoprocessing
+  - type: Long
+    id: 1c4166af-cb89-4ebd-83a1-0abe12ce97b7
+    name: TimeIntervalCheckInMinutes
+    defaultLabel:
+      text: Check interval (min)
+  - type: String
+    id: 9c2e1bd8-4983-4f37-affb-86bf17ed7f30
+    name: SmtpServer
+    stringKind: Plain
+    defaultLabel:
+      text: SMTP server
+  - type: DateTime
+    id: d052ea5f-3443-49e7-bfb5-8ab48ca7e1a9
+    name: LastCheckedAt
+    dateTimeKind: DateAndTime
+    nullable: true
+    defaultLabel:
+      text: Last checked at
+  - type: String
+    id: 585c8392-7395-4da1-b7da-c56cbeccd5bd
+    name: LastError
+    stringKind: Plain
+    defaultLabel:
+      text: Last error
+references:
+  - id: 59d04d53-f6a2-4f5f-b897-65c88898f132
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company
+  - type: Codebook
+    id: 78cbbce5-e3a2-4c52-b361-bc0dc2380499
+    name: MailboxType
+    codebook: MailboxType
+    defaultCodebookEntry: TICKET
+    defaultLabel:
+      text: Mailbox type
+  - type: EntityComposition
+    id: de8e4c1b-2bb7-44d1-921e-6dcd987bd124
+    name: MailCommunications
+    entity: MailCommunication
+    defaultLabel:
+      text: Mail communications
+    complementary: Mailbox

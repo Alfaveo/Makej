@@ -1,0 +1,182 @@
+id: be15bb9f-c576-40c3-ba27-182425aaa944
+displayName:
+  text: Company
+displayNamePlural:
+  text: Companies
+display: (item) => item.Name
+icon: AddressCard
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && !Access.IsExternal(db, ctx) && Access.MayChangeCompanyDetails(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+  - BillingDetails
+attributes:
+  - type: String
+    id: 1300addd-0058-4525-a9a2-c6c7efb294af
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: String
+    id: c5e5ff60-e64c-4675-9c44-ef6bbbe7ebc1
+    name: InternalNote
+    stringKind: RichTextMarkdown
+    defaultLabel:
+      text: Internal Note
+  - type: Bool
+    id: e47e7793-a579-4794-b9af-bc662a159960
+    name: ServiceProvider
+    defaultLabel:
+      text: Service Provider
+  - type: String
+    id: e8993fe5-5e50-4bf0-9018-6e659c6bd2fd
+    name: Domain
+    defaultLabel:
+      text: Domain
+    stringKind: Plain
+  - type: String
+    id: 26c1183f-7175-4613-93b6-6d574e6125dc
+    name: BillingEmail
+    stringKind: Plain
+    defaultLabel:
+      text: Billing e-mail
+  - type: Document
+    id: 2d4a6745-dbcb-4df8-9a7b-f7b75fbdc0e3
+    name: Logo
+    defaultLabel:
+      text: Logo
+    documentKind: General
+  - type: String
+    id: 827754dd-b54a-43ec-a27b-592517db6c78
+    name: APIKEY
+    stringKind: Plain
+    defaultLabel:
+      text: API key
+  - type: String
+    id: 8ac31bb7-9ab6-4cb0-a6ee-ed6bb4cf6b75
+    name: APIURL
+    stringKind: Plain
+    defaultLabel:
+      text: API URL
+  - type: String
+    id: afc9cbbb-7aed-40e0-8ed3-3ea901cd48f0
+    name: FlowErpId
+    stringKind: Plain
+    defaultLabel:
+      text: FlowERP ID
+references:
+  - type: EntityComposition
+    id: 8a821d60-c3bd-48de-9bdd-bedeafe8d277
+    name: Applications
+    entity: Product
+    defaultLabel:
+      text: Products
+    complementary: Company
+  - type: EntityComposition
+    id: ebbad9c9-e357-483c-aea5-8fa9f06d2eab
+    name: Invoices
+    entity: Invoice
+    defaultLabel:
+      text: Invoices
+    complementary: CompanyPay
+  - type: Codebook
+    id: 52a90788-6547-4d1a-a1a4-03fc89335b37
+    name: CompanyStatus
+    codebook: CompanyStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Company Status
+  - type: EntityComposition
+    id: 84603a82-bf2f-4149-9405-c769f7723e62
+    name: Contacts
+    defaultLabel:
+      text: Contacts
+    entity: Contact
+    complementary: Company
+  - type: Codebook
+    id: c04176a3-89f0-4277-9cdb-8a6593c748af
+    name: Language
+    codebook: Language
+    defaultCodebookEntry: ENGLISH
+    defaultLabel:
+      text: Language
+  - type: Direct
+    id: 66aaafee-4047-42a4-9c61-ec9dc3554463
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: Codebook
+    id: 56642680-4e9b-4844-bb32-8e72defc31f1
+    name: ApprovalMode
+    codebook: ApprovalMode
+    defaultCodebookEntry: CUSTOMER
+    defaultLabel:
+      text: Approval
+  - type: DirectNullable
+    id: f873ccf2-c60b-4913-80af-c1c5fbabbe6e
+    name: Approver
+    defaultLabel:
+      text: Approver
+    entity: Contact
+  - id: 1c529eb5-08fa-4efb-bfdc-a34b8502d150
+    type: CodebookManyToMany
+    name: Relations
+    codebook: CompanyRelation
+    defaultLabel:
+      text: Relation
+  - id: 130e28bd-c319-4fef-9307-c7a18ab6148b
+    type: EntityComposition
+    name: Processes
+    entity: CompanyProcess
+    complementary: Company
+    defaultLabel:
+      text: Processes
+workflow:
+  stateReference: CompanyStatus
+  states:
+    - state: ACTIVE
+    - state: NEW
+    - state: DISABLED
+  transitions:
+    - originalState: NEW
+      destinationState: ACTIVE
+      style: Primary
+      applicable: (customer, db, ctx) => Access.IsManager(db, ctx) || ctx.User.Type == BusinessUserType.TechnicalUser || StateImport.Has(customer)
+    - originalState: NEW
+      destinationState: DISABLED
+      style: Normal
+      applicable: (customer, db, ctx) => Access.IsManager(db, ctx) || StateImport.Has(customer)
+    - originalState: ACTIVE
+      destinationState: DISABLED
+      style: Normal
+      applicable: (customer, db, ctx) => Access.IsManager(db, ctx)
+    - originalState: DISABLED
+      destinationState: NEW
+      style: Normal
+      applicable: (customer, db, ctx) => Access.IsManager(db, ctx)
+    - originalState: ACTIVE
+      destinationState: NEW
+      style: Normal
+      applicable: (company, db, ctx) => Access.IsManager(db, ctx)
+searchIndexes:
+  - name: Companies
+    entity: Company
+    detailPage: Company detail
+    title: (c, db, ctx) => c.Name
+    attributes:
+      - Name
+      - Domain
+audit:
+  scope: Selected
+  trackedAttributes:
+    - Name
+    - Domain
+    - BillingEmail
+  trackedReferences:
+    - CompanyStatus
+    - Language
+    - ApprovalMode
+    - Approver
+  access: (db, ctx) => db is AppDatabase appDb && Access.SeesHistory(appDb, ctx)

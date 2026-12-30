@@ -1,0 +1,24 @@
+title:
+  text: Change state
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && model.State != null && model.State != WorkItemState.DISMISSED && Scope.CanView(db, ctx, model.Task) && TaskPreview.ShowMove(db, ctx, model.Task, model.State)
+code: |-
+  (model, db, ctx) =>
+  {
+      var w = model.Task;
+      WorkItems.SetState(db, ctx, w, model.State, null);
+      if (w.Assignee != null && w.Assignee.Account == ctx.User) MyDayAlfa.MarkSeen(w);
+      return new CommandResult(true, ((w.Code ?? "") + " " + (w.Name ?? "")).Trim() + ": " + w.State.Name + ".");
+  }
+model:
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: Codebook
+      name: State
+      defaultLabel:
+        text: State
+      codebook: WorkItemState

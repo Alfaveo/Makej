@@ -1,0 +1,29 @@
+entity: NumberSeries
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: DocType
+            - type: Field
+              property: Prefix
+          - - type: Field
+              property: YearReset
+            - type: Field
+              property: Pattern
+              tooltip:
+                text: "Tokens: {prefix}, {yyyy}, {yy}, {mm}, {seq:4}"
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Counter
+            - type: Field
+              property: Tenant
+              options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+          - - type: Field
+              property: LastYear

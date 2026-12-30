@@ -1,0 +1,24 @@
+entity: NumberSeries
+entityPage: Detail
+address: number-series-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => SettingsUi.SeriesTitle(item)
+    subtitle: (item, db, ctx) => SettingsUi.SeriesSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Settings
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: NumberSeries
+        sharedView: Number series view
+accessCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+modalWindowSize: Medium

@@ -1,0 +1,20 @@
+command: LockTimeMonth
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Lock the month
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Lock
+        icon: Lock
+  - type: Stack
+    elements:
+      - type: Text
+        content: (model, db, ctx) => MonthClose.LockSummary(db, ctx, model.Month)
+      - type: Field
+        property: Note
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,20 @@
+id: ad7f791f-f9f1-4ce8-9e75-76aeaaf09f30
+displayName: Task Status
+displayNamePlural: Task Statuses
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 4884cb4e-6247-45be-ae38-dcf20458110c
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+entries:
+  - id: 66674542-39d1-4318-a56f-8b91c239506a
+    code: NEW
+    Name:
+      text: To Do
+  - id: 69d56ca9-c0e4-4ff8-a47b-3f73d7c9406c
+    code: DONE
+    Name:
+      text: Done

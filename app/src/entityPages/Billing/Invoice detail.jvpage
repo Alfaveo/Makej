@@ -1,0 +1,380 @@
+entity: Invoice
+entityPage: Detail
+address: invoice-detail
+elements:
+  - type: PageHeader
+    title: (invoice, db, ctx) => PeopleUi.InvoiceTitle(invoice)
+    subtitle: (invoice, db, ctx) => PeopleUi.InvoiceSubtitle(invoice)
+    toolbar:
+      type: WorkflowToolbar
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (invoice, db, ctx) => invoice.CompanyPay
+        label:
+          text: Company
+        icon: AddressCard
+        visible: (invoice, db, ctx) => !MyDayFocus.Full(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Invoice list
+        label:
+          text: List
+        visible: (invoice, db, ctx) => Access.IsManager(db, ctx)
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: SendInvoiceToFaktApp
+        label:
+          text: Send invoice to FaktApp
+        icon: PaperPlane
+        enabled: (invoice, db, ctx) => Access.Can(ctx, db, Permission.ErpExport) && (ctx.User.HasClaim(App.Security.Claims.Developer) || (invoice.InvoiceStatus == InvoiceStatus.NEW) && invoice.EmployeeGet != null && SecretFields.EmployeeKeySet(db, invoice.EmployeeGet.Id) && !string.IsNullOrEmpty(invoice.EmployeeGet.APIURL))
+        parameters:
+          Entity: (model, db, ctx) => model
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Invoice
+        visible: (invoice, db, ctx) => !MyDayFocus.Full(db, ctx)
+        enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+        sharedView: Invoice view
+      - type: Stack
+        visible: (invoice, db, ctx) => MyDayFocus.Full(db, ctx)
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Lg
+                  elements:
+                    - type: HtmlBox
+                      htmlContent: (invoice, db, ctx) => InvoiceSummaryHtml.Render(invoice, db, ctx)
+                      stylesheet: (invoice, db, ctx) => InvoiceSummaryHtml.Css
+                    - type: Field
+                      property: Name
+                      enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+                    - type: Field
+                      property: CompanyPay
+                      options: (invoice, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+                      enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+                    - type: Field
+                      property: TaxCategory
+                      enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+                    - type: ColumnLayout
+                      columns:
+                        - - type: Field
+                            property: DateOfIssue
+                            enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+                        - - type: Field
+                            property: PaymentDueDate
+                            enabled: (invoice, db, ctx) => Access.IsManager(db, ctx) || invoice.InvoiceStatus == InvoiceStatus.NEW
+              - - type: Box
+                  surface: Surface
+                  border: true
+                  radius: Md
+                  padding: Lg
+                  elements:
+                    - type: SectionHeader
+                      actions:
+                        - type: Button
+                          action: OpenPage
+                          style: Normal
+                          page: InvoiceItem create
+                          openTarget: Modal
+                          label:
+                            text: Item
+                          icon: Create
+                          enabled: (invoice, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.NEW
+                          parameters:
+                            Invoice: (item, db, ctx) => item
+                    - type: DataGrid
+                      dataSource: (invoice, db, ctx) => db.InvoiceItemSet.Where(x => x.Invoice == invoice)
+                      visible: (invoice, db, ctx) => (db.InvoiceItemSet.Where(x => x.Invoice == invoice)).Any()
+                      entity: InvoiceItem
+                      displayMode: Compact
+                      columns:
+                        - type: Entity
+                          name: Item
+                          label:
+                            text: Item
+                          value: (item, model, db, ctx) => item
+                          display: (item, model, db, ctx) => item.Name
+                          detailPage: InvoiceItem detail
+                          openTarget: Modal
+                        - type: Text
+                          name: Project
+                          label:
+                            text: Project
+                          value: '(item, model, db, ctx) => item.Case == null ? "" : item.Case.Name'
+                        - type: Decimal
+                          name: Hours
+                          label:
+                            text: Hours
+                          value: (item, model, db, ctx) => item.Count
+                          summaryType: Sum
+                        - type: Decimal
+                          name: Rate
+                          label:
+                            text: Rate
+                          value: (item, model, db, ctx) => item.UnitAmount
+                        - type: Decimal
+                          name: Amount
+                          label:
+                            text: Amount
+                          value: (item, model, db, ctx) => item.TotalAmountWithVAT
+                          summaryType: Sum
+      - type: PageView
+        entity: Invoice
+        visible: (invoice, db, ctx) => !MyDayFocus.Full(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Invoice Items
+            actions:
+              - type: Button
+                action: OpenPage
+                style: Normal
+                page: InvoiceItem create
+                openTarget: Modal
+                label:
+                  text: Invoice Item
+                icon: Create
+                enabled: (invoice, db, ctx) => invoice.InvoiceStatus == InvoiceStatus.NEW
+                parameters:
+                  Invoice: (item, db, ctx) => item
+          - type: Stack
+            elements:
+              - type: DataGrid
+                dataSource: (invoice, db, ctx) => db.InvoiceItemSet.Where(x => x.Invoice == invoice)
+                visible: (invoice, db, ctx) => !MyDayFocus.Full(db, ctx) && (db.InvoiceItemSet.Where(x => x.Invoice == invoice)).Any()
+                entity: InvoiceItem
+                columns:
+                  - type: Entity
+                    name: InvoiceItem
+                    label:
+                      text: Invoice Item
+                    value: (item, model, db, ctx) => item
+                    display: (item, model, db, ctx) => item.Name
+                    detailPage: InvoiceItem detail
+                    openTarget: Modal
+                  - type: Decimal
+                    name: UnitAmount
+                    label:
+                      text: Unit amount
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.UnitAmount
+                  - type: Decimal
+                    name: Count
+                    label:
+                      text: Count
+                    value: (item, model, db, ctx) => item.Count
+                    summaryType: Sum
+                  - type: Decimal
+                    name: Discount
+                    label:
+                      text: Discount
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.Discount
+                  - type: Decimal
+                    name: TotalAmountWithoutVAT
+                    label:
+                      text: Total amount without VAT
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.TotalAmountWithoutVAT
+                    summaryType: Sum
+                  - type: Text
+                    name: TaxType
+                    label:
+                      text: Tax type
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.TaxType.Name
+                  - type: Text
+                    name: TaxCategory
+                    label:
+                      text: Tax category
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.TaxCategory.Name
+                  - type: Decimal
+                    name: TotalVAT
+                    label:
+                      text: Total VAT
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.TotalVAT
+                    summaryType: Sum
+                  - type: Decimal
+                    name: TotalAmountWithVAT
+                    label:
+                      text: Total amount with VAT
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.TotalAmountWithVAT
+                    summaryType: Sum
+                  - type: Text
+                    name: Currency
+                    label:
+                      text: Currency
+                    value: (item, model, db, ctx) => item.Currency.Name
+                  - type: Text
+                    name: InvoiceUnit
+                    label:
+                      text: Invoice unit
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.InvoiceUnit.Name
+                  - type: Entity
+                    name: Project
+                    label:
+                      text: Project
+                    value: (invoiceItem, model, db, ctx) => invoiceItem.Case
+                    display: (invoiceItem, model, db, ctx) => invoiceItem.Case.Name
+                    detailPage: Case detail
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+                pageSize: 50
+      - type: PageView
+        entity: Invoice
+        visible: (invoice, db, ctx) => !MyDayFocus.Full(db, ctx)
+        elements:
+          - type: SectionHeader
+            title:
+              text: Tax items
+          - type: Stack
+            elements:
+              - type: DataGrid
+                pageSize: 15
+                dataSource: (invoice, db, ctx) => db.TaxItemSet.Where(x => x.Invoice == invoice)
+                visible: false
+                entity: TaxItem
+                columns:
+                  - type: Text
+                    name: TaxType
+                    label:
+                      text: Tax type
+                    value: (taxItem, model, db, ctx) => taxItem.TaxType.Name
+                  - type: Decimal
+                    name: TotalAmountWithoutVAT
+                    label:
+                      text: Total amount without VAT
+                    value: (taxItem, model, db, ctx) => taxItem.TotalAmountWithoutVAT
+                  - type: Decimal
+                    name: TotalVAT
+                    label:
+                      text: Total VAT
+                    value: (taxItem, model, db, ctx) => taxItem.TotalVAT
+                  - type: Decimal
+                    name: TotalAmountWithVAT
+                    label:
+                      text: Total amount with VAT
+                    value: (taxItem, model, db, ctx) => taxItem.TotalAmountWithVAT
+                filtersView:
+                  elements:
+                    - type: Stack
+                density: Comfortable
+                editMode: FocusToEdit
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Item Activities
+            visible: (invoice, db, ctx) => invoice.InvoiceStatus != InvoiceStatus.NEW
+            elements:
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        dataSource: (invoice, db, ctx) => Scope.Activities(db, ctx, db.ActivitySet).Where(x => x.EmployeeInvoice == invoice && x.Employee == invoice.EmployeeGet)
+                        visible: (invoice, db, ctx) => (Scope.Activities(db, ctx, db.ActivitySet).Where(x => x.EmployeeInvoice == invoice && x.Employee == invoice.EmployeeGet)).Any()
+                        entity: Activity
+                        columns:
+                          - type: Entity
+                            name: Name
+                            label:
+                              text: Name
+                            value: (activity, model, db, ctx) => activity
+                            display: '(item, model, db, ctx) => item.Name == null || item.Name.Trim() == "" || item.Name == "NA" ? "(no description)" : item.Name'
+                            customSort: (item, model, db, ctx) => item.Name
+                            detailPage: Activity detail
+                            openTarget: Modal
+                          - type: Decimal
+                            name: Hours
+                            label:
+                              text: Hours
+                            value: (activity, model, db, ctx) => activity.Hours
+                            summaryType: Sum
+                          - type: Entity
+                            name: Application
+                            label:
+                              text: Product
+                            value: (activity, model, db, ctx) => activity.Product
+                            display: (activity, model, db, ctx) => activity.Product.Name
+                            detailPage: Product detail
+                          - type: Entity
+                            name: Project
+                            label:
+                              text: Project
+                            value: (activity, model, db, ctx) => activity.Case
+                            display: (activity, model, db, ctx) => activity.Case.Name
+                            detailPage: Case detail
+                          - type: Entity
+                            name: Employee
+                            label:
+                              text: Employee
+                            value: (activity, model, db, ctx) => activity.Employee
+                            display: (activity, model, db, ctx) => activity.Employee.Name
+                            detailPage: Employee detail
+                          - type: Text
+                            name: DateStart
+                            label:
+                              text: Date Start
+                            value: (activity, model, db, ctx) => activity.DateStart.ToShortDateString()+ " " + activity.DateStart.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateStart
+                          - type: Text
+                            name: DateStop
+                            label:
+                              text: Date Stop
+                            value: (activity, model, db, ctx) => activity.DateStop.ToShortDateString()+ " " + activity.DateStop.ToShortTimeString()
+                            customSort: (activity, model, db, ctx) => activity.DateStop
+                        highlights:
+                          - name:
+                              text: Activity is close
+                            shading: Success
+                            when: (activity, model, db, ctx) => activity.ActivityStatus == ActivityStatus.CLOSE
+                        filters:
+                          - name: Project
+                            label:
+                              text: Project
+                            constraint: AnyOf
+                            value: (activity) => activity.Case
+                          - name: Employee
+                            label:
+                              text: Employee
+                            constraint: AnyOf
+                            value: (activity) => activity.Employee
+                          - name: Application
+                            label:
+                              text: Product
+                            constraint: AnyOf
+                            value: (activity) => activity.Product
+                          - name: ActivityStatus
+                            label:
+                              text: Activity Status
+                            constraint: AnyOf
+                            value: (activity) => activity.ActivityStatus
+                        filtersView:
+                          elements:
+                            - type: ColumnLayout
+                              columns:
+                                - - type: Field
+                                    property: ActivityStatus
+                                - - type: Field
+                                    property: Employee
+                                - - type: Field
+                                    property: Project
+                                - - type: Field
+                                    property: Application
+                        density: Comfortable
+                        editMode: FocusToEdit
+                        pageSize: 100
+accessCondition: (item, db, ctx) => Scope.CanView(db, ctx, item)
+modalWindowSize: Medium

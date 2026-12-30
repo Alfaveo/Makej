@@ -1,0 +1,24 @@
+entity: TenantMembership
+entityPage: Detail
+address: tenant-membership-detail
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => SettingsUi.MembershipTitle(item)
+    subtitle: (item, db, ctx) => SettingsUi.MembershipSubtitle(item)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Settings
+        label:
+          text: Settings
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: TenantMembership
+        sharedView: Tenant membership view
+accessCondition: (item, db, ctx) => item.Tenant != null && Scope.CanManage(db, ctx, item.Tenant)
+modalWindowSize: Medium

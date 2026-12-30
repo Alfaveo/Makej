@@ -1,0 +1,12 @@
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (model.Entity == null || !Scope.CanView(db, ctx, model.Entity)) return;
+      WorkItems.StateEdited(db, ctx, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem

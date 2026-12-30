@@ -1,0 +1,93 @@
+entity: ActionWeek
+entityPage: Detail
+accessCondition: (w, db, ctx) => Scope.CanView(db, ctx, w.Case)
+address: action-week
+elements:
+  - type: PageHeader
+    title: (w, db, ctx) => Lang.WeekYear((int)w.IsoWeek, (int)w.IsoYear)
+    subtitle: (w, db, ctx) => ProjectsUi.ActionWeekSubtitle(w)
+  - type: PageContent
+    elements:
+      - type: Text
+        style: Important
+        visible: (w, db, ctx) => w.Missing
+        content:
+          text: The week was not archived that week.
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Team
+                  enabled: false
+              - - type: Field
+                  property: Note
+                  enabled: false
+      - type: DataGrid
+        pageSize: 15
+        entity: ActionWeekRow
+        dataSource: (w, db, ctx) => db.ActionWeekRowSet.Where(r => r.Week.Id == w.Id)
+        defaultSortColumn: Order
+        columns:
+          - type: Long
+            name: Order
+            label: "#"
+            value: (row, w, db, ctx) => row.Order
+          - type: Text
+            name: Mark
+            label: ✓
+            value: (row, w, db, ctx) => row.Mark
+          - type: Text
+            name: Priority
+            label:
+              text: Priority
+            value: (row, w, db, ctx) => row.Priority
+          - type: Text
+            name: Code
+            label:
+              text: Code
+            value: (row, w, db, ctx) => row.Code
+          - type: Text
+            name: Name
+            label:
+              text: Task
+            value: (row, w, db, ctx) => row.Name
+          - type: Text
+            name: Responsible
+            label:
+              text: Team
+            value: (row, w, db, ctx) => row.Responsible
+          - type: Text
+            name: Term
+            label:
+              text: Due date
+            value: (row, w, db, ctx) => row.Term
+          - type: Text
+            name: NewTerm
+            label:
+              text: New term
+            value: (row, w, db, ctx) => row.NewTerm
+          - type: Long
+            name: Shifts
+            label:
+              text: Shifts
+            value: (row, w, db, ctx) => row.Shifts
+          - type: Text
+            name: Reason
+            label:
+              text: Reason
+            value: (row, w, db, ctx) => row.Reason
+          - type: Text
+            name: Status
+            label:
+              text: State
+            value: (row, w, db, ctx) => row.Status
+          - type: Text
+            name: Kind
+            label:
+              text: Kind
+            value: (row, w, db, ctx) => row.Kind.Name

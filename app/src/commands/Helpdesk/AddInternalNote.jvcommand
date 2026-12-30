@@ -1,0 +1,32 @@
+title:
+  text: Internal note
+resultType: Any
+executeCondition: (model, db, ctx) => model.Project != null && Scope.CanView(db, ctx, model.Project) && (model.Task == null || (model.Task.Case != null && model.Task.Case.Id == model.Project.Id && Scope.CanView(db, ctx, model.Task)))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      return PersonalTasks.Back(model.Back, CustomerComms.InternalNote(db, ctx, model.Project, model.Note, model.Task));
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+    - type: String
+      name: Note
+      stringKind: RichTextHtml
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

@@ -1,0 +1,113 @@
+id: inst_7caaes5s479g99d6hgwnasczt1
+port: 62147
+testUsers:
+  - email: alex@example.com
+    name: Alex Demo
+    password: local-demo
+    claims: [Manager, Owner, Admin]
+    roles: [Manager]
+  - email: sam@example.com
+    name: Sam Demo
+    password: local-demo
+    claims: []
+features:
+  - feature: OutgoingEmailOverride
+    enabled: true
+    configuration:
+      - configurationItem: Email
+        value: sink@localhost
+code: |-
+  (db) =>
+  {
+      void Check(ImportReport result, string title, Tenant tenant)
+      {
+          if (!result.Ok) throw new BusinessException(result.Message(title, SettingsImport.Label(tenant)));
+      }
+      var settings = """
+          _kind: makej-settings
+          tenants:
+            - code: STUDIO
+              name: Example Studio
+              defaultLanguage: en
+              defaultCurrency: EUR
+              active: true
+              numberSeries:
+                - docType: PROJECT
+                  prefix: ST
+                  pattern: '{prefix}{yy}-{seq:4}'
+                  counter: 1
+                  yearReset: true
+              members:
+                - { user: alex@example.com, role: OWNER, active: true }
+                - { user: sam@example.com, role: MEMBER, active: true }
+          people:
+            - name: Alex Demo
+              shortName: Alex
+              accountEmail: alex@example.com
+              status: ACTIVE
+              employeeType: EMPLOYEE
+              weeklyHours: 40
+              currentTenant: STUDIO
+              notifications: false
+              invoicingApp: NONE
+            - name: Sam Demo
+              shortName: Sam
+              accountEmail: sam@example.com
+              status: ACTIVE
+              employeeType: EMPLOYEE
+              weeklyHours: 40
+              currentTenant: STUDIO
+              notifications: false
+              invoicingApp: NONE
+          plan:
+            modules: { time: false, helpdesk: false, billing: false, reports: false, plan: true, meetings: true }
+            defaultWeeklyHours: 40
+            overloadPercent: 100
+          """;
+      Check(SettingsImport.Run(db, null!, settings, new SettingsImport.Options { FileName = "studio.yaml" }), "Settings", null);
+      var studio = db.TenantSet.First(t => t.Code == "STUDIO");
+      db.SaveChanges();
+
+      var project = """
+          _kind: makej-data
+          _tenant: STUDIO
+          companies:
+            - name: Example Lodge
+              country: US
+          applications:
+            - name: Booking website
+              company: Example Lodge
+              owner: Alex Demo
+              team: [Alex Demo, Sam Demo]
+              appStatus: ACTIVE
+              slaLevel: NONE
+          projects:
+            - number: ST-01
+              name: Launch the booking page
+              company: Example Lodge
+              application: Booking website
+              owner: Alex Demo
+              team: [Alex Demo, Sam Demo]
+              projectStatus: OPEN
+              type: FEATURE
+              projectBillingType: NONBILLABLE
+              slaLevel: NONE
+              kind: CHANGE
+              backlogBand: LATER
+          """;
+      Check(DataImport.Run(db, studio, project, new DataImport.Options { FileName = "website.yaml" }), "Project", studio);
+      db.SaveChanges();
+
+      var plan = """
+          _kind: makej-pm
+          projects:
+            - number: ST-01
+              tasks:
+                - { key: PHOTO, name: Review room photos, owner: Alex Demo, status: OPEN, due: FIRST_DATE }
+                - { key: MOBILE, name: Test booking on mobile, owner: Sam Demo, status: OPEN, due: SECOND_DATE }
+          """;
+      plan = plan.Replace("FIRST_DATE", DateTime.Today.ToString("yyyy-MM-dd"))
+                 .Replace("SECOND_DATE", DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"));
+      Check(PlanImport.Run(db, studio, plan, new PlanImport.Options { FileName = "tasks.yaml" }), "Tasks", studio);
+      db.SaveChanges();
+  }

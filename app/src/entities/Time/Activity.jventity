@@ -1,0 +1,220 @@
+id: 48d71782-4c51-4d48-a523-d538dc42b87b
+displayName:
+  text: Activity
+displayNamePlural:
+  text: Activities
+display: (item) => item.Name
+icon: AlarmClock
+createCondition: (item, db, ctx) => MonthClose.MayCreate(db, item)
+updateCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && MonthClose.MayChange(db, item)
+deleteCondition: (item, db, ctx) => Scope.CanView(db, ctx, item) && Access.CanWrite(db, ctx) && MonthClose.MayChange(db, item) && (ActivityRules.CanDelete(db, ctx, item) || TenancyUi.IsDeveloperAdmin(ctx))
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: d562a07c-8a50-49f6-a8b8-d3e07311b88e
+    name: Name
+    stringKind: Plain
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: 27c7844e-72a8-47e4-92c4-b5f59bd798a4
+    name: Hours
+    defaultLabel:
+      text: Hours
+  - type: DateTime
+    id: 218a037c-55f8-4b35-ab7b-eb3fede5414d
+    name: DateStart
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Date Start
+    default: (activity, db, ctx) => DateTime.Now
+  - type: DateTime
+    id: ea0b6c24-6826-47f9-b667-b15d44c24c1c
+    name: DateStop
+    dateTimeKind: DateAndTime
+    defaultLabel:
+      text: Date Stop
+    default: (activity, db, ctx) => DateTime.Now.AddMinutes(15)
+  - type: Bool
+    id: 371e86cf-eeb3-4222-b080-c2d8d6dbcd64
+    name: EmployeeInvoiced
+    defaultLabel:
+      text: Employee Invoiced
+  - type: Bool
+    id: 3cddd3a9-b9b1-418f-b329-8f92463afe2d
+    name: Overtime
+    defaultLabel:
+      text: Overtime
+  - type: Long
+    id: 5bbbb916-fbd6-4dc8-bcaf-81da11fd42e3
+    name: Week
+    defaultLabel:
+      text: Week
+  - type: Decimal
+    id: 476d1dc0-567c-4fc3-a300-e7a38690a006
+    name: CostRate
+    defaultLabel:
+      text: Cost rate
+  - id: f07d1951-c912-4368-a52a-4494a741dc01
+    type: String
+    name: CorrectionReason
+    stringKind: Plain
+    defaultLabel:
+      text: Reason of the correction
+references:
+  - type: Codebook
+    id: 0620fa66-c96b-4736-a07b-5ce97143064c
+    name: ActivityStatus
+    codebook: ActivityStatus
+    defaultCodebookEntry: START
+    defaultLabel:
+      text: Activity Status
+  - type: Direct
+    id: c071d0be-ebc0-4b4d-bff0-73ed3c9906b3
+    name: Case
+    entity: Case
+    defaultLabel:
+      text: Project
+  - type: Direct
+    id: 079f48db-2952-4556-965b-43395c9e4dc5
+    name: Employee
+    entity: Employee
+    defaultLabel:
+      text: Employee
+  - type: Direct
+    id: 8e3192ec-d855-4fe7-9901-392dff043872
+    name: Company
+    entity: Company
+    defaultLabel:
+      text: Company
+  - type: DirectNullable
+    id: c038d894-3991-4d22-92ec-b4822538420a
+    name: Product
+    entity: Product
+    defaultLabel:
+      text: Product
+  - type: DirectNullable
+    id: 9f807f22-d34e-4139-8657-ba541c6d02b1
+    name: EmployeeInvoice
+    entity: Invoice
+    defaultLabel:
+      text: Employee Invoice
+  - type: DirectNullable
+    id: f462f64b-6b8b-4078-a3de-df780ca601a5
+    name: EmployeeInvoiceItem
+    entity: InvoiceItem
+    defaultLabel:
+      text: Employee Invoice Item
+  - type: Codebook
+    id: b0fe83de-d3ec-43e0-b782-94589ad980e3
+    name: ProjectStatus
+    codebook: CaseStatus
+    defaultCodebookEntry: NEW
+    defaultLabel:
+      text: Project status
+  - type: Direct
+    id: 22af3fb2-4d16-40cd-8e01-3620ac0df3b9
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - type: Codebook
+    id: 2e82cd73-a2a2-438c-a8a7-c3af783bfb52
+    name: CostCurrency
+    codebook: Currency
+    defaultCodebookEntry: CZK
+    defaultLabel:
+      text: Cost currency
+  - id: bf4651a3-cc73-470a-943b-ae74979de894
+    type: DirectNullable
+    name: WorkItem
+    entity: WorkItem
+    defaultLabel:
+      text: Task
+  - id: b1a553bf-7595-4bb6-ad15-722521ee8933
+    type: DirectNullable
+    name: CorrectionOf
+    entity: Activity
+    defaultLabel:
+      text: Corrects the time log
+  - id: fd9d50f5-062d-459f-b422-db0af96b115a
+    type: EntityComposition
+    name: DescriptionProposals
+    entity: TimeLogProposal
+    complementary: Activity
+    defaultLabel:
+      text: Proposed descriptions
+workflow:
+  stateReference: ActivityStatus
+  states:
+    - state: STOP
+    - state: START
+    - state: CLOSE
+  transitions:
+    - originalState: START
+      destinationState: STOP
+      style: Primary
+      visible: false
+      onTransition: |-
+        (activity, db, ctx) =>
+        {
+
+            if (!ActivityStop.KeepsEnd(db, activity)) activity.DateStop = DateTime.Now;
+            activity.Hours = MonthClose.HoursBetween(activity.DateStart, activity.DateStop);
+        }
+    - originalState: STOP
+      destinationState: CLOSE
+      style: Normal
+      visible: (activity, database, ctx) => ActivityTransitions.CanClose(database, ctx, activity)
+      conditions:
+        - message:
+            text: A time log is closed only by the invoicing, not by a button
+          severity: Error
+          when: (activity, db, ctx) => ActivityTransitions.CanClose(db, ctx, activity)
+          applicable: (activity, db, ctx) => StateChange.ByPerson(activity, ctx)
+    - originalState: CLOSE
+      style: Normal
+      destinationState: STOP
+      onTransition: (activity, db, ctx) => { activity.EmployeeInvoiceItem = null; activity.EmployeeInvoice = null; }
+      conditions:
+        - message:
+            text: Active project
+          severity: Warning
+          when: (activity, db, ctx) => activity.Case.Status == CaseStatus.OPEN
+        - message:
+            text: No Issued Invoice
+          severity: Error
+          when: (activity, db, ctx) => !db.InvoiceSet.Any(x => activity.EmployeeInvoice == x && (x.InvoiceStatus == InvoiceStatus.ISSUED || x.InvoiceStatus == InvoiceStatus.OVERDUE || x.InvoiceStatus == InvoiceStatus.PAID))
+        - message:
+            text: Only a manager reopens a closed time log
+          severity: Error
+          when: (activity, db, ctx) => ActivityTransitions.CanReopen(db, ctx)
+          applicable: (activity, db, ctx) => StateChange.ByPerson(activity, ctx)
+      visible: (activity, database, context) => ActivityTransitions.CanReopen(database, context)
+businessEvents:
+  - command: RecalculateHours
+    triggers:
+      - type: EntityPropertyUpdated
+        property: Hours
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnActivityLogged
+    triggers:
+      - type: EntityCreated
+    parameters:
+      Entity: (changes, db, ctx) => changes.Entity
+  - command: OnActivityDeleted
+    triggers:
+      - type: EntityDeleted
+    executionMode: Queued
+    parameters:
+      Project: (changes, db, ctx) => changes.Entity.Case
+indexes:
+  - members:
+      - Tenant
+      - Employee
+      - DateStart
+  - members:
+      - Tenant
+      - DateStart

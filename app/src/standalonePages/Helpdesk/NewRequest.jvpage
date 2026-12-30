@@ -1,0 +1,58 @@
+command: NewRequest
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => Requests.CanCreate(db, ctx)
+elements:
+  - type: PageHeader
+    title:
+      text: New request
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Create
+        icon: Create
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Company
+          options: (model, db, ctx) => Requests.CustomersToChoose(db, ctx)
+          optionLabel: (item) => item.Name
+          validators:
+            - message:
+                text: Choose the customer.
+              severity: Error
+              when: (model, db, ctx) => model.Company != null
+      - - type: Field
+          property: Application
+          options: (model, db, ctx) => Requests.ApplicationsToChoose(db, ctx, model.Company)
+          value: (model, db, ctx) => Requests.OnlyApplication(db, ctx, model.Company)
+          optionLabel: (item) => item.Name
+          validators:
+            - message:
+                text: The application is not the customer's.
+              severity: Error
+              when: (model, db, ctx) => model.Application == null || (model.Company != null && model.Application.Company != null && model.Application.Company.Id == model.Company.Id)
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Contact
+          options: (model, db, ctx) => Requests.ContactsToChoose(db, ctx, model.Company)
+          value: (model, db, ctx) => Requests.OnlyContact(db, ctx, model.Company)
+          optionLabel: (item) => item.Name
+          validators:
+            - message:
+                text: The contact is not the customer's.
+              severity: Error
+              when: (model, db, ctx) => model.Contact == null || (model.Company != null && model.Contact.Company != null && model.Contact.Company.Id == model.Company.Id)
+      - - type: Field
+          property: Priority
+  - type: Field
+    property: Subject
+    validators:
+      - message:
+          text: Write the subject.
+        severity: Error
+        when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Subject)
+  - type: Field
+    property: Text

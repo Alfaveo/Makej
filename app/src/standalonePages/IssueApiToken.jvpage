@@ -1,0 +1,23 @@
+command: IssueApiToken
+elements:
+  - type: PageHeader
+    title:
+      text: Issue API token
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Issue
+        icon: Lock
+  - type: Field
+    property: Tenant
+    options: (model, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Name
+      - - type: Field
+          property: TokenType
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

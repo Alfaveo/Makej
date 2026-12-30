@@ -1,0 +1,57 @@
+id: 5b679f7c-cdc5-4af2-8a4b-4bbed7b70f6d
+displayName:
+  text: SLA target
+displayNamePlural:
+  text: SLA targets
+display: (item) => item.Name
+createCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+updateCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+deleteCondition: (item, db, ctx) => Access.IsManager(db, ctx)
+inherits:
+  - TimeStamp
+attributes:
+  - type: String
+    id: 8dbfa957-3ba3-45b4-a20d-5efa667e6ce4
+    name: Name
+    defaultLabel:
+      text: Name
+  - type: Decimal
+    id: 45a2c859-e86f-48a3-b022-f61e299fcc80
+    name: ResponseHours
+    defaultLabel:
+      text: Response hours
+  - type: Decimal
+    id: 38f6c6cf-506d-44ed-93d8-1a1b840cb7ce
+    name: ResolutionHours
+    defaultLabel:
+      text: Resolution hours
+  - type: Decimal
+    id: f9c136e4-2d92-4873-8171-2e96e3e44e85
+    name: AtRiskHours
+    defaultLabel:
+      text: At-risk hours
+  - type: Bool
+    id: 6e8691bc-08db-4652-bdcc-6ca2c05420e7
+    name: BusinessHours
+    defaultLabel:
+      text: Business hours
+  - type: String
+    id: 7f3677d2-ef43-47ef-9375-fbe30b3a204a
+    name: Note
+    defaultLabel:
+      text: Note
+    stringKind: Plain
+references:
+  - type: Codebook
+    id: 4190bff8-f027-4566-9f72-9f2d1f059d1d
+    name: Level
+    codebook: SlaLevel
+    defaultCodebookEntry: STANDARD
+    defaultLabel:
+      text: SLA level
+  - type: Direct
+    id: 038813f0-44a9-42b8-8d34-e44989ff17f3
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant

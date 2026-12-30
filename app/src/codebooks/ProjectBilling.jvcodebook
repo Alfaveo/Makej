@@ -1,0 +1,31 @@
+id: de1aacde-ac16-4096-9569-829237a3f32a
+displayName: Billing
+displayNamePlural: Billing
+display: (item) => item.Name
+attributes:
+  - id: fb162fff-5767-4bc9-be38-1ee97c7c381d
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 9bc133e8-892d-4ef2-9524-7fa05642269e
+    code: INTERNAL_COST
+    Name:
+      text: Internal cost
+  - id: 97f13b0b-6990-4eb0-a182-e658c4dd12be
+    code: SLA
+    Name:
+      text: SLA
+  - id: f5a23b13-35d5-49ac-9977-7e7a2e704339
+    code: FLAT_RATE
+    Name:
+      text: Flat rate
+  - id: c94b2416-82fe-4310-90ee-002a25281982
+    code: ERP_ORDER
+    Name:
+      text: From ERP order
+  - id: 5f968447-122f-4d1c-8a24-9a91c3d87b3c
+    code: ESTIMATE
+    Name:
+      text: By estimate

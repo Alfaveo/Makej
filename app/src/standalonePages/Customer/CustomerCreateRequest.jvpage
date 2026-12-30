@@ -1,0 +1,27 @@
+command: CustomerCreateRequest
+elements:
+  - type: PageHeader
+    title:
+      text: New request
+    subtitle: (model, db, ctx) => CustomerAccess.Subtitle(db, ctx)
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Send
+        icon: PaperPlane
+  - type: Field
+    property: Subject
+  - type: Field
+    property: Text
+  - type: ColumnLayout
+    columns:
+      - - type: Field
+          property: Application
+          options: (model, db, ctx) => CustomerAccess.Applications(db, ctx, db.ProductSet)
+          optionLabel: (item) => item.Name
+      - - type: Field
+          property: Priority
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => CustomerAccess.Is(db, ctx)

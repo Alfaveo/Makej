@@ -1,0 +1,23 @@
+id: 5884d7f5-eb15-478f-ae0a-acc44d64111f
+displayName: Document kind
+displayNamePlural: Document kinds
+display: (item) => item.Name
+attributes:
+  - id: 0e00fb91-45e0-48cc-b8d0-cedfbfe1fb4c
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: b5878d5b-0d95-448c-9904-0620f6ecb43d
+    code: TASK_REPORT
+    Name:
+      text: Current tasks report
+  - id: a34927af-4157-42bc-91c8-c4188ef1f2f4
+    code: STATUS
+    Name:
+      text: Weekly status
+  - id: 4f5aa9de-4226-41f5-bc6d-18d57a80dcf3
+    code: SUMMARY_EN
+    Name:
+      text: Management summary (EN)

@@ -1,0 +1,34 @@
+title:
+  text: Accept all
+resultType: Any
+executeCondition: "(model, db, ctx) => (model.PlanUpdate == null && model.Meeting != null ? MeetingCases.CanDecideAny(db, ctx, model.Meeting) : ProposalWindow.CanDecideIn(db, ctx, model.PlanUpdate != null ? model.PlanUpdate.Case : model.Case)) && (model.PlanUpdate != null ? Scope.CanView(db, ctx, model.PlanUpdate) : model.Meeting != null ? Scope.CanView(db, ctx, model.Meeting) : model.Case != null && Scope.CanView(db, ctx, model.Case))"
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var list = model.PlanUpdate != null
+          ? PlanUpdates.Of(db, model.PlanUpdate)
+          : model.Meeting != null
+          ? MeetingCases.Proposals(db, ctx, model.Meeting).ToList()
+          : db.ProposalSet.Where(p => p.Case.Id == model.Case.Id).ToList();
+      MorningOverview.Forget(ctx);
+      var done = Proposals.AcceptAll(db, ctx, list);
+      return new CommandResult(true, done != "" ? done : "No proposal waits for a decision.");
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting
+    - type: DirectNullable
+      name: PlanUpdate
+      defaultLabel:
+        text: Plan update from a document
+      entity: PlanUpdate

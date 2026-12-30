@@ -1,0 +1,27 @@
+title:
+  text: Write a message
+resultType: Any
+executeCondition: "(model, db, ctx) => model.Task != null ? CustomerAccess.CanView(db, ctx, model.Task) : CustomerAccess.CanView(db, ctx, model.Project)"
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.Write(db, ctx, model.Project, model.Task, model.Text));
+  }
+model:
+  attributes:
+    - type: String
+      name: Text
+      stringKind: Multiline
+      defaultLabel:
+        text: Message
+  references:
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

@@ -1,0 +1,21 @@
+title:
+  text: Turn the access off
+resultType: Any
+executeCondition: (model, db, ctx) => CustomerAccess.CanRevoke(db, ctx, model.Contact)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.Revoke(db, ctx, model.Contact, model.DeactivateAccount));
+  }
+model:
+  attributes:
+    - type: Bool
+      name: DeactivateAccount
+      defaultLabel:
+        text: Deactivate the account too
+  references:
+    - type: Direct
+      name: Contact
+      defaultLabel:
+        text: Contact
+      entity: Contact

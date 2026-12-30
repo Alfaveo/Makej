@@ -1,0 +1,31 @@
+title:
+  text: New tag
+resultType: Any
+executeCondition: (model, db, ctx) => PersonalTasks.Me(db, ctx) != null && !Access.IsExternal(db, ctx) && Access.CanWrite(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      var t = PersonalTasks.CreateTag(db, ctx, model.Name, model.Color);
+
+      if (model.Stay) return new CommandResult(true, "Tag created: " + t.Name);
+
+      return new RedirectResult(App.Urls.Pages.My_Details.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: Stay
+      defaultLabel:
+        text: Stay
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Name
+  references:
+    - type: Codebook
+      name: Color
+      codebook: TagColor
+      defaultCodebookEntry: BLUE
+      defaultLabel:
+        text: Colour

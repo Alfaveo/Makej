@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Company Created API
+    endpointName: company-created-api
+    command: CompanyCreatedAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

@@ -1,0 +1,9 @@
+commandApis:
+  - type: CommandPOST
+    name: Save kb API
+    endpointName: save-kb-api
+    command: SaveKbAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token

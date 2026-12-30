@@ -1,0 +1,25 @@
+command: CancelStaleProject
+elements:
+  - type: PageHeader
+    title:
+      text: Cancel the project
+    endActions:
+      - type: Button
+        action: Submit
+        style: Danger
+        label:
+          text: Cancel the project
+  - type: Stack
+    elements:
+      - type: Text
+        content: '(model, db, ctx) => model.Entity != null && model.Entity.Case != null ? WorkItemInbox.ProjectLabel(model.Entity.Case) : ""'
+        style: Heading3
+      - type: Field
+        property: Reason
+        validators:
+          - message:
+              text: Say why the project is cancelled.
+            severity: Error
+            when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => model.Entity == null || WorkItemInbox.CanAct(db, ctx, model.Entity)

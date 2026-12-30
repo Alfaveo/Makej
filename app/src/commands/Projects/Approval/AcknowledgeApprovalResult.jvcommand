@@ -1,0 +1,22 @@
+title:
+  text: Got it
+resultType: Any
+executeCondition: "(model, db, ctx) => (model.Answer != null ? Scope.CanView(db, ctx, model.Answer) : Scope.CanView(db, ctx, model.Project)) && ApprovalResults.CanTake(db, ctx, model.Project, model.Answer)"
+code: |-
+  (model, db, ctx) =>
+  {
+      ApprovalResults.Take(db, ctx, model.Project, model.Answer);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: DirectNullable
+      name: Project
+      defaultLabel:
+        text: Project
+      entity: Case
+    - type: DirectNullable
+      name: Answer
+      defaultLabel:
+        text: Product approval
+      entity: ProductApproval

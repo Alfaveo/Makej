@@ -1,0 +1,16 @@
+command: ConvertProcesses
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Processes - set up and assign
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Run
+        icon: Sitemap
+  - type: Field
+    property: DryRun
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

@@ -1,0 +1,16 @@
+title:
+  text: Generate business summary
+code: |-
+  (model, db, ctx) =>
+  {
+
+      if (!Scope.CanView(db, ctx, model.Entity)) throw new BusinessException("Not your project.");
+      BusinessSummary.Generate(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Case

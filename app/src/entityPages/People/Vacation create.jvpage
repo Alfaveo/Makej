@@ -1,0 +1,22 @@
+entity: Vacation
+entityPage: Create
+address: vacation-create
+elements:
+  - type: PageHeader
+    title:
+      text: New vacation
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Vacation detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: Vacation
+        sharedView: Vacation view
+      - type: PageView
+        entity: Vacation
+        sharedView: Vacation view1
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

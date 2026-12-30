@@ -1,0 +1,48 @@
+id: c0b99c41-a61e-4ecc-b76a-f99665b768b8
+displayName:
+  text: Project source
+displayNamePlural:
+  text: Project sources
+display: (item) => item.Name
+icon: InboxIn
+inherits:
+  - TimeStamp
+createCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage)
+updateCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)
+deleteCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item) && ProjectSettings.MayDelete(db, item)
+attributes:
+  - id: 60515ebd-0626-4eda-81b1-7e60bc3671ba
+    type: String
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: 24dd1838-1ec3-485f-afb5-dc6e16b661a1
+    type: String
+    name: Code
+    defaultLabel:
+      text: Code
+  - id: 489fb063-de5f-43cd-b801-beb3f14aa314
+    type: Bool
+    name: Active
+    default: true
+    defaultLabel:
+      text: Active
+  - id: e4314dc6-3865-4418-83f0-c994c4f2402a
+    type: Long
+    name: Order
+    defaultLabel:
+      text: Order
+references:
+  - id: 4a48c0ef-952f-486d-89f8-ca8fdb9735be
+    type: DirectNullable
+    name: DefaultProcess
+    options: (e, db, ctx) => ProjectSettings.Processes(db, ctx, null, e.DefaultProcess)
+    entity: CaseProcess
+    defaultLabel:
+      text: Process
+  - id: 91cee506-355f-4590-bb08-d8d946168bf9
+    type: Direct
+    name: Tenant
+    entity: Tenant
+    defaultLabel:
+      text: Company

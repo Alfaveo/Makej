@@ -1,0 +1,17 @@
+title:
+  text: Expert - check all projects
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || Access.Can(ctx, db, Permission.PortfolioView)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = TenantContext.IsTechnical(ctx) ? ProjectWatch.RunAll(db, DateTime.Now) : ProjectWatch.RunAll(db, DateTime.Now, TenantContext.RequireCurrent(db, ctx));
+      App.Log.Info("[Expert] " + text);
+      return new CommandResult(true, text);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Daily
+    scheduledTimes:
+      - 07:00

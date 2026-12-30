@@ -1,0 +1,16 @@
+command: AddInternalNote
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => MyDayFocus.Full(db, ctx) ? "Shared note" : "Internal note"'
+    subtitle: '(model, db, ctx) => (FormsUi.Seen(db, ctx, model.Project) == null ? "" : FormsUi.Seen(db, ctx, model.Project).Name) + (model.Task == null ? "" : " · " + ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim())'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Note
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => (model.Project == null || Scope.CanView(db, ctx, model.Project)) && (model.Task == null || Scope.CanView(db, ctx, model.Task))

@@ -1,0 +1,244 @@
+address: action-list
+wide: true
+accessCondition: (model, db, ctx) => Access.CanWrite(db, ctx) || Access.SeesAll(db, ctx)
+model:
+  attributes:
+    - type: DateTime
+      name: Day
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Week
+  references:
+    - type: DirectNullable
+      name: Case
+      entity: Case
+      options: (model, db, ctx) => Portfolio.Cases(db, ctx)
+      defaultLabel:
+        text: Project
+elements:
+  - type: PageHeader
+    title:
+      text: Action list
+    subtitle: '(model, db, ctx) => string.Format(App.Translations.UiTodayIs, Lang.WeekYear(model.Day ?? DateTime.Today)) + (model.Case == null ? "" : " – " + model.Case.Name)'
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Task list
+        label:
+          text: All tasks
+        icon: TasksAlt
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: ArchiveWeek
+        openTarget: Modal
+        label:
+          text: Archive the week
+        icon: InboxOut
+        visible: (model, db, ctx) => model.Case != null && Access.Can(ctx, db, Permission.PlanWrite)
+        parameters:
+          Case: (model, db, ctx) => model.Case
+          Day: (model, db, ctx) => model.Day
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Case
+          - - type: Field
+              property: Day
+      - type: Text
+        style: Important
+        margin:
+          top: Md
+          bottom: Md
+        content: (model, db, ctx) => ActionList.TodayLabel(model.Day ?? DateTime.Today)
+      - type: DataGrid
+        entity: WorkItem
+        clientEvaluation: true
+        pageSize: 100
+        dataSource: (model, db, ctx) => (ActionList.Rows(db, ctx, model.Case, model.Day ?? DateTime.Today)).ToList().AsQueryable()
+        defaultSortColumn: Task
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 2
+          visibleLastColumns: 1
+        columns:
+          - type: Entity
+            name: Task
+            label:
+              text: Task
+            value: (row, model, db, ctx) => row
+            display: (row, model, db, ctx) => ((row.Code ?? "") + " " + (row.Name ?? "")).Trim()
+            customSort: (row, model, db, ctx) => ActionList.CodeSort(row)
+            detailPage: Work item detail
+          - type: Text
+            name: Mark
+            label: ✓
+            value: (row, model, db, ctx) => ActionList.Mark(row, model.Day ?? DateTime.Today)
+          - type: Text
+            name: Priority
+            label:
+              text: Priority
+            value: (row, model, db, ctx) => WorkItems.PriorityLabel(db, row.Tenant, row.Priority)
+            customSort: (row, model, db, ctx) => row.Priority.Rank
+          - type: Text
+            name: Project
+            label:
+              text: Project
+            value: '(row, model, db, ctx) => row.Case == null ? "" : row.Case.Name'
+          - type: Text
+            name: Responsible
+            label:
+              text: Team
+            value: (row, model, db, ctx) => WorkItems.Responsible(row)
+            sortable: false
+          - type: HtmlText
+            name: Term
+            label:
+              text: Due date
+            value: (row, model, db, ctx) => ActionList.TermHtml(row)
+            customSort: (row, model, db, ctx) => row.OriginalDueDate ?? row.DueDate
+          - type: Text
+            name: NewTerm
+            label:
+              text: New term
+            value: (row, model, db, ctx) => ActionList.NewTerm(row)
+            customSort: (row, model, db, ctx) => row.DueDate
+          - type: Long
+            name: Shifts
+            label:
+              text: Shifts
+            value: (row, model, db, ctx) => (long)ActionList.ShiftCount(row)
+          - type: Text
+            name: Reason
+            label:
+              text: Reason of the last shift
+            value: (row, model, db, ctx) => ActionList.LastReason(row)
+          - type: Text
+            name: Status
+            label:
+              text: Status
+            value: (row, model, db, ctx) => ActionList.StatusText(row)
+          - type: HtmlText
+            name: W0
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 0)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 0)
+            sortable: false
+          - type: HtmlText
+            name: W1
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 1)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 1)
+            sortable: false
+          - type: HtmlText
+            name: W2
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 2)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 2)
+            sortable: false
+          - type: HtmlText
+            name: W3
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 3)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 3)
+            sortable: false
+          - type: HtmlText
+            name: W4
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 4)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 4)
+            sortable: false
+          - type: HtmlText
+            name: W5
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 5)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 5)
+            sortable: false
+          - type: HtmlText
+            name: W6
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 6)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 6)
+            sortable: false
+          - type: HtmlText
+            name: W7
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 7)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 7)
+            sortable: false
+          - type: HtmlText
+            name: W8
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 8)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 8)
+            sortable: false
+          - type: HtmlText
+            name: W9
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 9)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 9)
+            sortable: false
+          - type: HtmlText
+            name: W10
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 10)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 10)
+            sortable: false
+          - type: HtmlText
+            name: W11
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 11)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 11)
+            sortable: false
+          - type: HtmlText
+            name: W12
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 12)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 12)
+            sortable: false
+          - type: HtmlText
+            name: W13
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 13)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 13)
+            sortable: false
+          - type: HtmlText
+            name: W14
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 14)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 14)
+            sortable: false
+          - type: HtmlText
+            name: W15
+            label: (model, db, ctx) => ActionList.WeekHeader(model.Day ?? DateTime.Today, 15)
+            value: (row, model, db, ctx) => ActionList.WeekCell(row, model.Day ?? DateTime.Today, 15)
+            sortable: false
+          - type: Action
+            name: Actions
+            actions:
+              - actionType: OpenPage
+                page: ShiftWorkItem
+                openTarget: Modal
+                label:
+                  text: Shift by weeks
+                icon: CalendarAlt
+                visible: (row, model, db, ctx) => WorkItems.IsOpen(row)
+                parameters:
+                  Task: (row, model, db, ctx) => row
+                  Weeks: 1
+              - actionType: OpenPage
+                page: SetWorkItemState
+                openTarget: Modal
+                label:
+                  text: State
+                icon: Random
+                parameters:
+                  Task: (row, model, db, ctx) => row
+        highlights:
+          - name:
+              text: Shifted 3 times or more
+            shading: Warning
+            columns:
+              - Term
+            when: (row, model, db, ctx) => ActionList.ShiftCount(row) >= 3
+          - name:
+              text: Done or canceled this week
+            italic: true
+            when: (row, model, db, ctx) => !WorkItems.IsOpen(row)
+      - type: Text
+        style: Heading3
+        content:
+          text: Team and absences in the week
+        visible: (model, db, ctx) => model.Case != null
+      - type: Text
+        content: (model, db, ctx) => ActionList.TeamAbsence(db, model.Case, model.Day ?? DateTime.Today)
+        visible: (model, db, ctx) => model.Case != null

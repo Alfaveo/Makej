@@ -1,0 +1,15 @@
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && PersonalTasks.CanMark(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+      PersonalTasks.Watch(db, ctx, model.Task);
+      return new CommandResult(true, "Watching: " + ((model.Task.Code ?? "") + " " + (model.Task.Name ?? "")).Trim());
+  }
+model:
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem

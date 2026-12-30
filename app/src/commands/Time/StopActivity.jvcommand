@@ -1,0 +1,23 @@
+title:
+  text: Stop Activity
+executeCondition: (model, db, ctx) => model.Entity != null && Access.CanWrite(db, ctx) && Scope.CanView(db, ctx, model.Entity) && ((model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User) || Access.IsManager(db, ctx))
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      activity.ActivityStatus = ActivityStatus.STOP;
+      activity.Week = Utils.GetWeekNumber(activity.DateStart);
+
+      DeveloperRate.Stamp(db, activity);
+
+      if (activity.Case != null) WorkItemInbox.RecomputeHours(db, activity.Case, activity.Hours);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

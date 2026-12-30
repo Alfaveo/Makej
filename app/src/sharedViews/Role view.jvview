@@ -1,0 +1,20 @@
+entity: Role
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+          - - type: Field
+              property: Code
+      - type: Field
+        property: Permissions
+      - type: Field
+        property: Tenant
+        visible: (item, db, ctx) => SettingsUi.ShowsTenantField(db, ctx, item.Tenant)
+        options: (item, db, ctx) => Scope.ManagedTenants(db, ctx, db.TenantSet)

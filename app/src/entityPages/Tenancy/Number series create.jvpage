@@ -1,0 +1,19 @@
+entity: NumberSeries
+entityPage: Create
+address: number-series-create
+elements:
+  - type: PageHeader
+    title:
+      text: New number series
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        page: Number series detail
+  - type: PageContent
+    elements:
+      - type: PageView
+        entity: NumberSeries
+        sharedView: Number series view
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

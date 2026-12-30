@@ -1,0 +1,30 @@
+id: cbd364b3-ae1a-4f1f-afe3-061ef3dc80e7
+displayName:
+  text: Tax item
+displayNamePlural:
+  text: Tax items
+display: (item) => item.Name
+inherits:
+  - VAT
+attributes:
+  - type: String
+    id: d362c8ce-509b-42b8-9a6c-ac6d07a1376a
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+    default: (taxItem, db, ctx) => "Detail"
+references:
+  - type: Codebook
+    id: 5fd35954-5018-40e0-b8a5-34e82c057341
+    name: TaxType
+    codebook: TaxType
+    defaultCodebookEntry: CZ_VAT_STANDARD
+    defaultLabel:
+      text: Tax type
+  - type: Direct
+    id: 68061f84-66f5-4f6f-8e06-354d5bcf0904
+    name: Invoice
+    defaultLabel:
+      text: Invoice
+    entity: Invoice

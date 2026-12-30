@@ -1,0 +1,21 @@
+title:
+  text: Stop
+resultType: Any
+executeCondition: (model, db, ctx) => model.Entity != null && Access.CanWrite(db, ctx) && model.Entity.Employee != null && model.Entity.Employee.Account == ctx.User && Scope.CanView(db, ctx, model.Entity)
+code: |-
+  (model, db, ctx) =>
+  {
+      var activity = model.Entity;
+      activity.ActivityStatus = ActivityStatus.STOP;
+      activity.Week = Utils.GetWeekNumber(activity.DateStart);
+      DeveloperRate.Stamp(db, activity);
+      if (activity.Case != null) WorkItemInbox.RecomputeHours(db, activity.Case, activity.Hours);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

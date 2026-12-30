@@ -1,0 +1,11 @@
+commandApis:
+  - type: CommandPOST
+    name: Sale Created API
+    endpointName: sale-created-api
+    command: ApplicationCreatedAPI
+    authentication: Custom
+    allowedUsers:
+      - Api
+    customAuthentication: Tenant token
+    modelMapping: MapBodyText
+    modelMappingAttribute: Data

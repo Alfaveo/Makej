@@ -1,0 +1,17 @@
+title:
+  text: On milestone created
+code: |-
+  (model, db, ctx) =>
+  {
+      var m = model.Entity;
+      if (m == null || m.Case == null) return;
+      if (!TenantContext.IsTechnical(ctx) && !Scope.CanView(db, ctx, m.Case)) return;
+      ProjectsUi.OrderNewMilestone(db, m);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Milestone
+      entity: Milestone

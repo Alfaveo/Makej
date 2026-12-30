@@ -1,0 +1,25 @@
+title:
+  text: Mark as reviewed
+resultType: Any
+executeCondition: (model, db, ctx) => model.Meeting != null && Scope.CanView(db, ctx, model.Meeting) && AssistantMemory.CanMarkReviewed(db, ctx, model.Meeting)
+code: |-
+  (model, db, ctx) =>
+  {
+      var msg = AssistantMemory.MarkReviewed(db, ctx, model.Meeting);
+      db.SaveChanges();
+
+      if (model.BackToMyDay) return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+      return new CommandResult(true, msg);
+  }
+model:
+  attributes:
+    - type: Bool
+      name: BackToMyDay
+      defaultLabel:
+        text: Back to My day afterwards
+  references:
+    - type: Direct
+      name: Meeting
+      defaultLabel:
+        text: Meeting
+      entity: Meeting

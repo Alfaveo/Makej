@@ -1,0 +1,18 @@
+command: AcknowledgeApprovalResult
+modalWindowSize: Small
+accessCondition: (model, db, ctx) => ApprovalResults.CanTake(db, ctx, model.Project, model.Answer)
+elements:
+  - type: PageHeader
+    title:
+      text: Got it?
+    subtitle: '(model, db, ctx) => model.Answer != null && model.Answer.Case != null ? WorkItemInbox.ProjectLabel(model.Answer.Case) : model.Project == null ? "" : WorkItemInbox.ProjectLabel(model.Project)'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Got it
+        icon: CheckCircle
+  - type: Text
+    content:
+      text: The result disappears from your My day; the project keeps it in its history.

@@ -1,0 +1,36 @@
+title:
+  text: Generate invoices (scheduled)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      Access.Require(ctx, db, Permission.InvoiceIssue);
+      var billingDate = DateTime.Today;
+
+      if (!InvoiceUtilsNew.RunsToday(billingDate, TenantContext.IsTechnical(ctx))) return;
+      var only = !TenantContext.IsTechnical(ctx) ? TenantContext.RequireCurrent(db, ctx) : null;
+      var run = InvoiceUtilsNew.GenerateMonth(db, billingDate, only);
+      foreach (var sent in run.Sent)
+          App.Log.Info($"Statement {sent.Invoice.Name} of {sent.Invoice.EmployeeGet?.Name}: {sent.Result.App} - {sent.Result.Message}");
+
+      var newZeroInvoices = db.InvoiceSet
+          .Where(x => x.InvoiceStatus == InvoiceStatus.NEW && x.TotalAmountWithVAT == 0)
+          .ToList();
+      foreach (var invoice in newZeroInvoices) SystemState.Mark(invoice).InvoiceStatus = InvoiceStatus.CANCELED;
+
+      var newInternalInvoices = db.InvoiceSet
+          .Where(x => x.InvoiceStatus == InvoiceStatus.NEW && x.PersonaType == PersonaType.INTERNAL && x.TotalAmountWithVAT > 0)
+          .ToList();
+      foreach (var invoice in newInternalInvoices) SystemState.Mark(invoice).InvoiceStatus = InvoiceStatus.INTERNAL;
+      App.Log.Info($"Monthly run {billingDate:yyyy-MM}: {run.Invoices.Count} statement(s); {newZeroInvoices.Count} zero canceled, {newInternalInvoices.Count} internal.");
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Monthly
+    scheduledTimes:
+      - 23:30
+    scheduledMonthDays:
+      - 28
+      - 29
+      - 30
+      - 31

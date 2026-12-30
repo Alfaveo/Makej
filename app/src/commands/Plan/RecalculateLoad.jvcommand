@@ -1,0 +1,19 @@
+title:
+  text: Recalculate load
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || Access.Can(ctx, db, Permission.CapacityView)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = TenantContext.IsTechnical(ctx)
+          ? Load.RecomputeAll(db, DateTime.Now)
+          : Load.Recompute(db, TenantContext.RequireCurrent(db, ctx), DateTime.Now);
+      App.Log.Info("[Load] " + text);
+      return new CommandResult(true, text);
+  }
+scheduledTasks:
+  - technicalUser: Scheduler
+    scheduleType: Hourly
+    scheduledMinutes:
+      - 20

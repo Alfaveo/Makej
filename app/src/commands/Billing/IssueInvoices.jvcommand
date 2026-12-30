@@ -1,0 +1,26 @@
+title:
+  text: Issue Invoices
+executeCondition: (model, db, ctx) => model.Selection == null || model.Selection.All(i => Scope.CanView(db, ctx, i))
+code: |-
+  (model, db, ctx) =>
+  {
+      Access.Require(ctx, db, Permission.InvoiceIssue);
+
+      var invoiceSet = model.Selection.Query();
+
+      foreach (var invoice in invoiceSet)
+      {
+          if (invoice.InvoiceStatus == InvoiceStatus.NEW)
+          {
+              SystemState.Mark(invoice).InvoiceStatus = InvoiceStatus.ISSUED;
+          }
+
+      }
+  }
+model:
+  references:
+    - type: EntityManyToMany
+      name: Selection
+      defaultLabel:
+        text: Selection
+      entity: Invoice

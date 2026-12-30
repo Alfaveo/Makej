@@ -1,0 +1,24 @@
+title:
+  text: Reject
+resultType: Any
+executeCondition: (model, db, ctx) => ProductApprovals.CanAnswer(db, model.Approval, model.Token)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, ProductApprovals.Reject(db, model.Approval, model.Token, model.Name, model.Reason));
+  }
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+    - type: String
+      name: Name
+      stringKind: Plain
+    - type: String
+      name: Reason
+      stringKind: Plain
+  references:
+    - type: Direct
+      name: Approval
+      entity: ProductApproval

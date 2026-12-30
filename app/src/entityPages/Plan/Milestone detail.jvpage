@@ -1,0 +1,203 @@
+entity: Milestone
+entityPage: Detail
+accessCondition: (m, db, ctx) => Scope.CanView(db, ctx, m.Case)
+address: milestone
+elements:
+  - type: PageHeader
+    title: (m, db, ctx) => m.Name
+    subtitle: (m, db, ctx) => ProjectsUi.MilestoneSubtitle(m)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: PassGate
+        openTarget: Modal
+        label:
+          text: Gate passed
+        icon: CheckCircle
+        visible: (m, db, ctx) => m.ReachedAt == null && m.CancelledAt == null && Access.Can(ctx, db, Permission.GatePass)
+        parameters:
+          Milestone: (m, db, ctx) => m
+      - type: Button
+        action: OpenPage
+        style: Danger
+        page: CancelMilestone
+        openTarget: Modal
+        label:
+          text: Cancel milestone
+        icon: Delete
+        visible: (m, db, ctx) => m.ReachedAt == null && m.CancelledAt == null && Access.Can(ctx, db, Permission.PlanWrite)
+        parameters:
+          Milestone: (m, db, ctx) => m
+      - type: Button
+        action: ExecuteCommand
+        style: Normal
+        command: RestoreMilestone
+        label:
+          text: Restore
+        icon: History
+        visible: (m, db, ctx) => m.CancelledAt != null && Access.Can(ctx, db, Permission.PlanWrite)
+        completion: Stay
+        confirmationQuestion:
+          text: Restore the milestone? Its former tasks stay where they were moved.
+        parameters:
+          Milestone: (m, db, ctx) => m
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Text
+        content:
+          text: The milestone is cancelled
+        style: Important
+        visible: (m, db, ctx) => m.CancelledAt != null
+      - type: Text
+        visible: (m, db, ctx) => m.CancelledAt != null
+        content: '(m, db, ctx) => m.CancelledAt == null ? "" : string.Format(App.Translations.UiMilestoneCancelledNote, Lang.Stamp(m.CancelledAt.Value), m.CancelledBy, m.CancelReason)'
+      - type: Text
+        style: Important
+        visible: (m, db, ctx) => ProjectsUi.MilestoneLate(m)
+        content:
+          text: The milestone is past its due date or its forecast is after it.
+      - type: PageView
+        visible: (m, db, ctx) => m.ReachedAt != null && m.CancelledAt == null
+        elements:
+          - type: Box
+            surface: Success
+            border: true
+            radius: Md
+            padding:
+              vertical: Sm
+              horizontal: Md
+            elements:
+              - type: Text
+                content: (m, db, ctx) => ProjectsUi.MilestoneReached(m)
+      - type: Box
+        surface: Surface
+        border: true
+        radius: Md
+        padding: Lg
+        elements:
+          - type: ColumnLayout
+            columns:
+              - - type: Field
+                  property: Name
+                - type: Field
+                  property: Code
+                - type: Field
+                  property: Kind
+              - - type: Field
+                  property: DueDate
+                - type: Field
+                  property: TargetDate
+                - type: Field
+                  property: ReservationNote
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Criteria
+          - - type: Field
+              property: Schedule
+      - type: PageView
+        visible: (m, db, ctx) => (db.GateItemSet.Where(i => i.Milestone.Id == m.Id)).Any()
+        elements:
+          - type: SectionHeader
+            title:
+              text: Checklist
+          - type: DataGrid
+            pageSize: 15
+            entity: GateItem
+            dataSource: (m, db, ctx) => db.GateItemSet.Where(i => i.Milestone.Id == m.Id)
+            visible: (m, db, ctx) => (db.GateItemSet.Where(i => i.Milestone.Id == m.Id)).Any()
+            defaultSortColumn: Order
+            columns:
+              - type: Long
+                name: Order
+                label: "#"
+                value: (row, m, db, ctx) => row.Order
+              - type: Editor
+                name: Done
+                property: Done
+                label:
+                  text: Done
+              - type: Editor
+                name: Text
+                property: Text
+                label:
+                  text: Item
+              - type: Text
+                name: DoneBy
+                label:
+                  text: Reached by
+                value: (row, m, db, ctx) => row.DoneBy
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: Attachment add
+        openTarget: Modal
+        label:
+          text: Add an attachment
+        icon: Create
+        visible: (item, db, ctx) => Attachments.CanAddTo(db, ctx, item)
+        parameters:
+          Milestone: (item, db, ctx) => item
+          Case: (item, db, ctx) => item.Case
+      - type: PageView
+        visible: (item, db, ctx) => (db.AttachmentSet.Where(a => a.Milestone != null && a.Milestone.Id == item.Id)).Any()
+        elements:
+          - type: SectionHeader
+            title:
+              text: Attachments
+          - type: DataGrid
+            pageSize: 15
+            entity: Attachment
+            dataSource: (item, db, ctx) => (db.AttachmentSet.Where(a => a.Milestone != null && a.Milestone.Id == item.Id)).ToList().AsQueryable()
+            visible: (item, db, ctx) => (db.AttachmentSet.Where(a => a.Milestone != null && a.Milestone.Id == item.Id)).Any()
+            clientEvaluation: true
+            defaultSortColumn: When
+            defaultSortDirection: Desc
+            responsive:
+              mode: OverflowToPanel
+              visibleFirstColumns: 1
+              visibleLastColumns: 1
+            columns:
+              - type: Document
+                name: File
+                label:
+                  text: File
+                value: (row, item, db, ctx) => row.File
+                display: '(rev) => rev == null ? "" : rev.FileName'
+              - type: Text
+                name: Kind
+                label:
+                  text: Kind
+                value: (row, item, db, ctx) => row.Kind.Name
+              - type: Text
+                name: Note
+                label:
+                  text: Note
+                value: (row, item, db, ctx) => row.Note
+              - type: Text
+                name: UploadedBy
+                label:
+                  text: Uploaded by
+                value: '(row, item, db, ctx) => row.CreatedBy == null ? "" : row.CreatedBy.Name'
+              - type: Text
+                name: When
+                label:
+                  text: Uploaded
+                value: (row, item, db, ctx) => Lang.Stamp(row.CreatedDate)
+                customSort: (row, item, db, ctx) => row.CreatedDate
+              - type: Action
+                name: Actions
+                label:
+                  text: Actions
+                actions:
+                  - actionType: EntityDelete
+                    label:
+                      text: Remove
+                    icon: Delete
+                    visible: (row, item, db, ctx) => Attachments.CanEdit(db, ctx, row)
+                    confirmationQuestion:
+                      text: Remove the attachment?

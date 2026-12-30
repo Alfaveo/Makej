@@ -1,0 +1,66 @@
+title:
+  text: "AI: new task"
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && AiPlanCommands.CanUse(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var payload = AiPlanCommands.Json("code", model.Code, "name", model.Name, "owner", model.Owner, "discipline", model.Discipline, "milestone", model.Milestone, "start", model.Start, "due", model.Due, "hours", model.Hours);
+      var p = Proposals.Propose(db, model.Case, ProposalKind.TASK, "New task: " + model.Name, model.Reason ?? "", model.Quote ?? "", "", payload, "AI");
+      return new CommandResult(true, p == null ? "The same proposal exists already." : "The proposal waits for approval: " + p.Title);
+  }
+model:
+  attributes:
+    - type: String
+      name: Code
+      defaultLabel:
+        text: Code
+    - type: String
+      name: Name
+      defaultLabel:
+        text: Name
+    - type: String
+      name: Owner
+      defaultLabel:
+        text: Owner (name)
+    - type: String
+      name: Discipline
+      defaultLabel:
+        text: Discipline (code)
+    - type: String
+      name: Milestone
+      defaultLabel:
+        text: Milestone (code)
+    - type: DateTime
+      name: Start
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Start
+    - type: DateTime
+      name: Due
+      dateTimeKind: DateOnly
+      nullable: true
+      defaultLabel:
+        text: Due
+    - type: Decimal
+      name: Hours
+      defaultLabel:
+        text: Estimated hours
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+    - type: String
+      name: Quote
+      stringKind: Multiline
+      defaultLabel:
+        text: Quote (source)
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

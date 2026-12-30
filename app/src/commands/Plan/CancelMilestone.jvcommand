@@ -1,0 +1,32 @@
+title:
+  text: Cancel milestone
+resultType: Any
+executeCondition: (model, db, ctx) => model.Milestone != null && Access.Can(ctx, db, Permission.PlanWrite) && Scope.CanView(db, ctx, model.Milestone.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var m = model.Milestone;
+      if (m.CancelledAt != null) throw new BusinessException($"{m.Code} {m.Name} is cancelled already.");
+      if (m.ReachedAt != null) throw new BusinessException($"{m.Code} {m.Name} is reached: a reached milestone is not cancelled.");
+      var text = MilestoneCancel.Cancel(db, ctx, model.Milestone, model.Reason, model.Target);
+      return new CommandResult(true, text);
+  }
+model:
+  attributes:
+    - type: String
+      name: Reason
+      stringKind: Multiline
+      defaultLabel:
+        text: Reason
+  references:
+    - type: Direct
+      name: Milestone
+      defaultLabel:
+        text: Milestone
+      entity: Milestone
+    - type: DirectNullable
+      name: Target
+      defaultLabel:
+        text: Move open tasks to
+      entity: Milestone

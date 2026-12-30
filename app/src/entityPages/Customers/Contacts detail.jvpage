@@ -1,0 +1,124 @@
+entity: Contact
+entityPage: Detail
+address: contacts-detail
+elements:
+  - type: PageHeader
+    title: (contact, db, ctx) => contact.Name
+    subtitle: (contact, db, ctx) => PeopleUi.ContactSubtitle(contact)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Company detail
+        entity: (contact, db, ctx) => contact.Company
+        label:
+          text: Company
+        icon: AddressCard
+        enabled: (contact, db, ctx) => contact.Company != null
+      - type: Button
+        action: OpenPage
+        style: Link
+        page: Contacts list
+        label:
+          text: List
+        visible: (contact, db, ctx) => (ctx.User.HasClaim(App.Security.Claims.Manager) || ctx.User.HasClaim(App.Security.Claims.Support)) && (!TenantModules.SimpleOnCurrent(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Contacts list
+        label:
+          text: Delete
+        icon: Delete
+        visible: (contact, db, ctx) => Access.IsManager(db, ctx)
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: InviteCustomerUser
+        openTarget: Modal
+        label:
+          text: Invite to the application
+        icon: PaperPlane
+        visible: (contact, db, ctx) => CustomerAccess.CanInvite(db, ctx, contact)
+        parameters:
+          Contact: (contact, db, ctx) => contact
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: RevokeCustomerUser
+        openTarget: Modal
+        label:
+          text: Turn the access off
+        icon: Lock
+        visible: (contact, db, ctx) => CustomerAccess.CanRevoke(db, ctx, contact)
+        parameters:
+          Contact: (contact, db, ctx) => contact
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Text
+        style: Quoted
+        content: (contact, db, ctx) => CustomerAccess.AccessLine(db, contact)
+        visible: (contact, db, ctx) => ProjectSettings.Shown(db, ctx) && Access.Can(ctx, db, Permission.MembersManage)
+      - type: PageView
+        entity: Contact
+        sharedView: Contact view
+      - type: TabContainer
+        tabs:
+          - label:
+              text: Mail communications
+            icon: EnvelopeOpen
+            visible: (contact, db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+            elements:
+              - type: Stack
+                align: End
+                padding:
+                  bottom: Md
+                elements:
+                  - type: Button
+                    action: OpenPage
+                    style: Normal
+                    page: Mail Communication create
+                    openTarget: Modal
+                    visible: (contact, db, ctx) => Access.CanWrite(db, ctx) && (ContactRules.CanManage(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+                    label:
+                      text: Mail communication
+                    icon: Create
+                    parameters:
+                      Contact: (item, db, ctx) => item
+              - type: Stack
+                elements:
+                  - type: Stack
+                    elements:
+                      - type: DataGrid
+                        pageSize: 15
+                        dataSource: (contact, db, ctx) => Scope.MailCommunications(db, ctx, db.MailCommunicationSet).Where(x => x.Contact == contact)
+                        visible: (contact, db, ctx) => (Scope.MailCommunications(db, ctx, db.MailCommunicationSet).Where(x => x.Contact == contact)).Any()
+                        entity: MailCommunication
+                        columns:
+                          - type: Entity
+                            name: MailCommunication
+                            label:
+                              text: Mail communication
+                            value: (item, model, db, ctx) => item
+                            display: (item, model, db, ctx) => item.Subject
+                            detailPage: Mail Communication detail
+                            openTarget: Modal
+                          - type: RichText
+                            name: Message
+                            label:
+                              text: Message
+                            value: (mailCommunication, model, db, ctx) => mailCommunication.Message
+                          - type: Text
+                            name: MailDirection
+                            label:
+                              text: Mail direction
+                            value: (mailCommunication, model, db, ctx) => mailCommunication.MailDirection.Name
+                        filtersView:
+                          elements:
+                            - type: Stack
+                        density: Comfortable
+                        editMode: FocusToEdit
+accessCondition: (item, db, ctx) => ContactRules.CanOpen(db, ctx, item)
+modalWindowSize: Medium

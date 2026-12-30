@@ -1,0 +1,36 @@
+entity: ProjectSource
+entityPage: Detail
+address: project-source-detail
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title: (item, db, ctx) => item.Name
+    subtitle:
+      text: Source
+    endActions:
+      - type: Button
+        action: EntityDelete
+        style: Danger
+        page: Settings
+        label:
+          text: Delete
+        icon: Delete
+        confirmationQuestion:
+          text: Delete this item?
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Name
+          - - type: Field
+              property: Code
+      - type: Field
+        property: DefaultProcess
+        options: (item, db, ctx) => ProjectSettings.Processes(db, ctx, null, item.DefaultProcess)
+      - type: Field
+        property: Active
+accessCondition: (item, db, ctx) => Access.Can(ctx, db, Permission.TenantManage) && Scope.CanView(db, ctx, item)

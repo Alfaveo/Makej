@@ -1,0 +1,47 @@
+command: UpdateTenantAutoMail
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Tenant == null || Scope.IsCurrentTenant(db, ctx, model.Tenant)
+elements:
+  - type: PageHeader
+    title:
+      text: "Automatic reports: daily summary and statuses"
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Stack
+    elements:
+      - type: Field
+        property: DailySummary
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummary
+        tooltip:
+          text: Once a day each person gets what changed in their work since the last summary (nothing changed = no mail).
+      - type: Field
+        property: DailySummaryHour
+        visible: (model, db, ctx) => model.DailySummary
+        value: "(model, db, ctx) => model.Tenant == null ? (long?)null : model.Tenant.DailySummaryHour"
+      - type: Field
+        property: DailySummaryPrivateEmail
+        visible: (model, db, ctx) => model.DailySummary
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummaryPrivateEmail
+        tooltip:
+          text: People without a user account get the summary at their private e-mail.
+      - type: Field
+        property: DailySummaryTaskLinks
+        visible: (model, db, ctx) => model.DailySummary
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.DailySummaryTaskLinks
+        tooltip:
+          text: Each task in the summary gets the links Done and Note that work on the phone without signing in for 30 days.
+      - type: Field
+        property: TaskChangeMail
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.TaskChangeMail
+        tooltip:
+          text: The assignee gets a mail at once when somebody else moves the due date or assigns the task to them.
+      - type: Field
+        property: AutoSendStatus
+        value: (model, db, ctx) => model.Tenant != null && model.Tenant.AutoSendStatus
+        tooltip:
+          text: A weekly status goes out without review only in projects that also have it on in their report settings.

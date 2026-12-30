@@ -1,0 +1,643 @@
+description: "Makej: the everyday work of the signed-in user - projects, tasks, milestones, risks, meetings and their proposals, customers' requests, time logs and private notes; for reading also people, companies, products, contacts, invoices and the history of the projects. The assistant changes a record only as the application's pages let this user change it, never deletes a record and has no access to any settings. Answer in the narrow panel with a short list, one record per line, without wide tables. The lists show only the records this user may see: when the user names a record (a project, task, company ...) that is not among them, say plainly that you do not find it among the records they can see - it may not exist or they may have no access to it (it is someone else's project) - and that its owner or a manager can add them; do not guess a similar record and do not offer to act on another one unless the user asks."
+available: (db, ctx) => !Access.IsCustomer(db, ctx)
+data:
+  - entity: CaseEvent
+    description: History of a project (read only)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.CaseEvents(db, ctx, db.CaseEventSet)
+    members:
+      - From
+      - To
+      - Reason
+      - Source
+      - CreatedBy
+      - CreatedDate
+      - Case
+      - Kind
+  - entity: WorkItemShift
+    description: History of the due-date shifts of a task (read only; shift a task with run_ShiftWorkItem)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.TaskShifts(db, ctx, db.WorkItemShiftSet)
+    members:
+      - IsoYear
+      - IsoWeek
+      - FromDate
+      - ToDate
+      - Reason
+      - Source
+      - CreatedBy
+      - CreatedDate
+      - WorkItem
+  - entity: WorkItemEvent
+    description: History of the state changes of a task (read only)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.TaskEvents(db, ctx, db.WorkItemEventSet)
+    members:
+      - At
+      - From
+      - To
+      - Note
+      - By
+      - Source
+      - WorkItem
+      - Employee
+  - entity: GateItem
+    description: Checklist items of a milestone gate (who writes the plan ticks them)
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+    read: true
+    list: true
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && Access.Can(ctx, db, Permission.PlanWrite) && r.Milestone != null && r.Milestone.Case != null && Scope.CanView(db, ctx, r.Milestone.Case)
+    src: (db, ctx) => AiScope.GateItems(db, ctx, db.GateItemSet)
+    members:
+      - member: Text
+        editable: true
+      - member: Done
+        editable: true
+      - DoneBy
+      - DoneAt
+      - Order
+      - Milestone
+  - entity: Risk
+    description: Risks of the projects under project management. A new risk only in a project under project management (its tab Risks), by who writes the plan; the project only on a new risk.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && RiskRules.CanCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx)
+    src: (db, ctx) => AiScope.Risks(db, ctx, db.RiskSet)
+    members:
+      - member: Title
+        editable: true
+      - member: Description
+        editable: true
+      - member: Mitigation
+        editable: true
+      - member: Level
+        editable: true
+      - member: Owner
+        editable: true
+      - member: Case
+        editable: (r, db, ctx) => RiskRules.IsNew(db, r)
+      - member: State
+        editable: (r, db, ctx) => !RiskRules.IsNew(db, r) && RiskRules.CanChangeState(db, ctx, r)
+      - Reason
+      - CreatedBy
+      - CreatedDate
+      - ModifiedDate
+  - entity: ActionWeek
+    description: Weekly action lists of the projects (read only; archive with run_ArchiveWeek)
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.ActionWeeks(db, ctx, db.ActionWeekSet)
+    members:
+      - IsoYear
+      - IsoWeek
+      - Date
+      - Team
+      - Note
+      - Missing
+      - Case
+  - entity: ActionWeekRow
+    description: Rows of a weekly action list (read only)
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.ActionWeekRows(db, ctx, db.ActionWeekRowSet)
+    members:
+      - Order
+      - Code
+      - Name
+      - Priority
+      - Responsible
+      - Term
+      - NewTerm
+      - Status
+      - Mark
+      - Reason
+      - Shifts
+      - Week
+      - Kind
+  - entity: Proposal
+    description: |-
+      Proposals of plan changes waiting for a decision (decide them with run_DecideProposal or run_AcceptProposal); only who decides the proposal (the project's leader, deputy or a manager; a new project the management) changes or decides it. A proposal the meeting's AI assigned wrongly is corrected before it is accepted, only while State is PROPOSED and only by who decides it:
+      - Project (Case): one of the user's projects of the same company. Changing it, set WorkItem and Milestone to null (or to a task and milestone of the new project) in the same update, else the update is refused.
+      - WorkItem: the existing task a DATE_CHANGE, STATE_CHANGE or TASK_CHANGE is about, a task of the proposal's project; Milestone: only the milestone a DATE_CHANGE without a task moves (or its code in the payload's milestone).
+      - Kind and Payload: the payload is a JSON object read by kind. TASK: name, owner (person's name), discipline (code), milestone (code), start, due (yyyy-MM-dd), hours, dependsOn (task keys), priority. DATE_CHANGE: task (task key) or milestone (code), date (new date), reason. STATE_CHANGE: task, state (DONE, WAITING, IN_PROGRESS, CANCELED, OPEN), note. TASK_CHANGE: task and only the fields that change (owner, hours, milestone, discipline, name, start, priority, due). MILESTONE: code, name, due, kind (GATE/MILESTONE), criteria. RISK: title, level (LOW/MEDIUM/HIGH/CRITICAL), mitigation. DECISION and NOTE: none. Write the whole object; keep the keys you do not change.
+    read: true
+    list: true
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && ProposalWindow.CanDecide(db, ctx, r) && ProposalEdit.TargetOk(db, ctx, r)
+    src: (db, ctx) => AiScope.Proposals(db, ctx, db.ProposalSet)
+    members:
+      - member: Title
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: Detail
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: Kind
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: Payload
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: Case
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: WorkItem
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - member: Milestone
+        editable: (r, db, ctx) => ProposalWindow.CanDecide(db, ctx, r)
+      - Quote
+      - QuoteAt
+      - Key
+      - Impact
+      - Reason
+      - State
+      - DecidedAt
+      - DecidedBy
+      - Meeting
+      - CreatedBy
+      - CreatedDate
+  - entity: AiEvent
+    description: Journal of what the AI did on the projects (read only)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.AiEvents(db, ctx, db.AiEventSet)
+    members:
+      - At
+      - What
+      - Detail
+      - SourceText
+      - DecidedBy
+      - DecidedAt
+      - Reason
+      - SubKind
+      - Kind
+      - Outcome
+      - Case
+      - Person
+      - Meeting
+      - Document
+      - Proposal
+  - entity: PersonalNote
+    description: My private notes on projects and people (read only; add a line with run_AppendPrivateNote; my note on a task is MyNote of WorkItemPersonal)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.PersonalNotes(db, ctx, db.PersonalNoteSet)
+    display: (r) => r.Text
+    members:
+      - Text
+      - Briefing
+      - BriefingAt
+      - Case
+      - AboutEmployee
+      - AboutContact
+      - CreatedDate
+      - ModifiedDate
+  - entity: WorkItemPersonal
+    description: "My own marks of tasks: the star (my important), my due date (only mine, it changes nothing of the plan), my tags, my private note on the task and whether I watch it (read only; change them with run_ToggleTaskStar, run_SetMyDueDate, run_AddTaskTag, run_RemoveTaskTag, run_AppendPrivateNote)"
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.MyTaskMarks(db, ctx, db.WorkItemPersonalSet)
+    detailPage: Task tags
+    display: '(r) => r.Star ? "★" : ""'
+    members:
+      - WorkItem
+      - Star
+      - MyDueDate
+      - Tags
+      - MyNote
+      - Watch
+  - entity: PersonalTag
+    description: My own tags of tasks (name and colour); only I see them (read only; a new one with run_CreatePersonalTag)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.MyTags(db, ctx, db.PersonalTagSet)
+    members:
+      - Name
+      - Color
+  - entity: TriageProposal
+    description: AI triage proposals of the helpdesk requests (read only; decide with run_ApplyTriage or run_DismissTriage)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.TriageProposals(db, ctx, db.TriageProposalSet)
+    members:
+      - Trigger
+      - QueuedAt
+      - GeneratedAt
+      - Message
+      - Summary
+      - KindCode
+      - KindReason
+      - CustomerReason
+      - RelatedReason
+      - PriorityCode
+      - PriorityReason
+      - EstimatedHours
+      - SimilarMedianHours
+      - EstimateReason
+      - AssigneeReason
+      - ReplyDraft
+      - ReplyLanguage
+      - Similar
+      - Answer
+      - DecidedAt
+      - DecidedBy
+      - AttachedAt
+      - State
+      - Case
+      - WorkItem
+      - Company
+      - Product
+      - RelatedCase
+      - Assignee
+  - entity: MailCommunication
+    description: Mails received and sent (read only)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.Mails(db, ctx, db.MailCommunicationSet)
+    members:
+      - Subject
+      - Message
+      - Sender
+      - To
+      - Cc
+      - ReceivedAt
+      - TaskStatus
+      - MailDirection
+      - Contact
+      - Case
+      - CreatedDate
+  - entity: Activity
+    description: "Time logs (worked hours). Log new time with run_AddMyActivity (it says why when it cannot). Rules of a change: only the author or a manager (a closed or invoiced log only a manager in the simple Makej); never in a locked month (correct it by an amendment on the page); here the duration stays the same (from and to move together), the project one of the same product that is not finished (new, sent, in progress or testing), the task of that project; the hours, the person and the state are not changed here. A different start or end (the hours recomputed) with run_ChangeActivityTimes. A wrong log is deleted by the same rules (the project's hours follow)."
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && ActivityRules.CanUpdate(db, ctx, r)
+    delete: (r, db, ctx) => AiScope.MayWrite(db, ctx) && ActivityRules.CanDelete(db, ctx, r)
+    src: (db, ctx) => AiScope.Activities(db, ctx, db.ActivitySet)
+    members:
+      - member: Name
+        editable: (r, db, ctx) => ActivityRules.CanEdit(db, ctx, r)
+      - member: Case
+        editable: (r, db, ctx) => ActivityRules.CanEdit(db, ctx, r)
+      - member: WorkItem
+        editable: (r, db, ctx) => ActivityRules.CanEdit(db, ctx, r)
+      - member: DateStart
+        editable: (r, db, ctx) => ActivityRules.CanEdit(db, ctx, r)
+      - member: DateStop
+        editable: (r, db, ctx) => ActivityRules.CanEdit(db, ctx, r)
+      - Hours
+      - ActivityStatus
+      - Employee
+      - Company
+      - Product
+      - member: CostRate
+        visible: (r, db, ctx) => Access.SeesPrices(db, ctx)
+      - member: CostCurrency
+        visible: (r, db, ctx) => Access.SeesPrices(db, ctx)
+      - CreatedBy
+      - CreatedDate
+      - ModifiedDate
+  - entity: TimeMonth
+    description: Months of time logs and their lock (read only)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.TimeMonths(db, ctx, db.TimeMonthSet)
+    members:
+      - Period
+      - Month
+      - Locked
+      - LockedAt
+      - LockedBy
+  - entity: TimeMonthConfirmation
+    description: Confirmations of a month of time logs (read only)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.TimeMonthConfirmations(db, ctx, db.TimeMonthConfirmationSet)
+    members:
+      - ConfirmedAt
+      - ConfirmedBy
+      - Hours
+      - Logs
+      - TimeMonth
+      - Employee
+  - entity: DayBrief
+    description: Daily briefs (read only)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.DayBriefs(db, ctx, db.DayBriefSet)
+    members:
+      - Day
+      - Text
+      - Sources
+      - Language
+      - State
+      - Message
+      - GeneratedAt
+      - Kind
+      - Employee
+  - entity: Vacation
+    description: "Absences (vacation, sick leave): my own, a manager's of the people of the company; the end not before the start; only a manager changes the person; the name, days and hours are computed"
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && VacationRules.CanCreate(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && VacationRules.CanEdit(db, ctx, r)
+    src: (db, ctx) => AiScope.Vacations(db, ctx, db.VacationSet)
+    members:
+      - Name
+      - member: DateFrom
+        editable: (r, db, ctx) => VacationRules.CanSet(db, ctx, r)
+      - member: DateTo
+        editable: (r, db, ctx) => VacationRules.CanSet(db, ctx, r)
+      - Days
+      - Hours
+      - member: Kind
+        editable: (r, db, ctx) => VacationRules.CanSet(db, ctx, r)
+      - member: Employee
+        editable: (r, db, ctx) => VacationRules.CanSetPerson(db, ctx, r)
+  - entity: LoadCell
+    description: Computed weekly load of people and disciplines (read only)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.Load(db, ctx, db.LoadCellSet)
+    display: (r) => "KT" + r.IsoWeek + "/" + r.IsoYear
+    members:
+      - IsoYear
+      - IsoWeek
+      - WeekStart
+      - Hours
+      - Capacity
+      - Percent
+      - Cases
+      - ComputedAt
+      - Discipline
+      - Employee
+  - entity: Discipline
+    description: Disciplines (kinds of work) of the company (read only)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.Disciplines(db, ctx, db.DisciplineSet)
+    members:
+      - Code
+      - Name
+  - entity: Company
+    description: "Companies: customers, suppliers and own companies (read only)"
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.Companies(db, ctx, db.CompanySet)
+    members:
+      - Name
+      - InternalNote
+      - CompanyStatus
+      - Country
+      - member: ServiceProvider
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: BillingEmail
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: ICO
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: VAT
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: PayVAT
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: Adress
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: Street
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: HomeNumber
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: City
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: ZIP
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+      - member: Language
+        visible: (r, db, ctx) => Access.IsManager(db, ctx)
+  - entity: Contact
+    description: Contact persons of the companies (who may write creates and changes them; the company only on a new contact)
+    read: true
+    list: true
+    create: (r, db, ctx) => AiScope.MayWrite(db, ctx) && ContactRules.CanWrite(db, ctx, r)
+    update: (r, db, ctx) => AiScope.MayWrite(db, ctx) && ContactRules.CanWrite(db, ctx, r)
+    src: (db, ctx) => AiScope.ManagedContacts(db, ctx, db.ContactSet)
+    members:
+      - member: Name
+        editable: true
+      - member: Title
+        editable: true
+      - member: ContactRole
+        editable: true
+      - member: Email
+        editable: true
+      - member: Phone
+        editable: true
+      - member: LinkedIn
+        editable: true
+      - member: Note
+        editable: true
+      - member: Company
+        editable: (r, db, ctx) => ContactRules.IsNew(db, r)
+  - entity: Invoice
+    description: "Invoices and contractors' statements (read only): a supplier sees only their own invoices, who sees the whole company all of them"
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) || TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.Invoices(db, ctx, db.InvoiceSet)
+    members:
+      - Name
+      - DateOfIssue
+      - DateOfSupply
+      - PaymentDueDate
+      - DateOfPayment
+      - TotalAmountWithoutVAT
+      - TotalVAT
+      - TotalAmountWithVAT
+      - Currency
+      - InvoiceStatus
+      - InvoiceType
+      - PersonaType
+      - CompanyPay
+      - EmployeeGet
+      - CreatedDate
+  - entity: InvoiceItem
+    description: Lines of an invoice (read only; the management)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) || TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.ManagedInvoiceItems(db, ctx, db.InvoiceItemSet)
+    members:
+      - Name
+      - Count
+      - UnitAmount
+      - Discount
+      - TotalAmountWithoutVAT
+      - TotalVAT
+      - TotalAmountWithVAT
+      - Currency
+      - InvoiceUnit
+      - TaxCategory
+      - TaxType
+      - Invoice
+      - Case
+  - entity: TaxItem
+    description: VAT recapitulation of an invoice (computed, read only; the management)
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Billing) || TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+    read: true
+    list: true
+    src: (db, ctx) => AiScope.ManagedTaxItems(db, ctx, db.TaxItemSet)
+    members:
+      - Name
+      - TotalAmountWithoutVAT
+      - TotalVAT
+      - TotalAmountWithVAT
+      - TaxType
+      - Invoice
+commands:
+  - command: ShiftWorkItem
+    description: Move an open task by weeks or set its due date with a reason.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: SetWorkItemState
+    description: Update a task's state and record who it is waiting for when applicable.
+  - command: MarkTaskDone
+    description: Mark a task as done.
+  - command: MoveTaskState
+    description: Change a task's state.
+  - command: WorkItemDone
+    description: Resolve an inbox item.
+  - command: WorkItemDismiss
+    description: Dismiss an inbox item without deleting the record.
+  - command: WorkItemLogTime
+    description: Log time against the task's project within its limit.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+  - command: AppendPrivateNote
+    description: Append to my private project or task note.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: SetTaskProgress
+    description: Set the completion percentage of a task.
+  - command: ToggleTaskStar
+    description: Toggle my star on a task.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: SetMyDueDate
+    description: Set my own due date without changing the project's deadline.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: AddTaskTag
+    description: Apply one of my tags to a task.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: RemoveTaskTag
+    description: Remove one of my tags from a task.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: CreatePersonalTag
+    description: Create a personal tag.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: RecalculatePlan
+    description: Recalculate the project schedule.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: ChangePromisedDate
+    description: Change the project's promised date.
+    available: (db, ctx) => Access.Can(ctx, db, Permission.ProcessManage) || Access.IsManager(db, ctx)
+  - command: PassGate
+    description: Approve a project gate.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: CancelMilestone
+    description: Cancel a milestone.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: RestoreMilestone
+    description: Restore a cancelled milestone.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: IngestSchedule
+    description: Import a schedule for review.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: ArchiveWeek
+    description: Archive the weekly plan.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: CreateCaseDocument
+    description: Create a document for a project.
+  - command: CaseBacklogBand
+    description: Set the project's backlog category.
+    available: (db, ctx) => !MyDayFocus.Full(db, ctx)
+  - command: CaseBacklogMove
+    description: Reorder the project in its backlog.
+    available: (db, ctx) => !MyDayFocus.Full(db, ctx)
+  - command: AcceptProposal
+    description: Accept a proposal.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: DecideProposal
+    description: Accept or reject a proposal.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AcceptAllProposals
+    description: Accept all pending proposals for the meeting.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AiCreateWorkItem
+    description: Propose a new project task.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AiMoveWorkItem
+    description: Propose a change to the task's position.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AiShiftWorkItem
+    description: Propose a change to the task's due date.
+    available: (db, ctx) => PlanRules.Module(db, ctx)
+  - command: AiSetWorkItemState
+    description: Propose a task state change.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AiRiskNote
+    description: Record a risk note.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: AiMeetingNote
+    description: Add a meeting note.
+    available: (db, ctx) => PlanRules.Proposals(db, ctx)
+  - command: DigestMeeting
+    description: Generate a summary and proposals for a meeting.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Meetings)
+  - command: AcceptRequest
+    description: Accept a new customer request.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: RejectRequest
+    description: Reject an undecided customer request with a reason.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: AssignRequest
+    description: Assign an inbox request to an application and company.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: AddInternalNote
+    description: Add an internal project note hidden from customers.
+    available: (db, ctx) => !Access.IsExternal(db, ctx)
+  - command: ProposeTriage
+    description: Suggest how to classify a support request.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: ApplyTriage
+    description: Apply a triage suggestion.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: AttachTriage
+    description: Attach a triaged request to an existing record.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: DismissTriage
+    description: Dismiss a triage suggestion.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Helpdesk)
+  - command: AddMyActivity
+    description: Record my own activity.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+  - command: ChangeActivityTimes
+    description: Correct start or end times for an eligible activity and recalculate hours.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+  - command: NewActivityFromCase
+    description: Start a timer for a project or task, stopping any active timer.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+  - command: ConfirmTimeMonth
+    description: Confirm my time records for a month.
+    available: (db, ctx) => TenantModules.OnCurrent(db, ctx, TenantModule.Time)
+  - command: CreateWeeklyStatus
+    description: Create a draft weekly project status document for managers without sending it.
+    available: (db, ctx) => Access.IsManager(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+  - command: CreateManagementSummary
+    description: Create a draft English management summary without sending it.
+    available: (db, ctx) => Access.IsManager(db, ctx) && TenantModules.OnCurrent(db, ctx, TenantModule.Plan)
+  - command: SummariseCompany
+    description: Prepare a company briefing for managers using the morning overview.
+    available: (db, ctx) => Access.IsManager(db, ctx) && LeadBriefs.Show(db, ctx)
+  - command: SummariseMyDay
+    description: Summarize my working day.
+    available: (db, ctx) => MyDayFocus.Full(db, ctx)

@@ -1,0 +1,37 @@
+entity: Attachment
+entityPage: Create
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Add an attachment
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+  - type: PageContent
+    elements:
+      - type: Field
+        property: File
+        validators:
+          - message:
+              text: Choose a file
+            severity: Error
+            when: (a, db, ctx) => a.File != null && a.File.HasAnyRevision()
+      - type: Field
+        property: Kind
+      - type: Field
+        property: Note
+      - type: Field
+        property: Name
+        visible: false
+        value: (a, db, ctx) => Attachments.UploadedFileName(a)
+      - type: Field
+        property: Company
+        visible: false
+        value: "(a, db, ctx) => a.Case == null ? (Company?)null : a.Case.Company"
+      - type: Field
+        property: Product
+        visible: false
+        value: "(a, db, ctx) => a.Case == null ? (Product?)null : a.Case.Product"
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

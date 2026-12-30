@@ -1,0 +1,26 @@
+title:
+  text: Project Created API
+resultType: Any
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Debug("project-created-api raw data", model.Data);
+      try
+      {
+
+          var project = CloseveoCases.ResolveProjectCreate(db, ctx, model.Data);
+          return new CommandResult(true, project.Id.ToString());
+      }
+      catch (Exception ex)
+      {
+          App.Log.Error("CRM project event failed: " + ex.Message, ex);
+          throw;
+      }
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      stringKind: Plain
+      defaultLabel:
+        text: Data

@@ -1,0 +1,41 @@
+command: AmendActivity
+modalWindowSize: Medium
+elements:
+  - type: PageHeader
+    title:
+      text: Correct by an amendment
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Stack
+    elements:
+      - type: Text
+        content: (model, db, ctx) => MonthClose.AmendHeader(model.Entity)
+      - type: Field
+        property: Hours
+        validators:
+          - message:
+              text: The difference, not 0, at most 24 h up or down; the time log with its amendments stays at 0 h or more.
+            severity: Error
+            when: (model, db, ctx) => MonthClose.AmendHoursOk(db, model.Entity, model.Hours)
+      - type: Field
+        property: Date
+        validators:
+          - message:
+              text: The amendment goes to an open month and not to the future (empty = today).
+            severity: Error
+            when: (model, db, ctx) => MonthClose.AmendDateOk(db, model.Entity, model.Date, model.Hours)
+      - type: Field
+        property: Reason
+        validators:
+          - message:
+              text: Say why the time log is corrected.
+            severity: Error
+            when: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Reason)
+      - type: Field
+        property: Name
+accessCondition: (model, db, ctx) => model.Entity == null || Scope.CanView(db, ctx, model.Entity)

@@ -1,0 +1,22 @@
+title:
+  text: Update alerts
+resultType: Any
+executeCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)
+code: |-
+  (model, db, ctx) =>
+  {
+      MorningOverview.Forget(ctx);
+      var tenant = TenantContext.Current(db, ctx);
+      var text = WorkItemInbox.Refresh(db, tenant, DateTime.Now);
+
+      text += " | " + TimeLogWatch.Run(db, tenant, DateTime.Now);
+
+      text += " | " + MonthClose.Run(db, tenant, DateTime.Now);
+
+      if (tenant != null && TenantModules.OnCurrent(db, ctx, TenantModule.Plan) && Access.Can(ctx, db, Permission.PortfolioView))
+          text += " | " + ProjectWatch.RunAll(db, DateTime.Now, tenant);
+
+      PersonalTasks.EnsureMine(db, ctx);
+      db.SaveChanges();
+      return new CommandResult(true, text);
+  }

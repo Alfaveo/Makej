@@ -1,0 +1,32 @@
+displayName: Contact Details
+displayNamePlural: Contact Details
+attributes:
+  - type: String
+    id: 86e4470b-5d0b-4ebc-85a1-0c528bd054d3
+    name: Email
+    stringKind: Plain
+    defaultLabel:
+      text: Email
+  - type: String
+    id: fb95f7c5-bfca-4a78-957e-b0617d8f5ae7
+    name: Phone
+    stringKind: Plain
+    defaultLabel:
+      text: Phone
+  - type: String
+    id: 8914aee2-53c3-4533-b129-930b6436d006
+    name: Note
+    defaultLabel:
+      text: Note
+    stringKind: RichTextMarkdown
+  - type: String
+    id: 318648b2-3df7-4258-8a83-676165743bbc
+    name: Title
+    defaultLabel:
+      text: Title
+    stringKind: Plain
+  - type: String
+    id: b45c4cae-7a32-4670-a908-5cdc5716d1f5
+    name: LinkedIn
+    stringKind: Plain
+    defaultLabel: LinkedIn

@@ -1,0 +1,10 @@
+title:
+  text: All seen
+resultType: Any
+executeCondition: (model, db, ctx) => TenantContext.EmployeeOf(db, ctx) != null
+code: |-
+  (model, db, ctx) =>
+  {
+      MyDayAlfa.MarkAllSeen(db, ctx);
+      return new RedirectResult(App.Urls.Pages.Inbox.Generate(), RedirectResult.Target.SameTab);
+  }

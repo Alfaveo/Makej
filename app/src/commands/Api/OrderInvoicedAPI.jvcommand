@@ -1,0 +1,15 @@
+title:
+  text: Order Invoiced API
+code: |-
+  (model, db, ctx) =>
+  {
+      App.Log.Debug("order-invoiced-api raw data", model.Data);
+      FlowErpResolver.ResolveOrderInvoiced(db, ctx, model.Data);
+  }
+model:
+  attributes:
+    - type: String
+      name: Data
+      defaultLabel:
+        text: Data
+      stringKind: Plain

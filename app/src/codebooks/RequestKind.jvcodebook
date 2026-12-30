@@ -1,0 +1,23 @@
+id: a505d04e-2e72-4933-9404-cd51d0e63a3c
+displayName: Request Kind
+displayNamePlural: Request Kinds
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 9262d7de-a031-4591-b07d-49cde0470b50
+    name: Name
+    defaultLabel:
+      text: Name
+entries:
+  - id: 74a373fa-754b-407c-b6ce-cd85a88fd9cb
+    code: BUG
+    Name:
+      text: Bug
+  - id: d9479ff1-7869-49ff-849b-3b1275b13f8e
+    code: CHANGE
+    Name:
+      text: Change
+  - id: f4a8e876-37fe-45c1-bb3c-5aac5c9b8bc9
+    code: QUESTION
+    Name:
+      text: Question

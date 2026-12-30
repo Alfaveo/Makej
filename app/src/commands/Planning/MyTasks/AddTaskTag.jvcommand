@@ -1,0 +1,38 @@
+title:
+  text: Add my tag
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && Scope.CanView(db, ctx, model.Task) && PersonalTasks.CanMark(db, ctx, model.Task) && (model.Tag == null || PersonalTasks.IsMine(db, ctx, model.Tag))
+code: |-
+  (model, db, ctx) =>
+  {
+      PersonalTasks.AddTag(db, ctx, model.Task, model.Tag, model.NewTag, model.NewTagColor);
+      return PersonalTasks.Back(model.Back, "Tag added.");
+  }
+model:
+  attributes:
+    - type: String
+      name: NewTag
+      stringKind: Plain
+      defaultLabel:
+        text: Or a new tag
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: DirectNullable
+      name: Tag
+      entity: PersonalTag
+      defaultLabel:
+        text: My tag
+    - type: Codebook
+      name: NewTagColor
+      codebook: TagColor
+      defaultCodebookEntry: BLUE
+      defaultLabel:
+        text: Colour

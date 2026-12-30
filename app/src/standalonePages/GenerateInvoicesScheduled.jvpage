@@ -1,0 +1,17 @@
+command: GenerateInvoicesScheduled
+elements:
+  - type: PageHeader
+    title:
+      text: Generate invoices
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Generate
+        icon: FileInvoice
+  - type: Stack
+    elements:
+      - type: Stack
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

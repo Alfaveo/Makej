@@ -1,0 +1,19 @@
+title:
+  text: Export settings
+resultType: DocumentResult
+code: |-
+  (model, db, ctx) =>
+  {
+      if (!Access.IsManager(db, ctx) && !Access.Can(ctx, db, Permission.ConfigImport)) throw new BusinessException("Manager only.");
+
+      var now = DateTime.Now;
+      var all = model.AllManagedTenants && SettingsExport.ManagesOthers(db, ctx);
+      var yaml = SettingsExport.Yaml(db, SettingsExport.TenantsOf(db, ctx, all), now, out var dto, TenantContext.Current(db, ctx), t => Access.SeesSecretsOf(ctx, db, t));
+      return new DocumentResult(YamlIo.FileName("makej-settings", now), YamlIo.Bytes(yaml), "Exported: " + SettingsExport.Summary(dto) + ".");
+  }
+model:
+  attributes:
+    - type: Bool
+      name: AllManagedTenants
+      defaultLabel:
+        text: All managed companies

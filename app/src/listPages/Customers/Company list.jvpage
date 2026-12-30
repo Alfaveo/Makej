@@ -1,0 +1,173 @@
+address: company-list
+elements:
+  - type: PageHeader
+    title:
+      text: Customers
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Primary
+        page: Company create
+        openTarget: Modal
+        label:
+          text: New company
+        icon: Create
+        visible: (_, db, ctx) => Access.IsManager(db, ctx)
+      - type: Button
+        action: OpenPage
+        page: Contacts create
+        openTarget: Modal
+        label:
+          text: New contact
+        icon: Create
+        visible: (_, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || ctx.User.HasClaim(App.Security.Claims.Support)
+  - type: TabContainer
+    margin:
+      top: Sm
+    tabs:
+      - label:
+          text: Companies
+        icon: AddressCard
+        elements:
+          - type: DataGrid
+            dataSource: (_, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+            entity: Company
+            defaultSortColumn: Customer
+            columns:
+              - type: Entity
+                name: Customer
+                label:
+                  text: Customer
+                value: (item, model, db, ctx) => item
+                display: (item, model, db, ctx) => string.IsNullOrEmpty(item.Name)?"NA":item.Name
+                detailPage: Company detail
+              - type: Text
+                name: CompanyStatus
+                label:
+                  text: Company status
+                value: (customer, model, db, ctx) => customer.CompanyStatus.Name
+              - type: RichText
+                name: InternalNote
+                label:
+                  text: Internal note
+                value: (customer, model, db, ctx) => customer.InternalNote
+              - type: Text
+                name: ICO
+                label:
+                  text: Company ID
+                value: (customer, model, db, ctx) => customer.ICO
+              - type: Text
+                name: ServiceProvider
+                label:
+                  text: Service provider
+                value: "(company, model, db, ctx) => company.ServiceProvider ? App.Translations.UiYes : App.Translations.UiNo"
+                customSort: (company, model, db, ctx) => company.ServiceProvider
+            highlights:
+              - name:
+                  text: Company is new
+                shading: Primary
+                when: (customer, model, db, ctx) => customer.CompanyStatus == CompanyStatus.NEW
+              - name:
+                  text: Company is active
+                shading: Success
+                when: (customer, model, db, ctx) => customer.CompanyStatus == CompanyStatus.ACTIVE
+              - name:
+                  text: Company is disabled
+                shading: Warning
+                when: (customer, model, db, ctx) => customer.CompanyStatus == CompanyStatus.DISABLED
+            filters:
+              - name: CompanyName
+                label:
+                  text: Name
+                constraint: Contains
+                value: (customer) => customer.Name
+              - name: CompanyIco
+                label:
+                  text: Company ID
+                constraint: Contains
+                value: (customer) => customer.ICO
+              - name: CompanyStatus
+                label:
+                  text: Company status
+                constraint: AnyOf
+                value: (customer) => customer.CompanyStatus
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: CompanyName
+                    - - type: Field
+                        property: CompanyIco
+                    - - type: Field
+                        property: CompanyStatus
+            editMode: FocusToEdit
+            pageSize: 50
+      - label:
+          text: Contacts
+        icon: Client
+        visible: (_, db, ctx) => ctx.User.HasClaim(App.Security.Claims.Manager) || ctx.User.HasClaim(App.Security.Claims.Support)
+        elements:
+          - type: DataGrid
+            dataSource: (_, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+            entity: Contact
+            defaultSortColumn: Contact
+            columns:
+              - type: Entity
+                name: Contact
+                label:
+                  text: Contact
+                value: "(item, model, db, ctx) => Access.IsManager(db, ctx) || WorkItemInbox.IsDesk(db, ctx) ? item : null!"
+                display: (item, model, db, ctx) => item.Name
+                detailPage: Contacts detail
+                openTarget: Modal
+              - type: Text
+                name: Email
+                label:
+                  text: Email
+                value: (contact, model, db, ctx) => contact.Email
+              - type: Text
+                name: Phone
+                label:
+                  text: Phone
+                value: (contact, model, db, ctx) => contact.Phone
+              - type: Entity
+                name: Company
+                label:
+                  text: Company
+                value: (contact, model, db, ctx) => contact.Company
+                display: (contact, model, db, ctx) => contact.Company.Name
+                detailPage: Company detail
+              - type: Text
+                name: ContactRole
+                label:
+                  text: Contact role
+                value: (contact, model, db, ctx) => contact.ContactRole.Name
+              - type: RichText
+                name: Note
+                label:
+                  text: Note
+                value: (contact, model, db, ctx) => contact.Note
+            filters:
+              - name: ContactText
+                label:
+                  text: Search
+                constraint: FullText
+                value: (contact) => contact.Name + " " + contact.Email + " " + contact.Phone + " " + contact.Company.Name
+              - name: ContactCompany
+                label:
+                  text: Company
+                constraint: AnyOf
+                value: (contact) => contact.Company
+            filtersView:
+              elements:
+                - type: ColumnLayout
+                  columns:
+                    - - type: Field
+                        property: ContactText
+                    - - type: Field
+                        property: ContactCompany
+            editMode: FocusToEdit
+            pageSize: 50
+accessCondition: (_, db, ctx) => !Access.IsCustomer(db, ctx) && (!TenantModules.SimpleOnCurrent(db, ctx) || TenancyUi.IsDeveloperAdmin(ctx))
+modalWindowSize: Medium

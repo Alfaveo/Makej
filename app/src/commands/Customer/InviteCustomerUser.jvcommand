@@ -1,0 +1,16 @@
+title:
+  text: Invite to the application
+resultType: Any
+executeCondition: (model, db, ctx) => CustomerAccess.CanInvite(db, ctx, model.Contact)
+code: |-
+  (model, db, ctx) =>
+  {
+      return new CommandResult(true, CustomerAccess.Invite(db, ctx, model.Contact));
+  }
+model:
+  references:
+    - type: Direct
+      name: Contact
+      defaultLabel:
+        text: Contact
+      entity: Contact

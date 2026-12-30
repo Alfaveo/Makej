@@ -1,0 +1,17 @@
+command: SaveMyNote
+elements:
+  - type: PageHeader
+    title: '(model, db, ctx) => MyDayFocus.Full(db, ctx) ? "Private note" : "My notes"'
+    subtitle: '(model, db, ctx) => model.Case == null ? "" : model.Case.Name'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Text
+    height: 320px
+modalWindowSize: Medium
+accessCondition: (model, db, ctx) => model.Case == null || Scope.CanView(db, ctx, model.Case)

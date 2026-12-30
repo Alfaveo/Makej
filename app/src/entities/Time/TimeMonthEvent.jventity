@@ -1,0 +1,40 @@
+id: 18c63b47-72c0-41bc-b03c-1009cbe9b646
+displayName:
+  text: Month close history
+displayNamePlural:
+  text: Month close history
+display: (item) => item.By
+icon: History
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 87d2b982-ee1f-4551-b23c-11e1e9f7f709
+    type: DateTime
+    name: At
+    defaultLabel:
+      text: When
+  - id: ceb70626-9919-4c89-9f59-7d70de34ff62
+    type: String
+    name: By
+    stringKind: Plain
+    defaultLabel:
+      text: Who
+  - id: 5b534f2e-fd46-41d4-ba96-f8c3fbd97291
+    type: Bool
+    name: Locked
+    defaultLabel:
+      text: Locked (else unlocked)
+  - id: b7b43ee5-5f2f-4296-9627-b60db5e5dd56
+    type: String
+    name: Reason
+    stringKind: Multiline
+    defaultLabel:
+      text: Reason
+references:
+  - id: f2773940-30ca-44b2-b2f4-43a600cee386
+    type: Direct
+    name: TimeMonth
+    entity: TimeMonth
+    defaultLabel:
+      text: Month

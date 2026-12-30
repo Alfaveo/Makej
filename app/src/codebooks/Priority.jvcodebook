@@ -1,0 +1,41 @@
+id: 04e75121-7e07-4490-b1de-bfef1a836a50
+displayName: Priority
+displayNamePlural: Priorities
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: 3206452a-fc3f-4d8a-83a0-86d369eebb95
+    name: Name
+    defaultLabel:
+      text: Name
+  - id: c727df86-860e-4f8c-8014-ed5b64c8b9fe
+    type: Long
+    name: Rank
+    defaultLabel:
+      text: Rank
+entries:
+  - id: c6505f47-c7fb-4b7f-9188-b500cbb08a29
+    code: MID
+    Name:
+      text: Medium
+    Rank: 3
+  - id: 8b8c5650-0b6e-4dce-9ceb-b0d3abed8dde
+    code: CRITICAL
+    Name:
+      text: Critical
+    Rank: 1
+  - id: 6ab30705-b9d9-49af-ad44-f44baeb328ab
+    code: HIGH
+    Name:
+      text: High
+    Rank: 2
+  - id: a46a82bc-3293-466d-920f-4b1638a7694f
+    code: LOW
+    Name:
+      text: Low
+    Rank: 4
+  - id: cc5fe97b-9342-4ce6-a288-2a66420d8671
+    code: NONE
+    Name:
+      text: No priority
+    Rank: 9

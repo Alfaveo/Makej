@@ -1,0 +1,27 @@
+title:
+  text: On absence changed
+executeCondition: (model, db, ctx) => TenantContext.IsTechnical(ctx) || model.Employee == null || Scope.CanViewEmployee(db, ctx, model.Employee)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var text = Load.RecomputeAfterAbsence(db, model.Employee, model.ChangedAt);
+      if (text != null) App.Log.Info("[Load] after an absence change: " + text);
+  }
+model:
+  attributes:
+    - type: DateTime
+      name: ChangedAt
+      defaultLabel:
+        text: Changed at
+  references:
+    - type: DirectNullable
+      name: Absence
+      defaultLabel:
+        text: Absence
+      entity: Vacation
+    - type: DirectNullable
+      name: Employee
+      defaultLabel:
+        text: Person
+      entity: Employee

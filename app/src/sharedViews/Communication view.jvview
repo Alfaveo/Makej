@@ -1,0 +1,42 @@
+entity: MailCommunication
+elements:
+  - type: Box
+    surface: Surface
+    border: true
+    radius: Md
+    padding: Lg
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Subject
+              validators:
+                - message:
+                    text: Can't be empty
+                  severity: Error
+                  when: (communication, db, ctx) => !String.IsNullOrEmpty(communication.Subject)
+            - type: Field
+              property: MailDirection
+              enabled: false
+            - type: Field
+              property: Case
+              options: (mail, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+          - - type: Field
+              property: Sender
+            - type: Field
+              property: To
+            - type: Field
+              property: Cc
+            - type: Field
+              property: ReceivedAt
+          - - type: Field
+              property: Contact
+              options: (mail, db, ctx) => Scope.Contacts(db, ctx, db.ContactSet)
+            - type: Field
+              property: MessageId
+          - - type: Field
+              property: Mailbox
+              options: (mail, db, ctx) => TenantMail.Mailboxes(db, ctx, db.MailboxSet)
+            - type: Field
+              property: TaskStatus
+              enabled: false

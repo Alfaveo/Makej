@@ -1,0 +1,16 @@
+command: CustomerSetRequestPriority
+elements:
+  - type: PageHeader
+    title:
+      text: Priority of the request
+    subtitle: '(model, db, ctx) => model.Request == null ? "" : model.Request.Number + " " + model.Request.Subject'
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+  - type: Field
+    property: Priority
+modalWindowSize: Small
+accessCondition: "(model, db, ctx) => model.Request == null ? CustomerAccess.Is(db, ctx) : CustomerAccess.CanOrder(db, ctx, model.Request)"

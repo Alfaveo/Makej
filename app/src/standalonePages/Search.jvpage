@@ -1,0 +1,230 @@
+address: search
+accessCondition: (m, db, ctx) => MakejSearch.CanOpen(db, ctx)
+model:
+  attributes:
+    - name: Term
+      type: String
+      defaultLabel:
+        text: Search this company
+elements:
+  - type: PageHeader
+    title:
+      text: Search
+  - type: PageContent
+    elements:
+      - type: Field
+        property: Term
+        leftAddon: (m, db, ctx) => FieldAddon.OfIcon(AppIcon.Search)
+        validators:
+          - severity: Info
+            when: (m, db, ctx) => (m.Term ?? "").Trim().Length != 1
+            message:
+              text: Enter at least two characters.
+      - type: NotificationBox
+        visible: (m, db, ctx) => MakejSearch.NoResults(db, ctx, m.Term)
+        title:
+          text: No matches found
+      - type: DataGrid
+        label:
+          text: Projects
+        entity: Case
+        visible: (m, db, ctx) => MakejSearch.Projects(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Projects(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Project
+            label:
+              text: Project
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => (x.Number + " " + x.Name).Trim()
+            secondaryText: (x, m, db, ctx) => MakejSearch.Excerpt(x.Goal, m.Term)
+            customSort: (x, m, db, ctx) => x.Name
+            detailPage: Case detail
+            openTarget: Modal
+          - type: Tags
+            name: State
+            label:
+              text: State
+            tags:
+              - label: (x, m, db, ctx) => x.Status.Name
+                color: '(x, m, db, ctx) => x.Status == CaseStatus.RESOLVED ? "Success" : x.Status == CaseStatus.OPEN ? "Info" : "None"'
+            customSort: (x, m, db, ctx) => x.Status.Name
+          - type: Text
+            name: Owner
+            label:
+              text: Owner
+            value: '(x, m, db, ctx) => x.Owner == null ? "" : x.Owner.Name'
+      - type: DataGrid
+        label:
+          text: Tasks
+        entity: WorkItem
+        visible: (m, db, ctx) => MakejSearch.Tasks(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Tasks(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Task
+            label:
+              text: Task
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => (x.Code + " " + x.Name).Trim()
+            secondaryText: (x, m, db, ctx) => MakejSearch.Excerpt(x.Body, m.Term)
+            customSort: (x, m, db, ctx) => x.Name
+            detailPage: Work item detail
+            openTarget: Modal
+          - type: Tags
+            name: State
+            label:
+              text: State
+            tags:
+              - label: (x, m, db, ctx) => x.State.Name
+                color: '(x, m, db, ctx) => x.State == WorkItemState.DONE ? "Success" : x.State == WorkItemState.WAITING ? "Warning" : x.State == WorkItemState.IN_PROGRESS ? "Info" : "None"'
+            customSort: (x, m, db, ctx) => x.State.Name
+          - type: Text
+            name: Due
+            label:
+              text: Due
+            value: (x, m, db, ctx) => Lang.Date(x.DueDate)
+            customSort: (x, m, db, ctx) => x.DueDate
+      - type: DataGrid
+        label:
+          text: Meetings
+        entity: Meeting
+        visible: (m, db, ctx) => MakejSearch.Meetings(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Meetings(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        defaultSortColumn: Date
+        defaultSortDirection: Desc
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Meeting
+            label:
+              text: Meeting
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => x.Name
+            secondaryText: (x, m, db, ctx) => MakejSearch.Excerpt(x.Summary, m.Term)
+            customSort: (x, m, db, ctx) => x.Name
+            detailPage: Meeting detail
+            openTarget: Modal
+          - type: Text
+            name: Date
+            label:
+              text: Date
+            value: (x, m, db, ctx) => Lang.Stamp(x.Date)
+            customSort: (x, m, db, ctx) => x.Date
+          - type: Text
+            name: Projects
+            label:
+              text: Projects
+            value: (x, m, db, ctx) => string.Join(", ", x.Projects.Select(p => p.Name))
+            sortable: false
+      - type: DataGrid
+        label:
+          text: Requests
+        entity: Request
+        visible: (m, db, ctx) => MakejSearch.Tickets(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Tickets(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        defaultSortColumn: Received
+        defaultSortDirection: Desc
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Request
+            label:
+              text: Request
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => (x.Number + " " + x.Subject).Trim()
+            secondaryText: (x, m, db, ctx) => MakejSearch.Excerpt(x.Text, m.Term)
+            customSort: (x, m, db, ctx) => x.Subject
+            detailPage: Request detail
+            openTarget: Modal
+          - type: Tags
+            name: State
+            label:
+              text: State
+            tags:
+              - label: (x, m, db, ctx) => x.State.Name
+                color: '(x, m, db, ctx) => x.State == RequestState.DONE ? "Success" : x.State == RequestState.NEW ? "Info" : "None"'
+            customSort: (x, m, db, ctx) => x.State.Name
+          - type: Text
+            name: Received
+            label:
+              text: Received
+            value: (x, m, db, ctx) => Lang.Stamp(x.ReceivedAt)
+            customSort: (x, m, db, ctx) => x.ReceivedAt
+      - type: DataGrid
+        label:
+          text: Companies
+        entity: Company
+        visible: (m, db, ctx) => MakejSearch.Companies(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Companies(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Company
+            label:
+              text: Company
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => x.Name
+            secondaryText: (x, m, db, ctx) => x.City
+            customSort: (x, m, db, ctx) => x.Name
+            detailPage: Company detail
+            openTarget: Modal
+          - type: Text
+            name: ID
+            label:
+              text: ID
+            value: (x, m, db, ctx) => x.ICO
+      - type: DataGrid
+        label:
+          text: Contacts
+        entity: Contact
+        visible: (m, db, ctx) => MakejSearch.Contacts(db, ctx, m.Term).Any()
+        dataSource: (m, db, ctx) => MakejSearch.Contacts(db, ctx, m.Term)
+        displayMode: Compact
+        pageSize: 5
+        responsive:
+          mode: OverflowToPanel
+          visibleFirstColumns: 1
+        columns:
+          - type: Entity
+            name: Contact
+            label:
+              text: Contact
+            value: (x, m, db, ctx) => x
+            display: (x, m, db, ctx) => x.Name
+            secondaryText: (x, m, db, ctx) => x.Company.Name
+            customSort: (x, m, db, ctx) => x.Name
+            detailPage: Contacts detail
+            openTarget: Modal
+          - type: Text
+            name: Email
+            label:
+              text: Email
+            value: (x, m, db, ctx) => x.Email
+          - type: Text
+            name: Phone
+            label:
+              text: Phone
+            value: (x, m, db, ctx) => x.Phone

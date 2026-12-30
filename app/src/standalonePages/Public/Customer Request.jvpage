@@ -1,0 +1,152 @@
+model:
+  attributes:
+    - type: String
+      name: Token
+      stringKind: Plain
+      defaultLabel:
+        text: Token
+    - type: String
+      name: Message
+      stringKind: RichTextMarkdown
+      defaultLabel:
+        text: Message
+    - type: String
+      name: Name
+      stringKind: Plain
+      defaultLabel:
+        text: Your name
+    - type: String
+      name: Email
+      stringKind: Plain
+      defaultLabel:
+        text: Your e-mail
+    - type: Long
+      name: Stars
+      defaultLabel:
+        text: Rating 1-5
+    - type: String
+      name: Note
+      stringKind: Plain
+      defaultLabel:
+        text: Note
+  references:
+    - type: Direct
+      name: Project
+      entity: Case
+address: standalone/customer-request
+elements:
+  - type: PageHeader
+    title: (model, db, ctx) => CustomerComms.Title(db, model.Project, model.Token)
+    endActions:
+      - type: Button
+        action: OpenPage
+        style: Normal
+        page: PortalReplyWithFile
+        openTarget: Modal
+        label:
+          text: Reply with a file
+        icon: BlankFile
+        visible: (model, db, ctx) => CustomerComms.CanReply(db, model.Project, model.Token)
+        parameters:
+          Project: (model, db, ctx) => model.Project
+          Token: (model, db, ctx) => model.Token
+          Name: (model, db, ctx) => model.Name
+          Email: (model, db, ctx) => model.Email
+          Identified: (model, db, ctx) => !string.IsNullOrWhiteSpace(model.Name) && !string.IsNullOrWhiteSpace(model.Email)
+        invokeMode: ExecuteWithoutValidation
+  - type: Stack
+    elements:
+      - type: Stack
+        elements:
+          - type: HtmlBox
+            htmlContent: (model, db, ctx) => CustomerComms.RequestPageHtml(db, model.Project, model.Token)
+  - type: PageView
+    visible: (model, db, ctx) => CustomerComms.CanReply(db, model.Project, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Message
+            - type: Field
+              property: Name
+            - type: Button
+              action: ExecuteCommand
+              style: Primary
+              command: PortalReply
+              label:
+                text: Send the reply
+              parameters:
+                Project: (model, db, ctx) => model.Project
+                Token: (model, db, ctx) => model.Token
+                Message: (model, db, ctx) => model.Message
+                Name: (model, db, ctx) => model.Name
+                Email: (model, db, ctx) => model.Email
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              property: Email
+  - type: PageView
+    visible: (model, db, ctx) => CustomerComms.CanConfirm(db, model.Project, model.Token)
+    elements:
+      - type: Stack
+        elements:
+          - type: Field
+            property: Name
+          - type: Button
+            action: ExecuteCommand
+            style: Primary
+            command: PortalConfirm
+            label:
+              text: Potvrdit akceptaci / Confirm the acceptance
+            parameters:
+              Project: (model, db, ctx) => model.Project
+              Token: (model, db, ctx) => model.Token
+              Name: (model, db, ctx) => model.Name
+            invokeMode: ExecuteWithoutValidation
+  - type: PageView
+    visible: (model, db, ctx) => CustomerComms.CanReopen(db, model.Project, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Message
+            - type: Field
+              property: Name
+            - type: Button
+              action: ExecuteCommand
+              style: Normal
+              command: PortalReopen
+              label:
+                text: Reopen
+              parameters:
+                Project: (model, db, ctx) => model.Project
+                Token: (model, db, ctx) => model.Token
+                Message: (model, db, ctx) => model.Message
+                Name: (model, db, ctx) => model.Name
+                Email: (model, db, ctx) => model.Email
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              property: Email
+  - type: PageView
+    visible: (model, db, ctx) => CustomerComms.CanRate(db, model.Project, model.Token)
+    elements:
+      - type: ColumnLayout
+        columns:
+          - - type: Field
+              property: Stars
+            - type: Button
+              action: ExecuteCommand
+              style: Normal
+              command: PortalRate
+              label:
+                text: Send the rating
+              parameters:
+                Project: (model, db, ctx) => model.Project
+                Token: (model, db, ctx) => model.Token
+                Stars: (model, db, ctx) => model.Stars
+                Note: (model, db, ctx) => model.Note
+              invokeMode: ExecuteWithoutValidation
+          - - type: Field
+              property: Note
+publicAddress: request
+publicAccessTechnicalUser: Public
+modalWindowSize: Medium

@@ -1,0 +1,13 @@
+command: CloseDayBrief
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Close the summary of the day?
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Close
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)

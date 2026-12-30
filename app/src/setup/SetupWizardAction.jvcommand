@@ -1,0 +1,14 @@
+title:
+  text: Setup wizard action
+resultType: Any
+executeCondition: (m, db, ctx) => SetupWizard.CanManage(db, ctx, m.Tenant)
+model:
+  references:
+    - type: Direct
+      name: Tenant
+      entity: Tenant
+  attributes:
+    - type: String
+      name: Action
+      stringKind: Plain
+code: (m, db, ctx) => SetupWizard.Run(db, ctx, m.Tenant, m.Action)

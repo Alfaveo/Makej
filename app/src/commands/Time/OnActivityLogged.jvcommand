@@ -1,0 +1,24 @@
+title:
+  text: On activity logged
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var activity = model.Entity;
+
+      if (DataImport.IsImported(activity.Id)) return;
+
+      if (TimeLogWatch.AfterLog(db, activity) > 0) db.SaveChanges();
+      if (activity.Case != null && activity.ActivityStatus != ActivityStatus.START)
+      {
+          WorkItemInbox.RecomputeHours(db, activity.Case);
+          WorkItemInbox.AfterActivity(db, activity.Case, DateTime.Now);
+      }
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Record
+      entity: Activity

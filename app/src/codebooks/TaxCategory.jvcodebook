@@ -1,0 +1,67 @@
+id: 9913c275-c2d0-47dd-a3cc-257abaeba787
+displayName: Tax Category
+displayNamePlural: Tax Categories
+display: (item) => item.Name
+attributes:
+  - type: String
+    id: bf47dcfe-1e96-465a-9b82-2674ea51f325
+    name: Name
+    defaultLabel:
+      text: Name
+    stringKind: Plain
+  - type: Decimal
+    id: a9253480-8b47-4b2f-a6c5-8afaf26e99b9
+    name: Rate
+    defaultLabel:
+      text: Rate
+entries:
+  - id: 37393be2-ba00-4bea-adfe-7b0ae7859da8
+    code: EXEMPT_FROM_TAX
+    Name:
+      text: 0 - Exempt from tax
+    Rate: "0"
+  - id: 7ae1b7dd-a7af-49cc-87fb-68f23608ecb9
+    code: SERVICES_OUTSIDE_SCOPE_OF_TAX
+    Name:
+      text: 0 - Services outside scope of tax
+    Rate: "0"
+  - id: 422e578f-9045-4193-82fc-811f81617110
+    code: STANDARD_RATE_21
+    Name:
+      text: 21 - Standard rate
+    Rate: "21"
+  - id: d561c619-51ba-4d3d-aa6f-b68429104911
+    code: UNKNOWN
+    Name:
+      text: 0 - Unknown
+    Rate: "0"
+  - id: 50518aef-04a8-43db-8e14-875057b0a5f4
+    code: VAT_REVERSE_CHARGE
+    Name:
+      text: 0 - VAT reverse charge
+    Rate: "0"
+  - id: 3339b9ce-bf6a-456b-8633-d728b59d061c
+    code: ZERO_RATE_GOODS
+    Name:
+      text: 0 - Zero rate goods
+    Rate: "0"
+  - id: 63b2e0fb-3da6-4688-ab5a-4e4bef3cf8d9
+    code: RATE_REDUCED_SK_19
+    Name:
+      text: 19 - Rate reduced
+    Rate: "19"
+  - id: 2224483a-4bd2-4467-9fc9-5e1733aad58d
+    code: STANDARD_RATE_19
+    Name:
+      text: 19 - Standard rate
+    Rate: "19"
+  - id: db2e4f4a-8909-4ebf-bdec-8d5a06200776
+    code: STANDARD_RATE_REDUCED_12
+    Name:
+      text: 12 - Standard rate reduced
+    Rate: "12"
+  - id: d4169155-1026-4e0b-afd8-fc9f99d9d05b
+    code: STANDARD_RATE_REDUCED_7
+    Name:
+      text: 7 - Standard rate reduced
+    Rate: "7"

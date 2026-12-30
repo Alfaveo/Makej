@@ -1,0 +1,19 @@
+title:
+  text: Create status
+resultType: Any
+executeCondition: (model, db, ctx) => model.Case != null && Access.IsManager(db, ctx) && Scope.CanView(db, ctx, model.Case) && CaseDocuments.CanCreate(db, ctx, model.Case)
+code: |-
+  (model, db, ctx) =>
+  {
+
+      var d = StatusReports.CreateStatus(db, ctx, model.Case, DateTime.Today);
+      db.SaveChanges();
+      return new RedirectResult(App.Urls.Pages.CaseDocument_detail.Generate(d), RedirectResult.Target.SameTab);
+  }
+model:
+  references:
+    - type: Direct
+      name: Case
+      defaultLabel:
+        text: Project
+      entity: Case

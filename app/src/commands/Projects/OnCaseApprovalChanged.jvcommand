@@ -1,0 +1,16 @@
+title:
+  text: On project approval changed
+executeCondition: (model, db, ctx) => model.Entity != null && (TenantContext.IsTechnical(ctx) || Scope.CanView(db, ctx, model.Entity))
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity.Status != CaseStatus.NEW && model.Entity.Status != CaseStatus.SENT) return;
+      Approval.EnsureInternalContact(db, model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      defaultLabel:
+        text: Project
+      entity: Case

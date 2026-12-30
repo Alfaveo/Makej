@@ -1,0 +1,203 @@
+address: all-activities-list
+elements:
+  - type: PageHeader
+    title:
+      text: Activities
+  - type: DataGrid
+    dataSource: (_, db, ctx) => Access.IfSeesPrices(db, ctx, Scope.Activities(db, ctx, db.ActivitySet))
+    entity: Activity
+    defaultSortColumn: DateStop
+    defaultSortDirection: Desc
+    columns:
+      - type: Entity
+        name: Name
+        label:
+          text: Name
+        value: (activity, model, db, ctx) => activity
+        display: '(item, model, db, ctx) => item.Name == null || item.Name.Trim() == "" || item.Name == "NA" ? "(no description)" : item.Name'
+        customSort: (item, model, db, ctx) => item.Name
+        detailPage: Activity detail
+        openTarget: Modal
+      - type: Text
+        name: DateStop
+        label:
+          text: Date Stop
+        value: (activity, model, db, ctx) => activity.DateStop.ToShortDateString()+ " " + activity.DateStop.ToShortTimeString()
+        customSort: (activity, model, db, ctx) => activity.DateStop
+      - type: Decimal
+        name: Hours
+        label:
+          text: Hours
+        value: (activity, model, db, ctx) => activity.Hours
+        summaryType: Sum
+      - type: Entity
+        name: Employee
+        label:
+          text: Employee
+        value: (activity, model, db, ctx) => activity.Employee
+        display: (activity, model, db, ctx) => activity.Employee.Name
+        detailPage: Employee detail
+      - type: Entity
+        name: Company
+        label:
+          text: Company
+        value: (activity, model, db, ctx) => activity.Company
+        display: (activity, model, db, ctx) => activity.Company.Name
+        detailPage: Company detail
+      - type: Entity
+        name: Project
+        label:
+          text: Project
+        value: (activity, model, db, ctx) => activity.Case
+        display: (activity, model, db, ctx) => activity.Case.Name
+        detailPage: Case detail
+      - type: Text
+        name: EmployeeInvoiced
+        label:
+          text: Invoiced by employee
+        value: "(activity, model, db, ctx) => activity.EmployeeInvoiced ? App.Translations.UiYes : App.Translations.UiNo"
+        customSort: (activity, model, db, ctx) => activity.EmployeeInvoiced
+      - type: Entity
+        name: EmployeeInvoice
+        label:
+          text: Employee Invoice
+        value: (activity, model, db, ctx) => activity.EmployeeInvoice
+        display: (activity, model, db, ctx) => activity.EmployeeInvoice.Name
+        detailPage: Invoice detail
+        openTarget: Modal
+      - type: Entity
+        name: Application
+        label:
+          text: Product
+        value: (activity, model, db, ctx) => activity.Product
+        display: (activity, model, db, ctx) => activity.Product.Name
+        detailPage: Product detail
+      - type: Text
+        name: ActivityStatus
+        label:
+          text: Activity Status
+        value: (activity, model, db, ctx) => activity.ActivityStatus.Name
+      - type: Text
+        name: DateStart
+        label:
+          text: Date Start
+        value: (activity, model, db, ctx) => activity.DateStart.ToShortDateString()+ " " + activity.DateStart.ToShortTimeString()
+        customSort: (activity, model, db, ctx) => activity.DateStart
+      - type: Text
+        name: CreatedDate
+        label:
+          text: Created date
+        value: (activity, model, db, ctx) => activity.CreatedDate.ToShortDateString()+ " " + activity.CreatedDate.ToShortTimeString()
+        customSort: (activity, model, db, ctx) => activity.CreatedDate
+      - type: Entity
+        name: EmployeeInvoiceItem
+        label:
+          text: Employee Invoice Item
+        value: (activity, model, db, ctx) => activity.EmployeeInvoiceItem
+        display: (activity, model, db, ctx) => activity.EmployeeInvoiceItem.Name
+        detailPage: InvoiceItem detail
+        openTarget: Modal
+      - type: Long
+        name: Week
+        label:
+          text: Week
+        value: (activity, model, db, ctx) => activity.Week
+    highlights:
+      - name:
+          text: Activity is close
+        shading: Success
+        when: (activity, model, db, ctx) => activity.ActivityStatus == ActivityStatus.CLOSE
+      - name:
+          text: Activity is start
+        shading: Warning
+        when: (activity, model, db, ctx) => activity.ActivityStatus == ActivityStatus.START
+    filters:
+      - name: ActivityStatus
+        label:
+          text: Activity Status
+        constraint: AnyOf
+        value: (activity) => activity.ActivityStatus
+      - name: Application
+        label:
+          text: Product
+        constraint: AnyOf
+        value: (activity) => activity.Product
+      - name: Company
+        constraint: AnyOf
+        value: (activity) => activity.Company
+      - name: Employee
+        label:
+          text: Employee
+        constraint: AnyOf
+        value: (activity) => activity.Employee
+      - name: Project
+        label:
+          text: Project
+        constraint: AnyOf
+        value: (activity) => activity.Case
+      - name: Name
+        label:
+          text: Name
+        constraint: Contains
+        value: (activity) => activity.Name
+      - name: EmployeeInvoice
+        label:
+          text: Employee Invoice
+        constraint: AnyOf
+        value: (activity) => activity.EmployeeInvoice
+      - name: EmployeeInvoiceItem
+        label:
+          text: Employee Invoice Item
+        constraint: AnyOf
+        value: (activity) => activity.EmployeeInvoiceItem
+      - name: EmployeeInvoiced
+        label:
+          text: Employee Invoiced
+        value: (activity) => activity.EmployeeInvoiced
+      - name: Year
+        label:
+          text: Year
+        dataType: Number
+        value: (activity) => activity.DateStart.Year
+      - name: DateRange
+        label:
+          text: Date Range
+        dataType: DateRange
+        constraint: InsideRange
+        value: (activity) => new DateRange(activity.DateStart, activity.DateStop)
+    filtersView:
+      elements:
+        - type: ColumnLayout
+          columns:
+            - - type: Field
+                property: Name
+              - type: Field
+                property: ActivityStatus
+            - - type: Field
+                property: Company
+                options: (filterModel, db, ctx) => Scope.Companies(db, ctx, db.CompanySet)
+              - type: Field
+                property: Application
+                options: (filterModel, db, ctx) => Scope.Applications(db, ctx, db.ProductSet)
+              - type: Field
+                property: EmployeeInvoiced
+            - - type: Field
+                property: Project
+                options: (filterModel, db, ctx) => Scope.Projects(db, ctx, db.CaseSet)
+              - type: Field
+                property: Employee
+                visible: (filterModel, db, ctx) => Access.IsManager(db, ctx)
+                options: (filterModel, db, ctx) => Scope.ActiveEmployees(db, ctx, db.EmployeeSet)
+              - type: Field
+                property: DateRange
+              - type: Field
+                property: Year
+            - - type: Field
+                property: EmployeeInvoice
+              - type: Field
+                property: EmployeeInvoiceItem
+    editMode: FocusToEdit
+    pageSize: 50
+    pageModel: true
+accessCondition: (_, db, ctx) => Access.IsManager(db, ctx)
+modalWindowSize: Medium

@@ -1,0 +1,28 @@
+resultType: Any
+executeCondition: (model, db, ctx) => model.Task != null && WorkItems.IsWork(model.Task) && WorkItems.CanUpdate(db, ctx, model.Task)
+code: |-
+  (model, db, ctx) =>
+  {
+      var w = model.Task;
+      if (model.Assignee != null && !Scope.ActiveEmployees(db, ctx, db.EmployeeSet).Any(e => e.Id == model.Assignee.Id))
+          throw new BusinessException("This person cannot get the task.");
+      w.Assignee = model.Assignee;
+      return PersonalTasks.Back(model.Back, ((w.Code ?? "") + " " + (w.Name ?? "")).Trim() + ": " + (w.Assignee?.Name ?? "–"));
+  }
+model:
+  attributes:
+    - type: String
+      name: Back
+      defaultLabel:
+        text: Back to
+  references:
+    - type: Direct
+      name: Task
+      defaultLabel:
+        text: Task
+      entity: WorkItem
+    - type: DirectNullable
+      name: Assignee
+      defaultLabel:
+        text: Assignee
+      entity: Employee

@@ -1,0 +1,26 @@
+title:
+  text: Edit content
+resultType: Any
+executeCondition: (model, db, ctx) => model.Document != null && Scope.CanView(db, ctx, model.Document) && CaseDocuments.IsDraft(model.Document) && CaseDocuments.CanChangeState(db, ctx, model.Document)
+code: |-
+  (model, db, ctx) =>
+  {
+      var d = model.Document;
+      if (string.IsNullOrWhiteSpace(model.Body)) throw new BusinessException("The document would be empty.");
+      d.Body = model.Body;
+      db.SaveChanges();
+      return new CommandResult(true, "The content is saved.");
+  }
+model:
+  attributes:
+    - type: String
+      name: Body
+      stringKind: RichTextHtml
+      defaultLabel:
+        text: Content
+  references:
+    - type: Direct
+      name: Document
+      defaultLabel:
+        text: Document
+      entity: CaseDocument

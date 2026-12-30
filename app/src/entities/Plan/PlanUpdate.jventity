@@ -1,0 +1,78 @@
+id: 3a3ed7be-6bb5-483f-91b9-5fb8a2e8e0dc
+displayName:
+  text: Plan update from a document
+displayNamePlural:
+  text: Plan updates from a document
+display: (item) => item.FileName
+icon: Magic
+inherits:
+  - TimeStamp
+createCondition: false
+updateCondition: false
+deleteCondition: false
+attributes:
+  - id: 04bf94b5-b223-4b2b-afe1-71231c772760
+    type: String
+    name: FileName
+    defaultLabel:
+      text: File
+  - id: 6ff500cb-a95a-47c5-b9a3-aa2b14ad7587
+    type: String
+    name: Text
+    stringKind: Multiline
+    defaultLabel:
+      text: Document (as text for the AI)
+  - id: 03c74e53-2951-4d7a-8a9d-885f9fe3da29
+    type: String
+    name: State
+    defaultLabel:
+      text: State of the AI job
+  - id: 6312f202-f187-4c6b-8527-94a70ab501c2
+    type: String
+    name: Message
+    stringKind: Multiline
+    defaultLabel:
+      text: Message
+  - id: 1736842a-4752-40fc-be7c-49799f43b4a1
+    type: String
+    name: Summary
+    stringKind: Multiline
+    defaultLabel:
+      text: AI summary
+  - id: 6613af53-9195-46d2-a26d-fd76d414b4cb
+    type: DateTime
+    name: QueuedAt
+    nullable: true
+    defaultLabel:
+      text: Requested
+  - id: d942163a-b6d9-48f6-8158-b21daf698f10
+    type: DateTime
+    name: DoneAt
+    nullable: true
+    defaultLabel:
+      text: Processed
+references:
+  - id: 0f4dd964-f655-4031-a784-faa89f6e0f2d
+    type: DirectNullable
+    name: Case
+    defaultLabel:
+      text: Project
+    entity: Case
+  - id: 4adf4bd2-7872-4ba6-a85d-8528cd9a8bbc
+    type: Direct
+    name: Tenant
+    defaultLabel:
+      text: Company
+    entity: Tenant
+  - id: 57d63ed0-12a2-4706-8782-247d885f9b76
+    type: DirectNullable
+    name: RequestedBy
+    defaultLabel:
+      text: Uploaded by
+    entity: Employee
+  - id: d37e1a6d-65b4-4628-8e1a-c43f8b83a9f5
+    type: DirectNullable
+    name: AiCall
+    defaultLabel:
+      text: AI call
+    entity: AiCallLog

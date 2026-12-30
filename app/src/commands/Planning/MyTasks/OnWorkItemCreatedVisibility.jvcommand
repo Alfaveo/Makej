@@ -1,0 +1,11 @@
+code: |-
+  (model, db, ctx) =>
+  {
+      if (model.Entity == null) return;
+      ProjectSettings.Inherit(model.Entity);
+  }
+model:
+  references:
+    - type: Direct
+      name: Entity
+      entity: WorkItem

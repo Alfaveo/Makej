@@ -1,0 +1,21 @@
+command: ChangePromisedDate
+modalWindowSize: Small
+elements:
+  - type: PageHeader
+    title:
+      text: Change promised date
+    subtitle: (model, db, ctx) => FormsUi.PromisedSubtitle(FormsUi.Seen(db, ctx, model.Case))
+    endActions:
+      - type: Button
+        action: Submit
+        style: Primary
+        label:
+          text: Save
+        icon: Save
+  - type: Field
+    property: Date
+    value: "(model, db, ctx) => model.Case == null ? null : model.Case.PromisedDate"
+  - type: Field
+    property: Reason
+    defaultRows: 2
+accessCondition: (model, db, ctx) => !Access.IsCustomer(db, ctx)
