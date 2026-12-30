@@ -1,9 +1,0 @@
-services:
-  demo:
-    build: .
-    ports:
-      - "127.0.0.1:62147:62147"
-    init: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
